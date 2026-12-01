@@ -156,6 +156,13 @@ except PaymentRequiredError as exc:
 # olap = core.query_blind(table="private_ledger", op="SUM", column="amount")
 # rows = core.query_json("SELECT 1")
 
+# Encrypted Progressive Image Enclave (PUT/GET /api/v1/assets/* + SQL catalog_assets)
+# put_res = core.put_asset("sku-001", png_bytes, mode="pft1", collection="catalog")
+# slab_thumb = core.get_asset("sku-001", lod="thumb", wire="slab")   # zero-transcode encrypted prefix
+# zrans_full = core.get_asset("sku-001", lod="full", wire="zrans")   # native ZRANS fast raster stream
+# png_full   = core.get_asset("sku-001", lod="full", wire="png")     # canonical PNG export
+# assets_sql = core.query_json("SELECT sku_id, codec_mode, stored_bytes FROM catalog_assets")
+
 # Power-of-2 length-hiding PAD2 framing
 padded = pad2(b"confidential payload", min_block=256)
 digest = sha256_hex(padded)
@@ -188,7 +195,7 @@ gate/blindcore_trirail_gate.py    # Reference Tri-Rail HTTP 402 payment gateway 
 gate/test_trirail_gate.py         # Unit & integration test suite for Tri-Rail HTTP 402 verification
 gate/test_trirail_redteam_fuzz.py # Deterministic 12,221-probe red-team & replay fuzz suite
 apps/app01..app04_*.py            # Confidential compute sample apps (Brain, Darkpool, Fraud, Nostr)
-examples/01..03_*.py              # Base x402, Lightning L402, and Stacks sBTC end-to-end flows
+examples/01..04_*.py              # Base x402, Lightning L402, Stacks sBTC, and Encrypted Image Enclave flows
 examples/custom-frontend.html     # Single-file zero-knowledge browser starter
 notebooks/01..11_*.ipynb          # Reproducible notebooks (HIPAA, Fraud, Defense, Blind OLAP/JSONB, 4-Pillar & sklearn Suite)
 cloudflare-worker-x402/           # Zero-dep Cloudflare Worker x402 v2 edge scoring proxy

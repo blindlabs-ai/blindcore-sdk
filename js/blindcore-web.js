@@ -550,6 +550,65 @@ export class BlindCoreClient {
       body: payload
     });
   }
+
+  _validateAssetIdent(raw, name) {
+    const s = String(raw || "").trim();
+    if (!s || s.length > 64 || s === "." || s === ".." || !/^[A-Za-z0-9._-]+$/.test(s)) {
+      throw new Error(`Invalid asset ${name}`);
+    }
+    return s;
+  }
+
+  async putAsset(skuId, pngBytes, { mode = "lossless", collection = null, noPrior = false } = {}) {
+    const sku = this._validateAssetIdent(skuId, "skuId");
+    if (mode !== "lossless" && mode !== "pft1") {
+      throw new Error("mode must be 'lossless' or 'pft1'");
+    }
+    const bytes = toBytes(pngBytes);
+    if (!bytes.byteLength) throw new Error("pngBytes must not be empty");
+    const params = [`mode=${mode}`];
+    if (collection !== null && collection !== undefined) {
+      params.push(`collection=${encodeURIComponent(this._validateAssetIdent(collection, "collection"))}`);
+    }
+    if (noPrior) params.push("prior=none");
+    const url = `${this.baseUrl}/api/v1/assets/${encodeURIComponent(sku)}?${params.join("&")}`;
+    const headers = { "Content-Type": "image/png" };
+    if (this.token) headers.Authorization = `Bearer ${this.token}`;
+    const res = await this.fetchImpl(url, { method: "PUT", headers, body: bytes });
+    return this._handleResponse(res);
+  }
+
+  async getAsset(skuId, { lod = "full", wire = "png" } = {}) {
+    const sku = this._validateAssetIdent(skuId, "skuId");
+    if (!["thumb", "card", "full"].includes(lod)) throw new Error("lod must be 'thumb', 'card', or 'full'");
+    if (!["slab", "zrans", "png"].includes(wire)) throw new Error("wire must be 'slab', 'zrans', or 'png'");
+    const url = `${this.baseUrl}/api/v1/assets/${encodeURIComponent(sku)}?lod=${lod}&wire=${wire}`;
+    const headers = {};
+    if (this.token) headers.Authorization = `Bearer ${this.token}`;
+    const res = await this.fetchImpl(url, { method: "GET", headers });
+    if (!res.ok) {
+      const txt = await res.text();
+      const err = new Error(txt || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return {
+      bytes: new Uint8Array(await res.arrayBuffer()),
+      contentType: res.headers.get("content-type") || "",
+      pixelSha256: res.headers.get("x-pixel-sha256") || null,
+      assetMode: res.headers.get("x-asset-mode") || null,
+      assetWire: res.headers.get("x-asset-wire") || wire
+    };
+  }
+
+  async evolveCollection(collection) {
+    const col = this._validateAssetIdent(collection, "collection");
+    return this.request(`/api/v1/assets/evolve?collection=${encodeURIComponent(col)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: ""
+    });
+  }
 }
 
 /**

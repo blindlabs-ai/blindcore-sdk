@@ -943,6 +943,52 @@ class BlindCoreClient:
             ).decode("utf-8")
         )
 
+    @staticmethod
+    def _validate_asset_ident(raw: str, name: str) -> str:
+        s = raw.strip()
+        if (
+            not s
+            or len(s) > 64
+            or s in (".", "..")
+            or not all(ch.isascii() and (ch.isalnum() or ch in "._-") for ch in s)
+        ):
+            raise ValueError(f"invalid asset {name}")
+        return s
+
+    def put_asset(
+        self,
+        sku_id: str,
+        png_bytes: bytes,
+        mode: str = "lossless",
+        collection: str | None = None,
+        no_prior: bool = False,
+    ) -> Any:
+        sku = self._validate_asset_ident(sku_id, "sku_id")
+        if not png_bytes or mode not in ("lossless", "pft1"):
+            raise ValueError("png_bytes must be non-empty and mode must be 'lossless' or 'pft1'")
+        params = [f"mode={mode}"]
+        if collection is not None:
+            col = self._validate_asset_ident(collection, "collection")
+            params.append(f"collection={urllib.parse.quote(col, safe='')}")
+        if no_prior:
+            params.append("prior=none")
+        path = f"/api/v1/assets/{urllib.parse.quote(sku, safe='')}?{'&'.join(params)}"
+        raw = self._request_bytes_with_402("PUT", path, body=png_bytes, content_type="image/png", auth=True)
+        return json.loads(raw.decode("utf-8"))
+
+    def get_asset(self, sku_id: str, lod: str = "full", wire: str = "png") -> bytes:
+        sku = self._validate_asset_ident(sku_id, "sku_id")
+        if lod not in ("thumb", "card", "full") or wire not in ("slab", "zrans", "png"):
+            raise ValueError("lod must be 'thumb'|'card'|'full' and wire must be 'slab'|'zrans'|'png'")
+        path = f"/api/v1/assets/{urllib.parse.quote(sku, safe='')}?lod={lod}&wire={wire}"
+        return self._request_bytes_with_402("GET", path, body=None, content_type=None, auth=True)
+
+    def evolve_collection(self, collection: str) -> Any:
+        col = self._validate_asset_ident(collection, "collection")
+        path = f"/api/v1/assets/evolve?collection={urllib.parse.quote(col, safe='')}"
+        raw = self._post_bytes(path, b"", "application/octet-stream")
+        return json.loads(raw.decode("utf-8"))
+
     def query_ndjson_stream(self, sql: str) -> Iterator[Any]:
         q = sql.strip()
         if not q:

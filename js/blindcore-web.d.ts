@@ -122,6 +122,22 @@ export class BlindCoreClient {
     options?: Record<string, unknown>
   ): Promise<T>;
   sklearnMnb<T = unknown>(payload: Record<string, unknown>): Promise<T>;
+  putAsset<T = unknown>(
+    skuId: string,
+    pngBytes: ByteInput,
+    options?: { mode?: "lossless" | "pft1"; collection?: string | null; noPrior?: boolean }
+  ): Promise<T>;
+  getAsset(
+    skuId: string,
+    options?: { lod?: "thumb" | "card" | "full"; wire?: "slab" | "zrans" | "png" }
+  ): Promise<{
+    bytes: Uint8Array;
+    contentType: string;
+    pixelSha256: string | null;
+    assetMode: string | null;
+    assetWire: string;
+  }>;
+  evolveCollection<T = unknown>(collection: string): Promise<T>;
 }
 
 export class BlindSignClient {
