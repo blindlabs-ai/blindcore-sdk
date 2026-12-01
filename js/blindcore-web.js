@@ -564,7 +564,7 @@ export class BlindCoreClient {
     if (mode !== "lossless" && mode !== "pft1") {
       throw new Error("mode must be 'lossless' or 'pft1'");
     }
-    const bytes = toBytes(pngBytes);
+    const bytes = toUint8Array(pngBytes);
     if (!bytes.byteLength) throw new Error("pngBytes must not be empty");
     const params = [`mode=${mode}`];
     if (collection !== null && collection !== undefined) {
