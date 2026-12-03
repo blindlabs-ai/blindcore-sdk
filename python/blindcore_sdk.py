@@ -22,6 +22,7 @@ import hmac
 import http.client
 import json
 import multiprocessing
+import operator
 import os
 import secrets
 import socket
@@ -930,6 +931,52 @@ class BlindCoreClient:
             payload["threshold_decrypt"] = {"t": t_val, "n": n_val}
         return self.post_json("/api/v1/blind/jsonb/query", payload)
 
+    def blind_infer(
+        self,
+        *,
+        model_id: str,
+        in_dim: int,
+        out_dim: int,
+        weights_b5: bytes | bytearray | memoryview | str,
+        inputs_hex: Sequence[str],
+    ) -> dict[str, Any]:
+        """Evaluate a packed base-3 ternary neural layer over PLWE-D0 frames via POST /api/v1/blind/infer."""
+        mid = model_id.strip() if isinstance(model_id, str) else ""
+        if not mid or _has_ctl(mid):
+            raise ValueError("model_id must be a non-empty string without control characters")
+        if isinstance(weights_b5, (bytes, bytearray, memoryview)):
+            w_hex = bytes(weights_b5).hex()
+        elif isinstance(weights_b5, str):
+            w_s = weights_b5.strip()
+            if _has_ctl(w_s):
+                raise ValueError("weights_b5 must not contain control characters")
+            try:
+                w_hex = bytes.fromhex(w_s).hex()
+            except ValueError as exc:
+                raise ValueError("weights_b5 must be valid hex") from exc
+        else:
+            raise TypeError("weights_b5 must be bytes or hex str")
+        if isinstance(inputs_hex, (str, bytes, bytearray)) or not isinstance(inputs_hex, Sequence):
+            raise TypeError("inputs_hex must be a sequence of hex strings")
+        norm_inputs: list[str] = []
+        for idx, item in enumerate(inputs_hex):
+            if not isinstance(item, str):
+                raise TypeError(f"inputs_hex[{idx}] must be a hex str")
+            s = item.strip()
+            if not s or _has_ctl(s):
+                raise ValueError(f"inputs_hex[{idx}] must be non-empty without control characters")
+            norm_inputs.append(s)
+        return self.post_json(
+            "/api/v1/blind/infer",
+            {
+                "model_id": mid,
+                "in_dim": int(in_dim),
+                "out_dim": int(out_dim),
+                "weights_b5_hex": w_hex,
+                "inputs_hex": norm_inputs,
+            },
+        )
+
     def query_json(self, sql: str) -> Any:
         q = sql.strip()
         if not q:
@@ -1468,7 +1515,17 @@ class BlindMailClient:
 
 LWE_DIM = 1024
 LWE_Q0 = (1 << 127) - 1
-LWE_PLAIN_MOD = 890_969_009_638_765_049
+CRT6_MODULI = (997, 991, 983, 977, 971, 967)
+CRT6_M = 890_969_009_638_765_049
+CRT6_IDEMPOTENTS = (
+    737_261_216_601_786_525,
+    466_612_427_853_197_841,
+    848_369_270_622_466_008,
+    168_709_587_290_861_345,
+    106_439_140_183_415_804,
+    345_515_386_364_567_625,
+)
+LWE_PLAIN_MOD = CRT6_M
 PLWE_MAGIC = b"PLWE0001"
 PLWE_PROFILE_D0 = 0
 PLWE_SEEDED_BYTES = 80
@@ -2312,3 +2369,57 @@ def verify_blind_receipt(
         + payload
     ).hexdigest()
     return hmac.compare_digest(got.lower(), expected)
+
+
+def _as_exact_int(val: Any, label: str) -> int:
+    if isinstance(val, (bool, float)):
+        raise ValueError(f"{label} must be an exact integer, not {type(val).__name__}")
+    try:
+        return operator.index(val)
+    except TypeError as exc:
+        raise ValueError(f"{label} must be an exact integer") from exc
+
+
+def crt6_pack_lanes(lanes: Sequence[int]) -> int:
+    """Pack 6 centered signed integers into a centered residue mod CRT6_M for PLWE-D0."""
+    if isinstance(lanes, (str, bytes, bytearray)) or not isinstance(lanes, Sequence) or len(lanes) != 6:
+        raise ValueError("lanes must be a sequence of exactly 6 integers")
+    acc = 0
+    for idx, (raw_v, m_j, idem) in enumerate(zip(lanes, CRT6_MODULI, CRT6_IDEMPOTENTS)):
+        v = _as_exact_int(raw_v, f"lanes[{idx}]")
+        half = (m_j - 1) // 2
+        if v < -half or v > half:
+            raise ValueError(f"lanes[{idx}]={v} out of centered range [-{half}, {half}]")
+        acc += (v % m_j) * idem
+    packed = acc % CRT6_M
+    return packed - CRT6_M if packed > CRT6_M // 2 else packed
+
+
+def crt6_unpack_lanes(packed: int) -> list[int]:
+    """Unpack a signed or unsigned residue mod CRT6_M into 6 centered lane integers."""
+    p = _as_exact_int(packed, "packed") % CRT6_M
+    out: list[int] = []
+    for m_j in CRT6_MODULI:
+        r = p % m_j
+        out.append(r - m_j if r > m_j // 2 else r)
+    return out
+
+
+def pack_ternary_b5(weights: Sequence[int]) -> bytes:
+    """Pack base-3 ternary weights in {-1, 0, +1} at 5 trits/byte LSB-first (d_k = w_k + 1)."""
+    if isinstance(weights, (str, bytes, bytearray)) or not isinstance(weights, Sequence):
+        raise ValueError("weights must be a sequence of integers in (-1, 0, 1)")
+    vals = [_as_exact_int(w, f"weights[{i}]") for i, w in enumerate(weights)]
+    for i, w in enumerate(vals):
+        if w not in (-1, 0, 1):
+            raise ValueError(f"weights[{i}]={w} not in (-1, 0, 1)")
+    out = bytearray()
+    for start in range(0, len(vals), 5):
+        byte = 0
+        pow3 = 1
+        for k in range(5):
+            w = vals[start + k] if start + k < len(vals) else 0
+            byte += (w + 1) * pow3
+            pow3 *= 3
+        out.append(byte)
+    return bytes(out)
