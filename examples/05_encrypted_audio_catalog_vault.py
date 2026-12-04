@@ -160,7 +160,7 @@ def run_catalog_streaming_demo(client: BlindCoreClient) -> None:
 
 
 def main() -> int:
-    base_url = os.environ.get("BLINDCORE_URL", "http://127.0.0.1:3001").strip()
+    base_url = os.environ.get("BLINDCORE_URL", "https://api.blindlabs.ai").strip()
     token = os.environ.get("BLINDCORE_TOKEN", "").strip()
     if not token:
         print("Set BLINDCORE_TOKEN (and optionally BLINDCORE_URL) to run this example.", file=sys.stderr)
