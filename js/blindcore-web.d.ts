@@ -111,6 +111,10 @@ export class BlindCoreClient {
   queryBlindJsonb<T = unknown>(payload: Record<string, unknown>): Promise<T>;
   ingestBlindJsonb<T = unknown>(payload: Record<string, unknown>): Promise<T>;
   queryBlind<T = unknown>(payload: Record<string, unknown>): Promise<T>;
+  createBlindOpaqueTable<T = unknown>(payload: Record<string, unknown>): Promise<T>;
+  getBlindOpaqueTable<T = unknown>(tableHandle: string): Promise<T>;
+  ingestBlindOpaque<T = unknown>(payload: Record<string, unknown>): Promise<T>;
+  queryBlindOpaque<T = unknown>(payload: Record<string, unknown>): Promise<T>;
   queryJsonb<T = unknown>(
     collection: string,
     filter?: Record<string, unknown>,

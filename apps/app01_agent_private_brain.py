@@ -615,14 +615,14 @@ def _http_request(
     req = urllib.request.Request(url, data=data, method=method, headers=req_hdrs)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read(262_144).decode("utf-8", errors="replace")
+            raw = resp.read(16_777_216).decode("utf-8", errors="replace")
             try:
                 parsed: Any = json.loads(raw)
             except Exception:
                 parsed = {"raw": raw}
             return int(resp.status), {k.lower(): v for k, v in resp.headers.items()}, parsed
     except urllib.error.HTTPError as exc:
-        raw = exc.read(262_144).decode("utf-8", errors="replace")
+        raw = exc.read(16_777_216).decode("utf-8", errors="replace")
         try:
             parsed = json.loads(raw)
         except Exception:

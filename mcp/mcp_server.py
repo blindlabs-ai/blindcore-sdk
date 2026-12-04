@@ -23,7 +23,7 @@ import urllib.request
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 SERVER_INFO = {"name": "blindcore-mcp", "version": "0.1.0"}
-MAX_RESPONSE_BYTES = 2_097_152
+MAX_RESPONSE_BYTES = 16_777_216
 MAX_HEADER_VALUE_BYTES = 65_536
 
 ALLOWED_PAYMENT_HEADERS = frozenset((

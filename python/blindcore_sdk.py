@@ -932,6 +932,63 @@ class BlindCoreClient:
             payload["threshold_decrypt"] = {"t": t_val, "n": n_val}
         return self.post_json("/api/v1/blind/jsonb/query", payload)
 
+    def create_opaque_table(
+        self,
+        *,
+        table_handle: str,
+        k_cols: int,
+        schema_blob_hex: str,
+        rlk_hex: str,
+    ) -> dict[str, Any]:
+        """Create an L1+L2 zero-plaintext opaque table via POST /api/v1/blind/opaque/table."""
+        return self.post_json(
+            "/api/v1/blind/opaque/table",
+            {
+                "table_handle": table_handle,
+                "k_cols": int(k_cols),
+                "schema_blob_hex": schema_blob_hex,
+                "rlk_hex": rlk_hex,
+            },
+        )
+
+    def get_opaque_table(self, table_handle: str) -> dict[str, Any]:
+        """Fetch an opaque table's encrypted SBLB0001 schema via GET /api/v1/blind/opaque/table."""
+        q = urllib.parse.urlencode({"handle": table_handle})
+        return self.get_json(f"/api/v1/blind/opaque/table?{q}")
+
+    def ingest_opaque_chunk(
+        self,
+        *,
+        table_handle: str,
+        chunk_idx: int,
+        col_cts_hex: Sequence[str],
+    ) -> dict[str, Any]:
+        """Ingest one padded k_cols chunk of L3 PLWE-DL ciphertexts via POST /api/v1/blind/opaque/ingest."""
+        return self.post_json(
+            "/api/v1/blind/opaque/ingest",
+            {
+                "table_handle": table_handle,
+                "chunk_idx": int(chunk_idx),
+                "col_cts_hex": [str(s).strip() for s in col_cts_hex],
+            },
+        )
+
+    def query_opaque(
+        self,
+        *,
+        table_handle: str,
+        query_cts_hex: Sequence[str],
+        max_rows: int | None = None,
+    ) -> dict[str, Any]:
+        """Evaluate an oblivious L3xL3->L1 PLWE-DL inner-product circuit via POST /api/v1/blind/opaque/query."""
+        payload: dict[str, Any] = {
+            "table_handle": table_handle,
+            "query_cts_hex": [str(s).strip() for s in query_cts_hex],
+        }
+        if max_rows is not None:
+            payload["max_rows"] = int(max_rows)
+        return self.post_json("/api/v1/blind/opaque/query", payload)
+
     def blind_infer(
         self,
         *,
@@ -1543,7 +1600,7 @@ class BlindMailClient:
 # Client-Side Zero-Knowledge Cryptographic Primitives (Mode 2)
 # ---------------------------------------------------------------------------
 
-LWE_DIM = 1024
+LWE_DIM = 6400
 LWE_Q0 = (1 << 127) - 1
 CRT6_MODULI = (997, 991, 983, 977, 971, 967)
 CRT6_M = 890_969_009_638_765_049
@@ -1558,8 +1615,24 @@ CRT6_IDEMPOTENTS = (
 LWE_PLAIN_MOD = CRT6_M
 PLWE_MAGIC = b"PLWE0001"
 PLWE_PROFILE_D0 = 0
+PLWE_PROFILE_DL = 1
 PLWE_SEEDED_BYTES = 80
-PLWE_EXPANDED_BYTES = 16464
+PLWE_EXPANDED_BYTES = (LWE_DIM + 1) * 16 + 64
+PLWE_DL_N = 8192
+PLWE_DL_T_SLOT = 65_537
+PLWE_DL_T_PSI = 81
+PLWE_DL_T_PSI_INV = 8_091
+PLWE_DL_T_N_INV = 65_529
+PLWE_DL_PRIMES = (1_125_899_906_826_241, 1_125_899_906_629_633, 1_125_899_905_744_897)
+PLWE_DL_PSI = (971_709_613_313_032, 1_096_684_567_043_902, 340_368_873_960_073)
+PLWE_DL_PSI_INV = (352_760_740_455_219, 542_993_422_463_719, 44_821_026_610_197)
+PLWE_DL_N_INV = (1_125_762_467_872_771, 1_125_762_467_676_187, 1_125_762_466_791_559)
+PLWE_DL_RELIN_BITS = 17
+PLWE_DL_RELIN_DIGITS = 3
+PLWE_DL_RLK_L3_MAGIC = b"PLWERLK3"
+PLWE_DL_RLK_L3_BYTES = 8 + 3 * PLWE_DL_RELIN_DIGITS * 2 * 3 * PLWE_DL_N * 8
+PLWE_DL_L3_SEEDED_BYTES = 64 + 3 * PLWE_DL_N * 8
+PLWE_DL_L1_EXPANDED_BYTES = 64 + 2 * PLWE_DL_N * 8
 SBLB_MAGIC = b"SBLB0001"
 SBLB_BUCKETS = (64, 128, 256, 512, 1024, 2048, 4096)
 
@@ -1810,10 +1883,10 @@ class BlindClientPlweKey:
     """
     Client-held Depth-0 additive homomorphic LWE key (PLWE0001, profile 0).
 
-    The ternary secret vector s in {-1, 0, 1}^1024 never leaves the client.
+    The ternary secret vector s in {-1, 0, 1}^6400 never leaves the client.
     - Client encrypts signed integers into 80-byte randomized IND-CPA frames.
     - Server evaluates SUM and WEIGHTED_SUM strictly over ciphertexts with zero
-      keys and returns a 16,464-byte expanded PLWE0001 ciphertext.
+      keys and returns a 102,480-byte expanded PLWE0001 ciphertext.
     - Client decrypts locally with exact integer recovery mod LWE_PLAIN_MOD.
     """
 
@@ -1822,7 +1895,7 @@ class BlindClientPlweKey:
             raise ValueError("secret_seed must be exactly 32 bytes")
         self._seed = bytes(secret_seed)
         sk: list[int] = []
-        for ctr in range(8):
+        for ctr in range(LWE_DIM // 128):
             blk = hashlib.sha256(
                 b"BLINDCORE-D0-S" + self._seed + ctr.to_bytes(4, "little")
             ).digest()
@@ -1866,8 +1939,8 @@ class BlindClientPlweKey:
         if ival < -half or ival > half:
             raise ValueError(f"plaintext integer out of signed range [-{half}, {half}]")
         seed_a = os.urandom(16)
-        eb = os.urandom(1)[0]
-        err = (eb & 7).bit_count() - ((eb >> 3) & 7).bit_count()
+        eb = int.from_bytes(os.urandom(6), "little")
+        err = (eb & 0x1F_FFFF).bit_count() - ((eb >> 21) & 0x1F_FFFF).bit_count()
         pref = hashlib.sha256(b"PLWE0001-D0-A" + seed_a)
         q0 = LWE_Q0
         from_bytes = int.from_bytes
@@ -1998,7 +2071,7 @@ class BlindClientPlweKey:
         return raw - LWE_PLAIN_MOD if raw > LWE_PLAIN_MOD // 2 else raw
 
     def decrypt_int(self, frame: bytes | bytearray | memoryview | str) -> int:
-        """Decrypt an 80-byte seeded or 16,464-byte expanded PLWE0001 frame locally."""
+        """Decrypt an 80-byte seeded or 102,480-byte expanded PLWE0001 frame locally."""
         if _np is not None and self._np_pos_idx is not None:
             raw = _coerce_frame_bytes(frame, "PLWE0001 frame")
             if len(raw) == PLWE_EXPANDED_BYTES and raw[:8] == PLWE_MAGIC:
@@ -2048,7 +2121,7 @@ class BlindClientPlweKey:
         ct_a: bytes | bytearray | memoryview | str,
         ct_b: bytes | bytearray | memoryview | str,
     ) -> bytes:
-        """Zero-key homomorphic ciphertext addition returning a 16,464-byte PLWE0001 frame."""
+        """Zero-key homomorphic ciphertext addition returning an expanded PLWE0001 frame."""
         a1, b1 = _unpack_plwe_components(ct_a)
         a2, b2 = _unpack_plwe_components(ct_b)
         q0 = LWE_Q0
@@ -2059,7 +2132,7 @@ class BlindClientPlweKey:
         ct: bytes | bytearray | memoryview | str,
         weight: int,
     ) -> bytes:
-        """Zero-key homomorphic scalar multiplication returning a 16,464-byte PLWE0001 frame."""
+        """Zero-key homomorphic scalar multiplication returning an expanded PLWE0001 frame."""
         a1, b1 = _unpack_plwe_components(ct)
         q0 = LWE_Q0
         w = int(weight) % q0
@@ -2070,7 +2143,7 @@ class BlindClientPlweKey:
         frames: list[bytes | bytearray | memoryview | str],
         weights: list[int] | None = None,
     ) -> bytes:
-        """Zero-key homomorphic weighted sum returning a 16,464-byte PLWE0001 frame."""
+        """Zero-key homomorphic weighted sum returning an expanded PLWE0001 frame."""
         q0 = LWE_Q0
         acc_a = [0] * LWE_DIM
         acc_b = 0
@@ -2549,3 +2622,721 @@ def decode_paud_to_wav(paud_bytes: bytes, lib_path: str | None = None) -> bytes:
     buf = lib.polar_audio_decode_paud_to_wav(ptr, ctypes.c_size_t(len(raw)))
     del arr
     return _consume_polar_buffer(lib, buf, "native PAUD0001 decode failed (corrupt or tampered payload)")
+
+
+# ---------------------------------------------------------------------------
+# External Multi-Party t-of-n TKMS Helpers (Client / KMS Side Only)
+# ---------------------------------------------------------------------------
+
+
+def _lagrange_at_zero_q0(party_id: int, all_party_ids: Sequence[int]) -> int:
+    pid = int(party_id)
+    if pid <= 0:
+        raise ValueError("party_id must be >= 1")
+    pids = [int(x) for x in all_party_ids]
+    if not pids or len(pids) > 255:
+        raise ValueError("all_party_ids must have 1..=255 entries")
+    if len(set(pids)) != len(pids) or any(x <= 0 for x in pids):
+        raise ValueError("all_party_ids must contain distinct positive party IDs")
+    if pid not in pids:
+        raise ValueError(f"party_id {pid} missing from all_party_ids")
+    q0 = LWE_Q0
+    num = 1
+    den = 1
+    for other in pids:
+        if other != pid:
+            num = (num * other) % q0
+            den = (den * ((other - pid) % q0)) % q0
+    return (num * pow(den, q0 - 2, q0)) % q0
+
+
+def tkms_split_d0_secret(
+    sk_or_key: BlindClientPlweKey | Sequence[int],
+    n: int,
+    t: int,
+    seed: bytes | None = None,
+) -> list[tuple[int, list[int]]]:
+    """Split a client PLWE-D0 ternary secret into n Shamir shares with threshold t over Z/Q0Z."""
+    n_i, t_i = int(n), int(t)
+    if t_i < 1 or t_i > n_i or n_i > 255:
+        raise ValueError("threshold params require 1 <= t <= n <= 255")
+    sk_vec = list(sk_or_key._sk) if isinstance(sk_or_key, BlindClientPlweKey) else [int(x) for x in sk_or_key]
+    if len(sk_vec) != LWE_DIM or any(x not in (-1, 0, 1) for x in sk_vec):
+        raise ValueError(f"secret key must have length {LWE_DIM} with entries in (-1, 0, 1)")
+    seed_b = secrets.token_bytes(32) if seed is None else bytes(seed)
+    if len(seed_b) != 32:
+        raise ValueError("seed must be 32 bytes")
+    q0 = LWE_Q0
+    shares = [(k, [0] * LWE_DIM) for k in range(1, n_i + 1)]
+    from_bytes = int.from_bytes
+    for i, si in enumerate(sk_vec):
+        coeffs = [si % q0]
+        for d in range(1, t_i):
+            msg = bytes([0x5A]) + (((i << 16) | d) & 0xFFFFFFFFFFFFFFFF).to_bytes(8, "little")
+            blk = hmac.new(seed_b, msg, hashlib.sha256).digest()
+            v = from_bytes(blk[:16], "little") & q0
+            coeffs.append(0 if v == q0 else v)
+        for party_id, s_out in shares:
+            acc = 0
+            for c in reversed(coeffs):
+                acc = (acc * party_id + c) % q0
+            s_out[i] = acc
+    return shares
+
+
+def tkms_partial_decrypt_d0(
+    share: tuple[int, Sequence[int]],
+    ct_frame: bytes | bytearray | memoryview | str,
+    all_party_ids: Sequence[int],
+    plain_mod: int = LWE_PLAIN_MOD,
+    smudge_seed: bytes | None = None,
+) -> int:
+    """Compute one party's smudged threshold partial decryption for a PLWE-D0 frame."""
+    party_id, s_vec = share
+    m = int(plain_mod)
+    if m <= 1:
+        raise ValueError("plain_mod must be > 1")
+    if len(s_vec) != LWE_DIM:
+        raise ValueError(f"share vector must have length {LWE_DIM}")
+    lam = _lagrange_at_zero_q0(party_id, all_party_ids)
+    a, _b = _unpack_plwe_components(ct_frame)
+    q0 = LWE_Q0
+    dot = sum((ai * si) for ai, si in zip(a, s_vec)) % q0
+    if smudge_seed is None:
+        e_sm = secrets.randbits(41) - (1 << 40)
+    else:
+        sb = bytes(smudge_seed)
+        if len(sb) != 32:
+            raise ValueError("smudge_seed must be 32 bytes")
+        if party_id < 1 or party_id > 0xFFFF_FFFF_FFFF_FFFF:
+            raise ValueError("party_id out of u64 range")
+        blk = hmac.new(sb, bytes([0x5E]) + party_id.to_bytes(8, "little"), hashlib.sha256).digest()
+        e_sm = (int.from_bytes(blk[:8], "little") & ((1 << 41) - 1)) - (1 << 40)
+    return (lam * dot + e_sm * m) % q0
+
+
+def tkms_combine_d0(
+    ct_frame: bytes | bytearray | memoryview | str,
+    partials: Sequence[int],
+    plain_mod: int = LWE_PLAIN_MOD,
+    *,
+    signed: bool = True,
+) -> int:
+    """Combine >= t threshold partial decryptions on the client/coordinator without reconstructing s."""
+    m = int(plain_mod)
+    if m <= 1:
+        raise ValueError("plain_mod must be > 1")
+    if not partials:
+        raise ValueError("partials must be non-empty")
+    _a, b = _unpack_plwe_components(ct_frame)
+    q0 = LWE_Q0
+    diff = (b - sum(int(p) % q0 for p in partials)) % q0
+    if diff > q0 // 2:
+        rem = (q0 - diff) % m
+        raw = 0 if rem == 0 else m - rem
+    else:
+        raw = diff % m
+    if signed:
+        return raw - m if raw > m // 2 else raw
+    return raw
+
+
+# ---------------------------------------------------------------------------
+# PLWE-DL (N = 8192 RLWE + Iterative O(N log N) Negacyclic NTT) & L1+L2 Opaque
+# ---------------------------------------------------------------------------
+
+_BITREV_CACHE: dict[int, tuple[int, ...]] = {}
+_NP_BITREV_CACHE: dict[int, Any] = {}
+
+
+def _bit_reverse_perm(n: int) -> tuple[int, ...]:
+    cached = _BITREV_CACHE.get(n)
+    if cached is not None:
+        return cached
+    out = list(range(n))
+    j = 0
+    for i in range(1, n):
+        bit = n >> 1
+        while j & bit:
+            j ^= bit
+            bit >>= 1
+        j ^= bit
+        if i < j:
+            out[i], out[j] = out[j], out[i]
+    perm = tuple(out)
+    _BITREV_CACHE[n] = perm
+    return perm
+
+
+def _np_mul_mod_u64(a: Any, b: Any, q: int) -> Any:
+    """Overflow-free vectorized (a * b) % q in uint64 for q < 2^50 via 12-bit limbs."""
+    if q < (1 << 31):
+        return (a * b) % q
+    q_u = _np.uint64(q)
+    mask12 = _np.uint64(0xFFF)
+    shift12 = _np.uint64(12)
+    r = (a * (b >> _np.uint64(48))) % q_u
+    for sh in (36, 24, 12, 0):
+        limb = (b >> _np.uint64(sh)) & mask12 if sh else (b & mask12)
+        r = ((r << shift12) + a * limb) % q_u
+    return r
+
+
+def _ntt_radix2_core(buf: list[int], q: int, root_n: int) -> list[int]:
+    n = len(buf)
+    if _np is not None:
+        np_perm = _NP_BITREV_CACHE.get(n)
+        if np_perm is None:
+            np_perm = _np.array(_bit_reverse_perm(n), dtype=_np.intp)
+            _NP_BITREV_CACHE[n] = np_perm
+        arr = _np.array(buf, dtype=_np.uint64)[np_perm]
+        q_u = _np.uint64(q)
+        length = 2
+        while length <= n:
+            half = length >> 1
+            wlen = pow(root_n, n // length, q)
+            ws = [1] * half
+            w = 1
+            for j in range(1, half):
+                w = (w * wlen) % q
+                ws[j] = w
+            ws_np = _np.array(ws, dtype=_np.uint64)
+            view = arr.reshape(n // length, length)
+            u = view[:, :half].copy()
+            v = _np_mul_mod_u64(view[:, half:], ws_np, q)
+            s = u + v
+            view[:, :half] = _np.where(s >= q_u, s - q_u, s)
+            view[:, half:] = _np.where(u >= v, u - v, u + q_u - v)
+            length <<= 1
+        return [int(x) for x in arr.tolist()]
+
+    perm = _bit_reverse_perm(n)
+    out = [buf[p] for p in perm]
+    length = 2
+    while length <= n:
+        half = length >> 1
+        wlen = pow(root_n, n // length, q)
+        ws = [1] * half
+        w = 1
+        for j in range(1, half):
+            w = (w * wlen) % q
+            ws[j] = w
+        for base in range(0, n, length):
+            for j in range(half):
+                u = out[base + j]
+                v = (out[base + j + half] * ws[j]) % q
+                s = u + v
+                out[base + j] = s - q if s >= q else s
+                d = u - v
+                out[base + j + half] = d + q if d < 0 else d
+        length <<= 1
+    return out
+
+
+def ntt_negacyclic_forward(a: Sequence[int], q: int, psi: int) -> list[int]:
+    """Forward negacyclic O(N log N) NTT over Z_q[X]/(X^N + 1)."""
+    p = 1
+    twisted: list[int] = []
+    for v in a:
+        twisted.append(((int(v) % q) * p) % q)
+        p = (p * psi) % q
+    return _ntt_radix2_core(twisted, q, (psi * psi) % q)
+
+
+def ntt_negacyclic_inverse(a: Sequence[int], q: int, psi_inv: int, n_inv: int) -> list[int]:
+    """Inverse negacyclic O(N log N) NTT over Z_q[X]/(X^N + 1)."""
+    core = _ntt_radix2_core([int(v) % q for v in a], q, (psi_inv * psi_inv) % q)
+    p = n_inv
+    out: list[int] = []
+    for v in core:
+        out.append((v * p) % q)
+        p = (p * psi_inv) % q
+    return out
+
+
+def poly_mul_negacyclic_dl(a: Sequence[int], b: Sequence[int], limb: int) -> list[int]:
+    """Negacyclic polynomial multiplication a * b mod (X^8192 + 1, q_limb)."""
+    q = PLWE_DL_PRIMES[limb]
+    fa = ntt_negacyclic_forward(a, q, PLWE_DL_PSI[limb])
+    fb = ntt_negacyclic_forward(b, q, PLWE_DL_PSI[limb])
+    prod = [(x * y) % q for x, y in zip(fa, fb)]
+    return ntt_negacyclic_inverse(prod, q, PLWE_DL_PSI_INV[limb], PLWE_DL_N_INV[limb])
+
+
+def plwe_dl_pack_slots(slots: Sequence[int]) -> list[int]:
+    """Pack PLWE_DL_N=8192 signed slots mod PLWE_DL_T_SLOT into R_t polynomial."""
+    if len(slots) != PLWE_DL_N:
+        raise ValueError(f"slots must have length {PLWE_DL_N}")
+    t = PLWE_DL_T_SLOT
+    evals = [int(v) % t for v in slots]
+    return ntt_negacyclic_inverse(evals, t, PLWE_DL_T_PSI_INV, PLWE_DL_T_N_INV)
+
+
+def plwe_dl_unpack_slots(poly: Sequence[int]) -> list[int]:
+    """Unpack an R_t polynomial into PLWE_DL_N=8192 centered signed slots."""
+    if len(poly) != PLWE_DL_N:
+        raise ValueError(f"poly must have length {PLWE_DL_N}")
+    t = PLWE_DL_T_SLOT
+    half = t // 2
+    evals = ntt_negacyclic_forward(poly, t, PLWE_DL_T_PSI)
+    return [r - t if r > half else r for r in (v % t for v in evals)]
+
+
+def _sample_cbd21_dl(seed: bytes, domain: bytes, nonce: int) -> list[int]:
+    if nonce < 0 or nonce > 0xF_FFFF:
+        raise ValueError("nonce out of u20 range")
+    out: list[int] = []
+    base = nonce << 12
+    pref = hashlib.sha256(domain + seed)
+    from_bytes = int.from_bytes
+    for chunk in range(PLWE_DL_N // 4):
+        idx = base + chunk
+        if idx < 0 or idx > 0xFFFF_FFFF:
+            raise ValueError("cbd21 chunk index out of u32 range")
+        h = pref.copy()
+        h.update(idx.to_bytes(4, "little"))
+        blk = h.digest()
+        for w_idx in range(4):
+            w = from_bytes(blk[w_idx * 8 : (w_idx + 1) * 8], "little")
+            out.append((w & 0x1F_FFFF).bit_count() - ((w >> 21) & 0x1F_FFFF).bit_count())
+    return out
+
+
+def _expand_dl_c1_limb(seed_a: bytes, limb: int) -> list[int]:
+    q = PLWE_DL_PRIMES[limb]
+    out: list[int] = []
+    pref = hashlib.sha256(b"BLIND-DL-A" + seed_a + bytes([limb]))
+    from_bytes = int.from_bytes
+    for chunk in range(PLWE_DL_N // 4):
+        h = pref.copy()
+        h.update(chunk.to_bytes(4, "little"))
+        blk = h.digest()
+        for w_idx in range(4):
+            out.append(from_bytes(blk[w_idx * 8 : (w_idx + 1) * 8], "little") % q)
+    return out
+
+
+def _sample_uniform_poly_limb_rlk(seed: bytes, limb: int) -> list[int]:
+    if limb < 0 or limb >= len(PLWE_DL_PRIMES):
+        raise ValueError("limb index out of range")
+    q = PLWE_DL_PRIMES[limb]
+    out: list[int] = []
+    base = limb << 16
+    pref = hashlib.sha256(b"PLWE0001-RLK-A" + seed)
+    from_bytes = int.from_bytes
+    for chunk in range(PLWE_DL_N // 4):
+        idx = base + chunk
+        if idx < 0 or idx > 0xFFFF_FFFF:
+            raise ValueError("rlk chunk index out of u32 range")
+        h = pref.copy()
+        h.update(idx.to_bytes(4, "little"))
+        blk = h.digest()
+        for w_idx in range(4):
+            out.append(from_bytes(blk[w_idx * 8 : (w_idx + 1) * 8], "little") % q)
+    return out
+
+
+class BlindClientPlweDlKey:
+    """
+    Client-held Depth-2 PLWE-DL RLWE secret key (N=8192, 3x50-bit primes, t=65537).
+
+    Never leaves the client. Generates L3 relinearization keys (PLWERLK3),
+    IND-CPA L3 seeded frames (b"BLIND-DL-A"), and decrypts L1 server responses
+    respecting exact BGV scale_mod_t.
+    """
+
+    def __init__(self, secret_seed: bytes) -> None:
+        if not isinstance(secret_seed, (bytes, bytearray)) or len(secret_seed) != 32:
+            raise ValueError("secret_seed must be exactly 32 bytes")
+        self._seed = bytes(secret_seed)
+        sk: list[int] = []
+        for ctr in range(PLWE_DL_N // 128):
+            blk = hashlib.sha256(b"PLWE0001-DL-S" + self._seed + ctr.to_bytes(4, "little")).digest()
+            for byte in blk:
+                v = byte
+                for _ in range(4):
+                    sk.append((v & 1) - ((v >> 1) & 1))
+                    v >>= 2
+        self._sk: tuple[int, ...] = tuple(sk)
+        self._s_limbs: tuple[list[int], ...] = tuple(
+            [c % q for c in sk] for q in PLWE_DL_PRIMES
+        )
+        self._s_ntt: tuple[list[int], ...] = tuple(
+            ntt_negacyclic_forward(self._s_limbs[r], PLWE_DL_PRIMES[r], PLWE_DL_PSI[r])
+            for r in range(3)
+        )
+
+    @classmethod
+    def generate(cls) -> "BlindClientPlweDlKey":
+        return cls(secrets.token_bytes(32))
+
+    @classmethod
+    def from_seed(cls, seed: bytes) -> "BlindClientPlweDlKey":
+        return cls(seed)
+
+    def _mul_by_s_limb(self, a: Sequence[int], limb: int) -> list[int]:
+        q = PLWE_DL_PRIMES[limb]
+        fa = ntt_negacyclic_forward(a, q, PLWE_DL_PSI[limb])
+        fs = self._s_ntt[limb]
+        return ntt_negacyclic_inverse([(x * y) % q for x, y in zip(fa, fs)], q, PLWE_DL_PSI_INV[limb], PLWE_DL_N_INV[limb])
+
+    def generate_relin_key_l3(self, seed: bytes | None = None) -> bytes:
+        """Generate a 3,538,952-byte PLWERLK3 level-3 relinearization key matching Rust bit-for-bit."""
+        rlk_seed = secrets.token_bytes(32) if seed is None else bytes(seed)
+        if len(rlk_seed) != 32:
+            raise ValueError("rlk seed must be 32 bytes")
+        s2_limbs = [
+            ntt_negacyclic_inverse([(x * x) % PLWE_DL_PRIMES[r] for x in self._s_ntt[r]], PLWE_DL_PRIMES[r], PLWE_DL_PSI_INV[r], PLWE_DL_N_INV[r])
+            for r in range(3)
+        ]
+        out = bytearray(PLWE_DL_RLK_L3_MAGIC)
+        t_slot = PLWE_DL_T_SLOT
+        for src_limb in range(3):
+            b_pow = 1
+            for dig in range(PLWE_DL_RELIN_DIGITS):
+                tag_id = (3 << 8) | (src_limb << 4) | dig
+                kseed = bytearray(rlk_seed)
+                kseed[0] ^= tag_id & 0xFF
+                kseed[1] ^= (tag_id >> 8) & 0xFF
+                kseed_b = bytes(kseed)
+                err = _sample_cbd21_dl(kseed_b, b"PLWE0001-RLK-E", tag_id)
+                c0_limbs: list[list[int]] = []
+                c1_limbs: list[list[int]] = []
+                for r in range(3):
+                    q = PLWE_DL_PRIMES[r]
+                    a = _sample_uniform_poly_limb_rlk(kseed_b, r)
+                    b_poly = self._mul_by_s_limb(a, r)
+                    q_hat_mod_r = 0
+                    if r == src_limb:
+                        q_hat = 1
+                        for j in range(3):
+                            if j != src_limb:
+                                q_hat = (q_hat * (PLWE_DL_PRIMES[j] % q)) % q
+                        q_hat_mod_r = (q_hat * (b_pow % q)) % q
+                    s2_r = s2_limbs[r]
+                    if q_hat_mod_r:
+                        c0_r = [(b_poly[i] + (err[i] % q) * t_slot + s2_r[i] * q_hat_mod_r) % q for i in range(PLWE_DL_N)]
+                    else:
+                        c0_r = [(b_poly[i] + (err[i] % q) * t_slot) % q for i in range(PLWE_DL_N)]
+                    c0_limbs.append(c0_r)
+                    c1_limbs.append(a)
+                for poly in (*c0_limbs, *c1_limbs):
+                    if _np is not None:
+                        out.extend(_np.asarray(poly, dtype="<u8").tobytes())
+                    else:
+                        out.extend(struct.pack(f"<{PLWE_DL_N}Q", *poly))
+                b_pow <<= PLWE_DL_RELIN_BITS
+        return bytes(out)
+
+    def encrypt_slots_l3_frame(self, slots: Sequence[int]) -> bytes:
+        """Encrypt 8192 signed slots into an IND-CPA level-3 PLWE0001 frame."""
+        if len(slots) != PLWE_DL_N:
+            raise ValueError(f"slots must have length {PLWE_DL_N}")
+        half = PLWE_DL_T_SLOT // 2
+        norm_slots = [int(v) for v in slots]
+        if any(v < -half or v > half for v in norm_slots):
+            raise ValueError(f"slot value out of signed range [-{half}, {half}]")
+        m_poly = plwe_dl_pack_slots(norm_slots)
+        seed_a = os.urandom(16)
+        err_seed = os.urandom(16)
+        err = _sample_cbd21_dl(err_seed, b"BLIND-DL-E", 0)
+        payload = bytearray()
+        t_slot = PLWE_DL_T_SLOT
+        for r, q in enumerate(PLWE_DL_PRIMES):
+            a = _expand_dl_c1_limb(seed_a, r)
+            b_poly = self._mul_by_s_limb(a, r)
+            c0_r = [(b_poly[i] + m_poly[i] + (err[i] % q) * t_slot) % q for i in range(PLWE_DL_N)]
+            if _np is not None:
+                payload.extend(_np.asarray(c0_r, dtype="<u8").tobytes())
+            else:
+                payload.extend(struct.pack(f"<{PLWE_DL_N}Q", *c0_r))
+        payload_b = bytes(payload)
+        payload_len = len(payload_b)
+        if payload_len > 0xFFFF_FFFF:
+            raise ValueError("PLWE-DL L3 payload exceeds u32 frame limit")
+        hdr60 = PLWE_MAGIC + struct.pack(
+            "<HBBIQQq16sI",
+            1,
+            PLWE_PROFILE_DL,
+            3,
+            1,
+            CRT6_M,
+            1,
+            1,
+            seed_a,
+            payload_len,
+        )
+        crc = crc32c(hdr60 + payload_b)
+        return hdr60 + struct.pack("<I", crc) + payload_b
+
+    def decrypt_l1_slots(self, frame: bytes | bytearray | memoryview | str) -> list[int]:
+        """Decrypt a level-1 PLWE-DL response frame, applying header rp6_denom_w (scale_mod_t)."""
+        raw = _coerce_frame_bytes(frame, "PLWE-DL frame")
+        if len(raw) != PLWE_DL_L1_EXPANDED_BYTES or raw[:8] != PLWE_MAGIC:
+            raise ValueError("invalid level-1 PLWE-DL frame length or magic")
+        ver, prof, lv, ct_cnt, t_mod, _sc, scale_mod_t, _sa, plen, stored_crc = struct.unpack(
+            "<HBBIQQq16sII", raw[8:64]
+        )
+        if ver != 1 or prof != PLWE_PROFILE_DL or lv != 1 or ct_cnt != 1 or t_mod != CRT6_M:
+            raise ValueError("unsupported PLWE-DL L1 header parameters")
+        if not (1 <= scale_mod_t < PLWE_DL_T_SLOT) or plen != 2 * PLWE_DL_N * 8:
+            raise ValueError("invalid PLWE-DL L1 scale_mod_t or payload length")
+        payload = raw[64:]
+        if crc32c(raw[:60] + payload) != stored_crc:
+            raise ValueError("PLWE-DL CRC-32C checksum mismatch")
+        q0 = PLWE_DL_PRIMES[0]
+        half_q0 = q0 // 2
+        t_slot = PLWE_DL_T_SLOT
+        limb_bytes = PLWE_DL_N * 8
+        c0_0 = list(struct.unpack_from(f"<{PLWE_DL_N}Q", payload, 0))
+        c1_0 = list(struct.unpack_from(f"<{PLWE_DL_N}Q", payload, limb_bytes))
+        c1s = self._mul_by_s_limb(c1_0, 0)
+        poly: list[int] = []
+        for x, y in zip(c0_0, c1s):
+            rem = (x - y) % q0
+            signed = rem - q0 if rem > half_q0 else rem
+            poly.append(((signed % t_slot) * scale_mod_t) % t_slot)
+        return plwe_dl_unpack_slots(poly)
+
+
+def _encode_signed_12bit_limbs(val: int) -> tuple[int, int, int, int]:
+    """Encode signed i48 into 4 balanced 12-bit limbs in [-2048, 2047]."""
+    iv = _as_exact_int(val, "cell_value")
+    if iv < -(1 << 47) or iv >= (1 << 47):
+        raise ValueError("cell_value out of signed i48 range")
+    limbs: list[int] = []
+    cur = iv
+    for _ in range(4):
+        d = cur & 0xFFF
+        if d >= 2048:
+            d -= 4096
+        limbs.append(d)
+        cur = (cur - d) >> 12
+    return (limbs[0], limbs[1], limbs[2], limbs[3])
+
+
+def _decode_signed_12bit_limbs(limbs: Sequence[int]) -> int:
+    return sum(int(limbs[l]) << (12 * l) for l in range(4))
+
+
+class BlindOpaqueTableClient:
+    """
+    Client-side L1 Encrypted Schema + L2 Oblivious PLWE-DL Table Client.
+
+    - L1: table_handle = t_<hmac_sha256(k_schema, name)[:32]>, power-of-2 padded k_cols
+      in {4, 8, 16, 32}, schema encrypted in SBLB0001 AES-256-GCM PAD2 schema_blob_hex.
+    - L2: all chunks & queries sent as fresh IND-CPA L3 PLWE-DL ciphertexts across k_cols;
+      enforces slot wraparound guard sum |c_s * q_s| < 32768 before transmission.
+    """
+
+    def __init__(
+        self,
+        client: BlindCoreClient,
+        *,
+        schema_key: bytes,
+        envelope_key: BlindClientEnvelopeKey,
+        dl_key: BlindClientPlweDlKey,
+    ) -> None:
+        if len(schema_key) < 32:
+            raise ValueError("schema_key must be >= 32 bytes")
+        self.client = client
+        self._schema_key = bytes(schema_key)
+        self.envelope_key = envelope_key
+        self.dl_key = dl_key
+        self._schemas: dict[str, dict[str, Any]] = {}
+        self._chunk_bounds: dict[str, dict[int, dict[str, list[int]]]] = {}
+
+    def table_handle(self, table_name: str) -> str:
+        return "t_" + hmac.new(self._schema_key, table_name.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+
+    def create_table(
+        self,
+        table_name: str,
+        columns: Sequence[str],
+        *,
+        k_cols: int | None = None,
+        limbs_per_row: int = 1,
+        rlk_seed: bytes | None = None,
+    ) -> dict[str, Any]:
+        cols = [str(c) for c in columns]
+        if not cols or len(set(cols)) != len(cols) or len(cols) > 32:
+            raise ValueError("columns must be 1..=32 distinct column names")
+        if limbs_per_row not in (1, 4):
+            raise ValueError("limbs_per_row must be 1 or 4")
+        if k_cols is None:
+            k_pad = next(k for k in (4, 8, 16, 32) if k >= len(cols))
+        else:
+            k_pad = int(k_cols)
+            if k_pad not in (4, 8, 16, 32) or k_pad < len(cols):
+                raise ValueError("k_cols must be in {4, 8, 16, 32} and >= len(columns)")
+        handle = self.table_handle(table_name)
+        schema_doc = {
+            "table_name": table_name,
+            "columns": cols,
+            "k_cols": k_pad,
+            "limbs_per_row": limbs_per_row,
+        }
+        schema_blob_hex = self.envelope_key.seal_json_hex(schema_doc, aad=handle.encode("utf-8"))
+        rlk_hex = self.dl_key.generate_relin_key_l3(seed=rlk_seed).hex()
+        resp = self.client.create_opaque_table(
+            table_handle=handle,
+            k_cols=k_pad,
+            schema_blob_hex=schema_blob_hex,
+            rlk_hex=rlk_hex,
+        )
+        self._schemas[table_name] = schema_doc
+        self._chunk_bounds[table_name] = {}
+        return resp
+
+    def get_table_schema(self, table_name: str) -> dict[str, Any]:
+        handle = self.table_handle(table_name)
+        resp = self.client.get_opaque_table(handle)
+        doc = self.envelope_key.open_json(resp["schema_blob_hex"], aad=handle.encode("utf-8"))
+        self._schemas[table_name] = doc
+        return doc
+
+    def _schema(self, table_name: str) -> dict[str, Any]:
+        return self._schemas[table_name] if table_name in self._schemas else self.get_table_schema(table_name)
+
+    def ingest_chunk(
+        self,
+        table_name: str,
+        chunk_idx: int,
+        rows: Sequence[dict[str, int]],
+    ) -> dict[str, Any]:
+        schema = self._schema(table_name)
+        cols: list[str] = schema["columns"]
+        k_cols: int = schema["k_cols"]
+        limbs_per_row: int = schema["limbs_per_row"]
+        max_rows = PLWE_DL_N // limbs_per_row
+        if not rows or len(rows) > max_rows:
+            raise ValueError(f"rows must be in 1..={max_rows}")
+        col_slots: dict[str, list[int]] = {c: [0] * PLWE_DL_N for c in cols}
+        half = PLWE_DL_T_SLOT // 2
+        for r_idx, row in enumerate(rows):
+            for c in cols:
+                v = _as_exact_int(row.get(c, 0), f"row[{r_idx}][{c}]")
+                if limbs_per_row == 1:
+                    if v <= -half or v >= half:
+                        raise ValueError(f"row[{r_idx}][{c}]={v} exceeds single-slot range")
+                    col_slots[c][r_idx] = v
+                else:
+                    col_slots[c][4 * r_idx : 4 * r_idx + 4] = list(_encode_signed_12bit_limbs(v))
+        cts_hex = [self.dl_key.encrypt_slots_l3_frame(col_slots[c]).hex() for c in cols]
+        zero_slots = [0] * PLWE_DL_N
+        for _ in range(k_cols - len(cols)):
+            cts_hex.append(self.dl_key.encrypt_slots_l3_frame(zero_slots).hex())
+        self._chunk_bounds.setdefault(table_name, {})[int(chunk_idx)] = {
+            c: [abs(x) for x in col_slots[c]] for c in cols
+        }
+        return self.client.ingest_opaque_chunk(
+            table_handle=self.table_handle(table_name),
+            chunk_idx=chunk_idx,
+            col_cts_hex=cts_hex,
+        )
+
+    def _guard_slot_wraparound(self, table_name: str, q_slots: dict[str, list[int]]) -> None:
+        half = PLWE_DL_T_SLOT // 2
+        chunks = self._chunk_bounds.get(table_name, {})
+        cols = self._schema(table_name)["columns"]
+        total_slots = [0] * PLWE_DL_N
+        for c_bounds in chunks.values():
+            chunk_slots = [0] * PLWE_DL_N
+            for c in cols:
+                cb = c_bounds[c]
+                qs = q_slots[c]
+                for s in range(PLWE_DL_N):
+                    prod = cb[s] * abs(qs[s])
+                    if prod >= half:
+                        raise ValueError(f"slot wraparound guard: |c_s * q_s| = {prod} >= {half}")
+                    chunk_slots[s] += prod
+                    total_slots[s] += prod
+            if max(chunk_slots) >= half:
+                raise ValueError(f"slot wraparound guard: chunk sum {max(chunk_slots)} >= {half}")
+        if chunks and max(total_slots) >= half:
+            raise ValueError(f"slot wraparound guard: cross-chunk sum {max(total_slots)} >= {half}")
+
+    def query_slots(
+        self,
+        table_name: str,
+        col_query_slots: dict[str, Sequence[int]],
+        *,
+        max_rows: int | None = None,
+    ) -> tuple[list[int], list[list[int]], dict[str, Any]]:
+        schema = self._schema(table_name)
+        cols: list[str] = schema["columns"]
+        k_cols: int = schema["k_cols"]
+        q_norm: dict[str, list[int]] = {}
+        for c in cols:
+            vec = list(col_query_slots.get(c, [0] * PLWE_DL_N))
+            if len(vec) != PLWE_DL_N:
+                raise ValueError(f"query slot vector for '{c}' must have length {PLWE_DL_N}")
+            q_norm[c] = [int(v) for v in vec]
+        self._guard_slot_wraparound(table_name, q_norm)
+        q_cts_hex = [self.dl_key.encrypt_slots_l3_frame(q_norm[c]).hex() for c in cols]
+        zero_slots = [0] * PLWE_DL_N
+        for _ in range(k_cols - len(cols)):
+            q_cts_hex.append(self.dl_key.encrypt_slots_l3_frame(zero_slots).hex())
+        resp = self.client.query_opaque(
+            table_handle=self.table_handle(table_name),
+            query_cts_hex=q_cts_hex,
+            max_rows=max_rows,
+        )
+        total_slots = self.dl_key.decrypt_l1_slots(resp["ct_result_hex"])
+        chunk_slots = [self.dl_key.decrypt_l1_slots(hx) for hx in resp["chunk_results_hex"]]
+        return total_slots, chunk_slots, resp
+
+    def query_point(
+        self,
+        table_name: str,
+        column: str,
+        row_idx: int,
+        *,
+        chunk_idx: int = 0,
+    ) -> tuple[int, dict[str, Any]]:
+        schema = self._schema(table_name)
+        if column not in schema["columns"]:
+            raise ValueError(f"unknown column '{column}'")
+        lpr = schema["limbs_per_row"]
+        q = [0] * PLWE_DL_N
+        if lpr == 1:
+            q[row_idx] = 1
+        else:
+            for l in range(4):
+                q[4 * row_idx + l] = 1
+        _tot, chunks, resp = self.query_slots(table_name, {column: q})
+        c_slots = chunks[chunk_idx]
+        val = c_slots[row_idx] if lpr == 1 else _decode_signed_12bit_limbs(c_slots[4 * row_idx : 4 * row_idx + 4])
+        return val, resp
+
+    def query_weighted_sum(
+        self,
+        table_name: str,
+        col_weights: dict[str, int],
+        row_indices: Sequence[int] | None = None,
+        *,
+        num_rows_in_chunk: int | None = None,
+    ) -> tuple[int, dict[str, Any]]:
+        schema = self._schema(table_name)
+        lpr = schema["limbs_per_row"]
+        max_rows = PLWE_DL_N // lpr
+        indices = list(range(num_rows_in_chunk if num_rows_in_chunk is not None else max_rows)) if row_indices is None else [int(r) for r in row_indices]
+        q_map: dict[str, list[int]] = {}
+        for col, w in col_weights.items():
+            if col not in schema["columns"]:
+                raise ValueError(f"unknown column '{col}'")
+            vec = [0] * PLWE_DL_N
+            wi = int(w)
+            for r in indices:
+                if lpr == 1:
+                    vec[r] = wi
+                else:
+                    for l in range(4):
+                        vec[4 * r + l] = wi
+            q_map[col] = vec
+        tot_slots, _chunks, resp = self.query_slots(table_name, q_map)
+        if lpr == 1:
+            total = sum(tot_slots[r] for r in indices)
+        else:
+            total = sum(_decode_signed_12bit_limbs(tot_slots[4 * r : 4 * r + 4]) for r in indices)
+        return total, resp

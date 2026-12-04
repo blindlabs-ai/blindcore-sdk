@@ -265,7 +265,37 @@ async function runTests() {
     assert.equal(mockFetch.calls.length, 17);
   }
 
-  console.log("ALL_WEB_SDK_TESTS_PASSED (7 suites, 0 failures)");
+  // 8. BlindCoreClient L1/L2 opaque encrypted schema & oblivious query endpoints
+  {
+    const mockFetch = makeMockFetch((url, init) => {
+      if (url.endsWith("/api/v1/blind/opaque/table") && init.method === "POST") {
+        return { status: 200, body: { ok: true, table_handle: "t_deadbeef", k_cols: 4, plaintext_stored: false } };
+      }
+      if (url.endsWith("/api/v1/blind/opaque/table?handle=t_deadbeef") && init.method === "GET") {
+        return { status: 200, body: { table_handle: "t_deadbeef", k_cols: 4, schema_blob_hex: "aa" } };
+      }
+      if (url.endsWith("/api/v1/blind/opaque/ingest")) {
+        return { status: 200, body: { ok: true, table_handle: "t_deadbeef", chunk_idx: 0 } };
+      }
+      if (url.endsWith("/api/v1/blind/opaque/query")) {
+        return { status: 200, body: { ok: true, cols_touched: 4, ct_result_hex: "bb" } };
+      }
+      return { status: 404, body: { error: "unexpected" } };
+    });
+    const core = new BlindCoreClient({ baseUrl: "http://127.0.0.1:3001", token: "zk-tok", fetchImpl: mockFetch });
+    const created = await core.createBlindOpaqueTable({ table_handle: "t_deadbeef", k_cols: 4, schema_blob_hex: "aa", rlk_hex: "cc" });
+    assert.equal(created.plaintext_stored, false);
+    const meta = await core.getBlindOpaqueTable("t_deadbeef");
+    assert.equal(meta.k_cols, 4);
+    const ing = await core.ingestBlindOpaque({ table_handle: "t_deadbeef", chunk_idx: 0, col_cts_hex: ["00", "01", "02", "03"] });
+    assert.equal(ing.chunk_idx, 0);
+    const q = await core.queryBlindOpaque({ table_handle: "t_deadbeef", query_cts_hex: ["10", "11", "12", "13"] });
+    assert.equal(q.cols_touched, 4);
+    assert.equal(mockFetch.calls.length, 4);
+    assert.notEqual(mockFetch.calls[0].url, mockFetch.calls[3].url);
+  }
+
+  console.log("ALL_WEB_SDK_TESTS_PASSED (8 suites, 0 failures)");
 }
 
 runTests().catch((err) => {

@@ -41,6 +41,7 @@ from gate.blindcore_trirail_gate import (  # noqa: E402
     ERC8004_IDENTITY_REGISTRY_BASE,
     ERC8004_REPUTATION_REGISTRY_BASE,
     GateConfig,
+    MAX_BODY_BYTES,
     PERMIT2_CANONICAL,
     PREPAID_MIN_MICRO_USDC,
     PRICING_TIERS,
@@ -944,16 +945,22 @@ class TriRailGatewayE2ETest(unittest.TestCase):
         self.assertEqual(st_ok, 200)
         self.assertEqual(b64_json_decode(hdr_ok["payment-response"])["settlementMode"], "stacks-stx")
 
-        # Oversized body (> 262,144 B) -> 413 Payload Too Large
-        big_req = urllib.request.Request(
-            f"{self.gate_url}/api/v1/blind/jsonb/ingest",
-            data=b"{" + b" " * 270_000 + b"}",
-            method="POST",
-            headers={"Content-Type": "application/json"},
-        )
-        with self.assertRaises(urllib.error.HTTPError) as ctx:
-            urllib.request.urlopen(big_req, timeout=10)
-        self.assertEqual(ctx.exception.code, 413)
+        # Oversized body (> MAX_BODY_BYTES) -> 413 Payload Too Large (rejected on Content-Length header)
+        import http.client
+        from urllib.parse import urlparse
+
+        parsed_gate = urlparse(self.gate_url)
+        conn = http.client.HTTPConnection(parsed_gate.hostname, parsed_gate.port, timeout=10)
+        try:
+            conn.putrequest("POST", "/api/v1/blind/jsonb/ingest")
+            conn.putheader("Content-Type", "application/json")
+            conn.putheader("Content-Length", str(MAX_BODY_BYTES + 1024))
+            conn.endheaders()
+            resp_413 = conn.getresponse()
+            _ = resp_413.read()
+            self.assertEqual(resp_413.status, 413)
+        finally:
+            conn.close()
 
     def test_09_cors_preflight_head_probes_and_mainnet_l402_guard(self) -> None:
         # OPTIONS CORS preflight -> 204 with Access-Control-Allow-Origin: *

@@ -530,6 +530,35 @@ export class BlindCoreClient {
     });
   }
 
+  async createBlindOpaqueTable(payload) {
+    return this.request("/api/v1/blind/opaque/table", {
+      method: "POST",
+      body: payload
+    });
+  }
+
+  async getBlindOpaqueTable(tableHandle) {
+    const handle = encodeURIComponent(String(tableHandle || "").trim());
+    if (!handle) throw new Error("tableHandle is required");
+    return this.request(`/api/v1/blind/opaque/table?handle=${handle}`, {
+      method: "GET"
+    });
+  }
+
+  async ingestBlindOpaque(payload) {
+    return this.request("/api/v1/blind/opaque/ingest", {
+      method: "POST",
+      body: payload
+    });
+  }
+
+  async queryBlindOpaque(payload) {
+    return this.request("/api/v1/blind/opaque/query", {
+      method: "POST",
+      body: payload
+    });
+  }
+
   async queryJsonb(collection, filter = {}, options = {}) {
     return this.request("/v1/jsonb/query", {
       method: "POST",

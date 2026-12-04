@@ -38,7 +38,8 @@ import urllib.request
 # Protocol Constants & Canonical Base / Stacks Addresses
 # ---------------------------------------------------------------------------
 
-MAX_BODY_BYTES = 262_144
+MAX_BODY_BYTES = 16_777_216
+MAX_UPSTREAM_RESPONSE_BYTES = 16_777_216
 MAX_HEADER_BYTES = 65_536
 PREPAID_MIN_MICRO_USDC = 1_000_000        # $1.00 USDC minimum top-up
 MAX_MICRO_USDC = 10_000_000_000_000       # $10M cap (safely below signed int64 max)
@@ -2494,11 +2495,11 @@ class TriRailRequestHandler(BaseHTTPRequestHandler):
         try:
             with urllib.request.urlopen(req, timeout=self.engine.config.http_timeout_secs) as resp:
                 upstream_status = int(resp.status)
-                upstream_body = resp.read(MAX_BODY_BYTES * 4)
+                upstream_body = resp.read(MAX_UPSTREAM_RESPONSE_BYTES)
                 upstream_ct = sanitize_content_type(resp.headers.get("Content-Type"))
         except urllib.error.HTTPError as exc:
             upstream_status = int(exc.code)
-            upstream_body = exc.read(MAX_BODY_BYTES * 4)
+            upstream_body = exc.read(MAX_UPSTREAM_RESPONSE_BYTES)
             upstream_ct = sanitize_content_type(exc.headers.get("Content-Type"))
         except Exception as exc:
             upstream_status = 502

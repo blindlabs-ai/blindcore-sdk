@@ -3,7 +3,7 @@
 
 Validates Mode 2 (pure client-side zero-knowledge homomorphic & sealed-envelope compute)
 against the real production Rust server binary (/tmp/blindcore-api), verifying:
-  1. IND-CPA randomness, Shannon entropy > 7.95 bits/byte, 80 B -> 16,464 B wire framing,
+  1. IND-CPA randomness, Shannon entropy > 7.95 bits/byte, 80 B -> 102,480 B wire framing,
      zero server key custody, absent decrypted_aggregate, exact NSAU0001 receipts, and
      wrong-key decryption knockouts.
   2. AES-256-GCM SBLB0001 envelope roundtrip, tamper rejection, and pure-stdlib parity.
