@@ -1,4 +1,5 @@
 export type ByteInput = Uint8Array | ArrayBuffer | ArrayBufferView | string;
+export type EcCurve = "P-384" | "P-256";
 
 export interface EncryptedEnvelope {
   alg: "AES-256-GCM";
@@ -61,7 +62,7 @@ export const BlindCrypto: {
     keyBytes: ByteInput | string,
     options?: { aad?: ByteInput | null }
   ): Promise<Uint8Array>;
-  generateSigningKeyPair(): Promise<ExportedKeyPair>;
+  generateSigningKeyPair(options?: { curve?: EcCurve }): Promise<ExportedKeyPair>;
   importSigningPublicKey(jwk: JsonWebKey): Promise<CryptoKey>;
   importSigningPrivateKey(jwk: JsonWebKey): Promise<CryptoKey>;
   signBytes(privateKey: CryptoKey | JsonWebKey, data: ByteInput): Promise<string>;
@@ -70,7 +71,7 @@ export const BlindCrypto: {
     data: ByteInput,
     signatureBase64Url: string | Uint8Array
   ): Promise<boolean>;
-  generateEcdhKeyPair(): Promise<ExportedKeyPair>;
+  generateEcdhKeyPair(options?: { curve?: EcCurve }): Promise<ExportedKeyPair>;
   importEcdhPublicKey(jwk: JsonWebKey): Promise<CryptoKey>;
   importEcdhPrivateKey(jwk: JsonWebKey): Promise<CryptoKey>;
   deriveSharedKey(

@@ -77,29 +77,88 @@ async function runTests() {
     await assert.rejects(() => BlindCrypto.decryptAesGcm(tampered, key));
   }
 
-  // 3. ECDSA P-256 sign/verify + tamper knockout
+  // 3. CNSA 1.0 ECDSA P-384 default sign/verify + 1-bit tamper knockout
   {
     const kp = await BlindCrypto.generateSigningKeyPair();
+    assert.equal(kp.publicJwk.crv, "P-384");
+    assert.equal(kp.privateJwk.crv, "P-384");
+    assert.notEqual(kp.publicJwk.crv, "P-256");
+
     const payload = "envelope-123:deadbeef";
     const sig = await BlindCrypto.signBytes(kp.privateKey, payload);
+    const sigBytes = BlindCrypto.fromBase64Url(sig);
+    assert.equal(sigBytes.length, 96);
     assert.equal(await BlindCrypto.verifyBytes(kp.publicKey, payload, sig), true);
     assert.equal(await BlindCrypto.verifyBytes(kp.publicJwk, payload, sig), true);
-    // Tamper knockout
+
+    const sigFromJwk = await BlindCrypto.signBytes(kp.privateJwk, payload);
+    assert.equal(BlindCrypto.fromBase64Url(sigFromJwk).length, 96);
+    assert.equal(await BlindCrypto.verifyBytes(kp.publicJwk, payload, sigFromJwk), true);
+
+    // 1-bit tamper knockouts (payload and signature)
     assert.equal(await BlindCrypto.verifyBytes(kp.publicKey, payload + "!", sig), false);
+    const badSig = new Uint8Array(sigBytes);
+    badSig[0] ^= 0x01;
+    assert.equal(await BlindCrypto.verifyBytes(kp.publicKey, payload, badSig), false);
+
+    // Legacy ECDSA P-256 backward compatibility (64-byte sig, SHA-256 auto-detect)
+    const kp256 = await BlindCrypto.generateSigningKeyPair({ curve: "P-256" });
+    assert.equal(kp256.publicJwk.crv, "P-256");
+    const sig256 = await BlindCrypto.signBytes(kp256.privateJwk, payload);
+    assert.equal(BlindCrypto.fromBase64Url(sig256).length, 64);
+    assert.equal(await BlindCrypto.verifyBytes(kp256.publicKey, payload, sig256), true);
+    assert.equal(await BlindCrypto.verifyBytes(kp256.publicJwk, payload, sig256), true);
+    assert.equal(await BlindCrypto.verifyBytes(kp256.publicKey, payload + "!", sig256), false);
+
+    // Cross-curve signature must fail verification
+    assert.equal(await BlindCrypto.verifyBytes(kp.publicKey, payload, sig256), false);
   }
 
-  // 4. ECDH P-256 Alice/Bob shared secret equality + E2EE DM roundtrip
+  // 4. CNSA 1.0 ECDH P-384 default shared secret + legacy P-256 + fail-closed knockouts
   {
     const alice = await BlindCrypto.generateEcdhKeyPair();
     const bob = await BlindCrypto.generateEcdhKeyPair();
+    assert.equal(alice.publicJwk.crv, "P-384");
+    assert.equal(bob.publicJwk.crv, "P-384");
+    assert.notEqual(alice.publicJwk.crv, "P-256");
+
     const secretAlice = await BlindCrypto.deriveSharedKey(alice.privateKey, bob.publicJwk, "dm-v1");
     const secretBob = await BlindCrypto.deriveSharedKey(bob.privateKey, alice.publicJwk, "dm-v1");
     assert.deepEqual(secretAlice, secretBob);
     assert.equal(secretAlice.length, 32);
 
+    const saltedAlice = await BlindCrypto.deriveSharedKey(alice.privateKey, bob.publicKey, "dm-v1", "salt-v1");
+    const saltedBob = await BlindCrypto.deriveSharedKey(bob.privateJwk, alice.publicJwk, "dm-v1", "salt-v1");
+    assert.deepEqual(saltedAlice, saltedBob);
+    assert.equal(saltedAlice.length, 32);
+    assert.notDeepEqual(saltedAlice, secretAlice);
+
     const dmEnv = await BlindCrypto.encryptAesGcm("Meet at 09:00 UTC", secretAlice, { pad: true });
     const dmPlain = BlindCrypto.decodeUtf8(await BlindCrypto.decryptAesGcm(dmEnv, secretBob));
     assert.equal(dmPlain, "Meet at 09:00 UTC");
+
+    // Legacy ECDH P-256 backward compatibility (HKDF-SHA-256 auto-detect)
+    const alice256 = await BlindCrypto.generateEcdhKeyPair({ curve: "P-256" });
+    const bob256 = await BlindCrypto.generateEcdhKeyPair({ curve: "P-256" });
+    assert.equal(alice256.publicJwk.crv, "P-256");
+    const secretAlice256 = await BlindCrypto.deriveSharedKey(alice256.privateJwk, bob256.publicJwk, "dm-v1");
+    const secretBob256 = await BlindCrypto.deriveSharedKey(bob256.privateKey, alice256.publicKey, "dm-v1");
+    assert.deepEqual(secretAlice256, secretBob256);
+    assert.equal(secretAlice256.length, 32);
+
+    const dm256Env = await BlindCrypto.encryptAesGcm("Legacy P-256 DM", secretAlice256, { pad: true });
+    const dm256Plain = BlindCrypto.decodeUtf8(await BlindCrypto.decryptAesGcm(dm256Env, secretBob256));
+    assert.equal(dm256Plain, "Legacy P-256 DM");
+
+    // Fail-closed knockouts: curve mismatch & unsupported curves
+    await assert.rejects(() => BlindCrypto.deriveSharedKey(alice.privateKey, bob256.publicJwk));
+    await assert.rejects(() => BlindCrypto.deriveSharedKey(alice256.privateKey, bob.publicKey));
+    await assert.rejects(() => BlindCrypto.generateSigningKeyPair({ curve: "P-192" }));
+    await assert.rejects(() => BlindCrypto.generateSigningKeyPair({ curve: "P-521" }));
+    await assert.rejects(() => BlindCrypto.generateSigningKeyPair({ curve: "" }));
+    await assert.rejects(() => BlindCrypto.generateEcdhKeyPair({ curve: "secp256k1" }));
+    await assert.rejects(() => BlindCrypto.importSigningPublicKey({ ...alice.publicJwk, crv: "P-192" }));
+    await assert.rejects(() => BlindCrypto.importEcdhPublicKey({ ...alice.publicJwk, crv: "P-521" }));
   }
 
   // 5. SHA-256 known vector
@@ -214,6 +273,7 @@ async function runTests() {
     const mail = new BlindMailClient(core);
 
     const kp = await BlindCrypto.generateSigningKeyPair();
+    assert.equal(kp.publicJwk.crv, "P-384");
     const envRes = await sign.createEnvelope({
       fileBytes: "NDA contents",
       fileName: "nda.txt",
@@ -223,6 +283,7 @@ async function runTests() {
     });
     assert.equal(envRes.envelopeId, "env_99");
     assert.match(envRes.inviteLink, /^https:\/\/blindlabs\.ai\/sign\/#env=env_99&k=[A-Za-z0-9_-]+$/);
+    assert.equal(BlindCrypto.fromBase64Url(mockFetch.calls[0].body.signature).length, 96);
 
     await sign.countersignEnvelope({
       envelopeId: "env_99",
@@ -237,6 +298,8 @@ async function runTests() {
 
     const aliceEcdh = await BlindCrypto.generateEcdhKeyPair();
     const bobEcdh = await BlindCrypto.generateEcdhKeyPair();
+    assert.equal(aliceEcdh.publicJwk.crv, "P-384");
+    assert.equal(bobEcdh.publicJwk.crv, "P-384");
     await feed.registerProfile({
       handle: "alice",
       displayName: "Alice",

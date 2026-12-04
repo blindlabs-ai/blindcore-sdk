@@ -7,7 +7,7 @@ Official zero-dependency Python 3 and JavaScript/TypeScript (ESM) client SDK, Mo
 | **Website** | https://blindlabs.ai |
 | **Repository** | https://github.com/blindlabs-ai/blindcore-sdk |
 | **Runtime Dependencies** | `0` external packages (Python 3 stdlib + standard WebCrypto & Fetch API) |
-| **Client Cryptography** | `AES-256-GCM` + power-of-2 `PAD2`, `ECDSA P-256`, `ECDH P-256` + `HKDF-SHA-256`, `SHA-256` |
+| **Client Cryptography** | `AES-256-GCM` + power-of-2 `PAD2`, `ECDSA P-384` (`SHA-384`, legacy `P-256` auto-detect), `ECDH P-384` + `HKDF-SHA-384` (legacy `P-256` auto-detect), `SHA-256` |
 | **HTTP 402 Payment Rails** | Base L2 `USDC` (`x402 v2`), Bitcoin Lightning (`L402`), Stacks `sBTC`, Prepaid Sessions |
 | **License** | Apache License, Version 2.0 ([LICENSE](LICENSE) & [NOTICE](NOTICE)) |
 
@@ -16,10 +16,10 @@ Official zero-dependency Python 3 and JavaScript/TypeScript (ESM) client SDK, Mo
 ## Why BlindCore SDK?
 
 - **Zero Supply-Chain Surface:** Both `python/blindcore_sdk.py` and `js/blindcore-web.js` run on standard-library primitives (`urllib`, `http.client`, `socket`, `ssl`, `hashlib`, `crypto.subtle`, `fetch`) with `0` third-party `pip` or `npm` runtime dependencies.
-- **End-to-End Client Envelope Security:** Built-in `AES-256-GCM` encryption with `PAD2` power-of-2 length-hiding padding, `ECDSA P-256` detached document and post signatures, and `ECDH P-256` shared-key derivation for encrypted direct messages and group key rotation.
+- **End-to-End Client Envelope Security:** Built-in `AES-256-GCM` encryption with `PAD2` power-of-2 length-hiding padding, CNSA 1.0 `ECDSA P-384` (`SHA-384`) detached document and post signatures, and `ECDH P-384` + `HKDF-SHA-384` shared-key derivation (with automatic legacy `P-256` JWK auto-detection and fail-closed curve-mismatch guards) for encrypted direct messages and group key rotation.
 - **Full BlindCore Surface in One Kit:** Unified `BlindCoreClient` (SQL, Blind Homomorphic OLAP, BlindJSONB Encrypted NoSQL, encrypted `SKLEARN_MNB` scoring, NDJSON streaming, RFC 6455 live WebSockets), `BlindSignClient`, `BlindFeedClient`, and `BlindMailClient`.
 - **Native AI Agent & Tri-Rail `HTTP 402` Monetization:** Ships a zero-dependency JSON-RPC 2.0 `MCP` stdio server (`mcp/mcp_server.py`), a Coinbase AgentKit provider (`mcp/agentkit_provider.py`), a reference Tri-Rail `HTTP 402` gateway (`gate/blindcore_trirail_gate.py`), and a zero-dependency Cloudflare Worker `x402 v2` edge proxy (`cloudflare-worker-x402/`).
-- **Verifiable State-Root Anchoring & Reproducible Benchmarks:** Includes Base L2 Solidity (`BlindCoreRootAnchor.sol`) and Stacks Clarity (`blindcore-root-anchor.clar`) state-root anchors, `4` standalone Mode 2 confidential compute sample apps (`apps/`), a full zero-key encrypted `scikit-learn` estimator suite (`sklearn_blind/`, `23` estimators across `8` families with `16.42x` live batch-accelerated `BlindMultinomialNB` E2E speedup), and `13` reproducible Jupyter notebooks (`notebooks/`), including the [4-Pillar Encrypted Storage, Query, ML & Client-Side Zero-Knowledge Benchmark](notebooks/10_encrypted_storage_compression_benchmark.ipynb), the [Encrypted `scikit-learn` Suite Benchmark](notebooks/11_encrypted_sklearn_suite_benchmark.ipynb), the [Encrypted Neural & BI Inference Benchmark](notebooks/12_encrypted_neural_bi_inference_benchmark.ipynb), and the [Zero-Key Encrypted Schemas & Oblivious Queries Proof](notebooks/13_fully_encrypted_schemas_and_oblivious_queries.ipynb).
+- **Verifiable State-Root Anchoring & Reproducible Benchmarks:** Includes Base L2 Solidity (`BlindCoreRootAnchor.sol`) and Stacks Clarity (`blindcore-root-anchor.clar`) state-root anchors, `4` standalone Mode 2 confidential compute sample apps (`apps/`), a full zero-key encrypted `scikit-learn` estimator suite (`sklearn_blind/`, `23` estimators across `8` families with `16.42x` live batch-accelerated `BlindMultinomialNB` E2E speedup), and `14` reproducible Jupyter notebooks (`notebooks/`), including the [4-Pillar Encrypted Storage, Query, ML & Client-Side Zero-Knowledge Benchmark](notebooks/10_encrypted_storage_compression_benchmark.ipynb), the [Encrypted `scikit-learn` Suite Benchmark](notebooks/11_encrypted_sklearn_suite_benchmark.ipynb), the [Encrypted Neural & BI Inference Benchmark](notebooks/12_encrypted_neural_bi_inference_benchmark.ipynb), the [Zero-Key Encrypted Schemas, L2.5/Full Oblivious SQL & L4 Super-Tables Proof](notebooks/13_fully_encrypted_schemas_and_oblivious_queries.ipynb), and the [Encrypted Audio Vault & Lossless Catalog Streaming Benchmark](notebooks/14_encrypted_audio_catalog_streaming_benchmark.ipynb).
 
 ---
 
@@ -31,7 +31,7 @@ BlindCore supports two explicit, auditable key-custody modes so security reviewe
 | :--- | :--- | :--- | :--- |
 | **Mode 1: Server-Managed Enclave / At-Rest AEAD** | Server / TEE / HSM / `2-of-3` TKMS enclave | TLS-protected SQL/JSON or server-assisted `"seal_doc"` + `"threshold_decrypt"` | Compressed `AES-256-GCM` on-disk slabs (`7.999+ bits/B`), encrypted SQL (`SUM`, `WHERE`), in-engine `ML_LINEAR_SCORE`, and threshold-enclave `SKLEARN_MNB` (Notebook 10 Pillars 1-3) |
 | **Mode 2: Pure Client-Side Zero-Knowledge Compute** | **Client holds `100%` of keys** (`BlindClientPlweKey` + `BlindClientEnvelopeKey` + external `t`-of-`n` TKMS); **server holds `0` keys** | Strictly randomized IND-CPA `80 B` `PLWE0001` ciphertexts + `SBLB0001` (`PAD2` + `AES-256-GCM`) envelopes; **zero** `"seal_*"` / `"threshold_decrypt"` | Zero-trust homomorphic `SUM` and `WEIGHTED_SUM` returning `102,480 B` post-quantum expanded `PLWE0001` ciphertexts (`1281.0x` upload compression) + `NSAU0001` receipts with `"decrypted_aggregate"` absent, decrypted locally on client with `0` integer error (Notebook 10 Pillar 4, `apps/app01..app04`, `tests/test_live_zero_knowledge_audit.py`) |
-| **Zero-Key L1+L2: Encrypted Schemas & Oblivious Queries** | **Client holds `100%` of keys** (`BlindOpaqueTableClient` + `BlindClientPlweDlKey`); `--zero-key-server` holds `[00..00]` disk sentinels and fails closed (`HTTP 403`) on plaintext ops | Keyed opaque table handles (`t_<hmac>`), power-of-2 padded columns (`c_0..c_{k-1}`), client-sealed `SBLB0001` schemas, and randomized `PLWE-DL` oblivious query circuits | Full schema + query confidentiality across `i16` and `i48` multi-limb ledgers (`wire_req_1 != wire_req_2`, uniform `cols_touched`, `0` wire/disk plaintext leaks, `0` error; Notebook 13, `tests/test_opaque_blind_e2e.py`) |
+| **Zero-Key L1+L2+L2.5+L4 & Whole-SQL** | **Client holds `100%` of keys** (`BlindOpaqueTableClient`, `ObliviousSqlClient`, `BlindOpaqueSuperTable`, `FullEncryptedSqlClient`, `BlindClientPlweDlKey`); `--zero-key-server` holds `[00..00]` disk sentinels and fails closed (`HTTP 403`) on plaintext ops | Keyed opaque handles (`t_<hmac>` / `v_<hmac>`), power-of-2 padded columns (`c_0..c_{k-1}`), client-sealed `SBLB0001` (`PAD2`) schemas & pages, randomized `PLWE-DL` oblivious circuits | Full schema, query, volume & whole-SQL confidentiality: `i16`/`i48` oblivious queries (`0` error), 2-round PIR non-linear SQL (`>`/`<`/`BETWEEN`/`ORDER BY`/`JOIN` + `HTTP 409` epoch pinning), L4 super-table pooling (`TV_dist == 0.0` across 3 heterogeneous tables padded to `4 = 2^2` chunks), and stateless whole-SQL (`LIKE`, `OR`, `GROUP BY`, `HAVING`, 3-table `JOIN`, `UPDATE`, `DELETE`) with `0` wire/disk leaks across `158.4 MB` audited traffic (Notebook 13, `tests/test_opaque_blind_e2e.py`, `tests/test_oblivious_sql_l25.py`, `tests/test_supertable_l4.py`, `tests/test_full_encrypted_sql.py`) |
 
 ---
 
@@ -101,6 +101,7 @@ try {
 }
 
 const sign = new BlindSignClient(core);
+// Defaults to CNSA 1.0 ECDSA P-384 + SHA-384 (pass { curve: "P-256" } for legacy keys)
 const signer = await BlindCrypto.generateSigningKeyPair();
 
 const { envelopeId, inviteLink } = await sign.createEnvelope({
@@ -185,11 +186,16 @@ python3 eval_blindcore.py --help
 ## Repository Layout
 
 ```text
-python/blindcore_sdk.py           # Zero-dep Python 3 SDK (SQL, Blind OLAP/JSONB, WS, Sign, Feed, Mail)
+python/blindcore_sdk.py           # Zero-dep Python 3 SDK (SQL, Blind OLAP/JSONB, Opaque L1+L2, WS, Sign, Feed, Mail)
+python/blindcore_sql.py           # L2.5 client-side oblivious SQL compiler & 2-round stateless PIR order-index
+python/blindcore_supertable.py    # L4 cross-table super-table pool multiplexer & power-of-2 chunk padding
+python/blindcore_full_sql.py      # L2.5-Full whole-SQL 100% encrypted engine (SBLB0001 pages + ephemeral :memory:)
+python/blindcore_audio_merkle.py  # Encrypted SHA-256 Merkle-leaf audio catalog & WOTS+ provenance
+python/blindcore_audio_stream.py  # Encrypted multi-regime lossless/compact audio catalog streamer
 python/blindcore/zero_check_py.py # Zero-dep Python AST linter (width, msat, PLWE0001, URI, MAC, CSRF, Merkle)
 sklearn_blind/                    # Encrypted scikit-learn suite (23 estimators across 8 families, radix-B packing)
-js/blindcore-web.js               # Zero-dep ES2020 WebCrypto + Fetch SDK (Browser, Workers, Node 22+)
-js/blindcore-web.d.ts             # TypeScript type definitions for blindcore-web.js
+js/blindcore-web.js               # Zero-dep ES2020 WebCrypto (CNSA 1.0 P-384 default, legacy P-256 auto-detect) + Fetch SDK
+js/blindcore-web.d.ts             # TypeScript type definitions for blindcore-web.js (exports EcCurve = "P-384" | "P-256")
 mcp/mcp_server.py                 # Zero-dep JSON-RPC 2.0 Model Context Protocol (MCP) stdio server
 mcp/agentkit_provider.py          # Coinbase AgentKit BlindCoreActionProvider (Tri-Rail HTTP 402)
 gate/blindcore_trirail_gate.py    # Reference Tri-Rail HTTP 402 payment gateway (x402 v2, L402, sBTC)
@@ -198,7 +204,7 @@ gate/test_trirail_redteam_fuzz.py # Deterministic 12,221-probe red-team & replay
 apps/app01..app04_*.py            # Confidential compute sample apps (Brain, Darkpool, Fraud, Nostr)
 examples/01..04_*.py              # Base x402, Lightning L402, Stacks sBTC, and Encrypted Image Enclave flows
 examples/custom-frontend.html     # Single-file zero-knowledge browser starter
-notebooks/01..13_*.ipynb          # Reproducible notebooks (HIPAA, Fraud, Defense, Blind OLAP/JSONB, 4-Pillar, sklearn, Neural BI & Zero-Key Oblivious Queries)
+notebooks/01..14_*.ipynb          # Reproducible notebooks (HIPAA, Fraud, Defense, Blind OLAP/JSONB, 4-Pillar, sklearn, Neural BI, Zero-Key L1..L4/Full-SQL & Audio)
 cloudflare-worker-x402/           # Zero-dep Cloudflare Worker x402 v2 edge scoring proxy
 contracts/base/                   # Base L2 Solidity state-root anchor (BlindCoreRootAnchor.sol)
 contracts/stacks/                 # Stacks Clarity state-root anchor (blindcore-root-anchor.clar)
@@ -221,6 +227,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_zero_check_py.py
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 -m blindcore.zero_check_py --domain all sklearn_blind/
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_live_zero_knowledge_audit.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_opaque_blind_e2e.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_oblivious_sql_l25.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_supertable_l4.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_full_encrypted_sql.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_blind_infer_e2e.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_audio_vault_e2e.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_sklearn_blind.py

@@ -71,6 +71,21 @@ export function fromHex(hex) {
   return out;
 }
 
+function _normalizeEcCurve(curve, fallback = "P-384") {
+  const candidate = curve === undefined || curve === null ? fallback : curve;
+  if (candidate !== "P-384" && candidate !== "P-256") {
+    throw new Error(`Unsupported EC curve: ${String(candidate)}. Expected "P-384" or "P-256".`);
+  }
+  return candidate;
+}
+
+function _ecdsaHashForKey(key) {
+  const curve = key?.algorithm?.namedCurve;
+  if (curve === "P-384") return "SHA-384";
+  if (curve === "P-256") return "SHA-256";
+  throw new Error(`Unsupported EC key curve: ${String(curve)}. Expected "P-384" or "P-256".`);
+}
+
 /**
  * Client-side Zero-Knowledge Cryptography primitives (WebCrypto).
  */
@@ -183,12 +198,13 @@ export const BlindCrypto = {
   },
 
   /**
-   * Generates an ECDSA P-256 keypair for digital signatures.
+   * Generates an ECDSA P-384 keypair (default, CNSA 1.0) or legacy P-256 keypair for digital signatures.
    */
-  async generateSigningKeyPair() {
+  async generateSigningKeyPair(options = {}) {
     const crypto = getCrypto();
+    const namedCurve = _normalizeEcCurve(options?.curve, "P-384");
     const keyPair = await crypto.subtle.generateKey(
-      { name: "ECDSA", namedCurve: "P-256" },
+      { name: "ECDSA", namedCurve },
       true,
       ["sign", "verify"]
     );
@@ -203,35 +219,38 @@ export const BlindCrypto = {
   },
 
   async importSigningPublicKey(jwk) {
+    const namedCurve = _normalizeEcCurve(jwk?.crv, "P-384");
     return getCrypto().subtle.importKey(
       "jwk",
       jwk,
-      { name: "ECDSA", namedCurve: "P-256" },
+      { name: "ECDSA", namedCurve },
       true,
       ["verify"]
     );
   },
 
   async importSigningPrivateKey(jwk) {
+    const namedCurve = _normalizeEcCurve(jwk?.crv, "P-384");
     return getCrypto().subtle.importKey(
       "jwk",
       jwk,
-      { name: "ECDSA", namedCurve: "P-256" },
+      { name: "ECDSA", namedCurve },
       true,
       ["sign"]
     );
   },
 
   /**
-   * Signs bytes or string with ECDSA P-256 (SHA-256). Returns base64url signature.
+   * Signs bytes or string with ECDSA (P-384/SHA-384 default, auto-detects legacy P-256/SHA-256). Returns base64url signature.
    */
   async signBytes(privateKey, data) {
     const crypto = getCrypto();
     const key = privateKey instanceof CryptoKey
       ? privateKey
       : await this.importSigningPrivateKey(privateKey);
+    const hash = _ecdsaHashForKey(key);
     const sig = await crypto.subtle.sign(
-      { name: "ECDSA", hash: "SHA-256" },
+      { name: "ECDSA", hash },
       key,
       toUint8Array(data)
     );
@@ -239,18 +258,19 @@ export const BlindCrypto = {
   },
 
   /**
-   * Verifies an ECDSA P-256 (SHA-256) base64url signature.
+   * Verifies an ECDSA (P-384/SHA-384 or legacy P-256/SHA-256) base64url signature.
    */
   async verifyBytes(publicKey, data, signatureBase64Url) {
     const crypto = getCrypto();
     const key = publicKey instanceof CryptoKey
       ? publicKey
       : await this.importSigningPublicKey(publicKey);
+    const hash = _ecdsaHashForKey(key);
     const sigBytes = typeof signatureBase64Url === "string"
       ? fromBase64Url(signatureBase64Url)
       : toUint8Array(signatureBase64Url);
     return crypto.subtle.verify(
-      { name: "ECDSA", hash: "SHA-256" },
+      { name: "ECDSA", hash },
       key,
       sigBytes,
       toUint8Array(data)
@@ -258,12 +278,13 @@ export const BlindCrypto = {
   },
 
   /**
-   * Generates an ECDH P-256 keypair for E2EE DMs and Group ACL key wrapping.
+   * Generates an ECDH P-384 keypair (default, CNSA 1.0) or legacy P-256 keypair for E2EE DMs and Group ACL key wrapping.
    */
-  async generateEcdhKeyPair() {
+  async generateEcdhKeyPair(options = {}) {
     const crypto = getCrypto();
+    const namedCurve = _normalizeEcCurve(options?.curve, "P-384");
     const keyPair = await crypto.subtle.generateKey(
-      { name: "ECDH", namedCurve: "P-256" },
+      { name: "ECDH", namedCurve },
       true,
       ["deriveBits"]
     );
@@ -278,27 +299,29 @@ export const BlindCrypto = {
   },
 
   async importEcdhPublicKey(jwk) {
+    const namedCurve = _normalizeEcCurve(jwk?.crv, "P-384");
     return getCrypto().subtle.importKey(
       "jwk",
       jwk,
-      { name: "ECDH", namedCurve: "P-256" },
+      { name: "ECDH", namedCurve },
       true,
       []
     );
   },
 
   async importEcdhPrivateKey(jwk) {
+    const namedCurve = _normalizeEcCurve(jwk?.crv, "P-384");
     return getCrypto().subtle.importKey(
       "jwk",
       jwk,
-      { name: "ECDH", namedCurve: "P-256" },
+      { name: "ECDH", namedCurve },
       true,
       ["deriveBits"]
     );
   },
 
   /**
-   * Derives a 32-byte AES-256-GCM shared secret via ECDH P-256 + HKDF-SHA-256.
+   * Derives a 32-byte AES-256-GCM shared secret via ECDH + HKDF (P-384/SHA-384 default, auto-detects legacy P-256/SHA-256).
    */
   async deriveSharedKey(privateKey, peerPublicKey, info = "blindcore-ecdh-v1", salt = null) {
     const crypto = getCrypto();
@@ -308,10 +331,17 @@ export const BlindCrypto = {
     const pub = peerPublicKey instanceof CryptoKey
       ? peerPublicKey
       : await this.importEcdhPublicKey(peerPublicKey);
+    const privCurve = _normalizeEcCurve(priv?.algorithm?.namedCurve, null);
+    const pubCurve = _normalizeEcCurve(pub?.algorithm?.namedCurve, null);
+    if (privCurve !== pubCurve) {
+      throw new Error(`ECDH curve mismatch: private key uses ${privCurve} but peer public key uses ${pubCurve}.`);
+    }
+    const hash = _ecdsaHashForKey(priv);
+    const ecdhBits = privCurve === "P-384" ? 384 : 256;
     const sharedBits = await crypto.subtle.deriveBits(
       { name: "ECDH", public: pub },
       priv,
-      256
+      ecdhBits
     );
     const hkdfKey = await crypto.subtle.importKey(
       "raw",
@@ -320,11 +350,13 @@ export const BlindCrypto = {
       false,
       ["deriveBits"]
     );
-    const saltBytes = salt ? toUint8Array(salt) : new Uint8Array(32);
+    const saltBytes = salt !== null && salt !== undefined
+      ? toUint8Array(salt)
+      : new Uint8Array(privCurve === "P-384" ? 48 : 32);
     const derived = await crypto.subtle.deriveBits(
       {
         name: "HKDF",
-        hash: "SHA-256",
+        hash,
         salt: saltBytes,
         info: toUint8Array(info)
       },
@@ -649,7 +681,7 @@ export class BlindSignClient {
   }
 
   /**
-   * Encrypts file client-side (AES-256-GCM + PAD2), signs digest (ECDSA P-256),
+   * Encrypts file client-side (AES-256-GCM + PAD2), signs digest (ECDSA P-384 default / legacy P-256),
    * uploads ciphertext only, and returns a #env=<id>&k=<key> invite link.
    */
   async createEnvelope({
