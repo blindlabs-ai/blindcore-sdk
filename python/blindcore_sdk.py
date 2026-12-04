@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import atexit
 import base64
+import ctypes
 import hashlib
 import hmac
 import http.client
@@ -1035,6 +1036,35 @@ class BlindCoreClient:
         path = f"/api/v1/assets/evolve?collection={urllib.parse.quote(col, safe='')}"
         raw = self._post_bytes(path, b"", "application/octet-stream")
         return json.loads(raw.decode("utf-8"))
+
+    def upload_wav(self, audio_id: str, wav_bytes: bytes, *, mode: str = "compact") -> dict[str, Any]:
+        """Upload a PCM16 WAV clip to the encrypted audio vault in compact or lossless mode."""
+        aid = self._validate_asset_ident(audio_id, "audio_id")
+        if not isinstance(wav_bytes, (bytes, bytearray, memoryview)) or not wav_bytes:
+            raise ValueError("wav_bytes must be non-empty bytes")
+        if mode not in ("compact", "lossless"):
+            raise ValueError("mode must be 'compact' or 'lossless'")
+        path = f"/api/v1/audio/{urllib.parse.quote(aid, safe='')}?mode={mode}"
+        raw = self._request_bytes_with_402(
+            "PUT", path, body=bytes(wav_bytes), content_type="audio/wav", auth=True
+        )
+        parsed = json.loads(raw.decode("utf-8"))
+        if not isinstance(parsed, dict):
+            raise RuntimeError("expected JSON object from audio upload")
+        return parsed
+
+    def _download_audio(self, audio_id: str, fmt: str) -> bytes:
+        aid = self._validate_asset_ident(audio_id, "audio_id")
+        path = f"/api/v1/audio/{urllib.parse.quote(aid, safe='')}?format={fmt}"
+        return self._request_bytes_with_402("GET", path, body=None, content_type=None, auth=True)
+
+    def download_wav(self, audio_id: str) -> bytes:
+        """Download a server-decoded PCM16 WAV clip from the audio vault."""
+        return self._download_audio(audio_id, "wav")
+
+    def download_paud(self, audio_id: str) -> bytes:
+        """Download a compressed PAUD0001 payload for local client-side decoding."""
+        return self._download_audio(audio_id, "paud")
 
     def query_ndjson_stream(self, sql: str) -> Iterator[Any]:
         q = sql.strip()
@@ -2423,3 +2453,99 @@ def pack_ternary_b5(weights: Sequence[int]) -> bytes:
             pow3 *= 3
         out.append(byte)
     return bytes(out)
+
+
+class _PolarBuffer(ctypes.Structure):
+    _fields_ = [
+        ("ptr", ctypes.c_void_p),
+        ("len", ctypes.c_size_t),
+        ("cap", ctypes.c_size_t),
+    ]
+
+
+_POLAR_LIB_LOCK = threading.Lock()
+_POLAR_LIB_CACHE: dict[str, ctypes.CDLL] = {}
+_PAUD_MODES: dict[str, int] = {"compact": 0, "lossless": 1}
+
+
+def _load_polar_audio_lib(lib_path: str | None = None) -> ctypes.CDLL:
+    """Resolve and cache native BlindCore audio shared library with C-ABI bindings."""
+    if lib_path is not None:
+        if not isinstance(lib_path, str) or not lib_path.strip():
+            raise ValueError("lib_path must be a non-empty string")
+        raw_path = lib_path.strip()
+    else:
+        raw_path = os.environ.get("BLINDCORE_POLAR_LIB", "").strip()
+        if not raw_path:
+            raise RuntimeError("BLINDCORE_POLAR_LIB is not set and lib_path was not provided")
+    resolved = os.path.abspath(raw_path)
+    if not os.path.isfile(resolved):
+        raise RuntimeError(f"native polar codec library not found: {resolved}")
+    with _POLAR_LIB_LOCK:
+        cached = _POLAR_LIB_CACHE.get(resolved)
+        if cached is not None:
+            return cached
+        try:
+            lib = ctypes.CDLL(resolved)
+        except OSError as exc:
+            raise RuntimeError(f"failed to load native polar codec library '{resolved}': {exc}") from exc
+        try:
+            enc_fn = lib.polar_audio_encode_wav_to_paud
+            enc_fn.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t, ctypes.c_uint8]
+            enc_fn.restype = _PolarBuffer
+            dec_fn = lib.polar_audio_decode_paud_to_wav
+            dec_fn.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t]
+            dec_fn.restype = _PolarBuffer
+            free_fn = lib.polar_free_buffer
+            free_fn.argtypes = [_PolarBuffer]
+            free_fn.restype = None
+        except AttributeError as exc:
+            raise RuntimeError(f"native polar codec library '{resolved}' missing audio FFI symbol: {exc}") from exc
+        _POLAR_LIB_CACHE[resolved] = lib
+        return lib
+
+
+def _bytes_to_u8_buf(data: bytes) -> tuple[ctypes.Array[ctypes.c_uint8], Any]:
+    arr = (ctypes.c_uint8 * len(data)).from_buffer_copy(data)
+    return arr, ctypes.cast(arr, ctypes.POINTER(ctypes.c_uint8))
+
+
+def _consume_polar_buffer(lib: ctypes.CDLL, buf: _PolarBuffer, err_msg: str) -> bytes:
+    try:
+        if not buf.ptr or buf.len == 0:
+            raise ValueError(err_msg)
+        return ctypes.string_at(buf.ptr, buf.len)
+    finally:
+        if buf.ptr:
+            lib.polar_free_buffer(buf)
+
+
+def encode_wav_to_paud(wav_bytes: bytes, mode: str = "compact", lib_path: str | None = None) -> bytes:
+    """Encode a PCM16 RIFF/WAVE blob into PAUD0001 using native compiled zero-rans FFI."""
+    if not isinstance(wav_bytes, (bytes, bytearray, memoryview)):
+        raise ValueError("wav_bytes must be bytes-like")
+    raw = bytes(wav_bytes)
+    if len(raw) < 44 or raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
+        raise ValueError("wav_bytes must be a valid RIFF/WAVE payload")
+    mode_code = _PAUD_MODES.get(mode)
+    if mode_code is None:
+        raise ValueError("mode must be 'compact' or 'lossless'")
+    lib = _load_polar_audio_lib(lib_path)
+    arr, ptr = _bytes_to_u8_buf(raw)
+    buf = lib.polar_audio_encode_wav_to_paud(ptr, ctypes.c_size_t(len(raw)), ctypes.c_uint8(mode_code))
+    del arr
+    return _consume_polar_buffer(lib, buf, "native PAUD0001 encode failed on WAV input")
+
+
+def decode_paud_to_wav(paud_bytes: bytes, lib_path: str | None = None) -> bytes:
+    """Decode a PAUD0001 blob into a PCM16 RIFF/WAVE file using native compiled zero-rans FFI."""
+    if not isinstance(paud_bytes, (bytes, bytearray, memoryview)):
+        raise ValueError("paud_bytes must be bytes-like")
+    raw = bytes(paud_bytes)
+    if len(raw) <= 24 or raw[:8] != b"PAUD0001":
+        raise ValueError("paud_bytes must be a valid PAUD0001 payload")
+    lib = _load_polar_audio_lib(lib_path)
+    arr, ptr = _bytes_to_u8_buf(raw)
+    buf = lib.polar_audio_decode_paud_to_wav(ptr, ctypes.c_size_t(len(raw)))
+    del arr
+    return _consume_polar_buffer(lib, buf, "native PAUD0001 decode failed (corrupt or tampered payload)")
