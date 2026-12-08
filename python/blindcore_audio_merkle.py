@@ -153,14 +153,15 @@ def _pack_bytes_mdl(raw: bytes, try_lzma: bool = False) -> tuple[int, bytes]:
 
 def _unpack_bytes_mdl(tag: int, payload: bytes) -> bytes:
     """Decompress MDL-packed bytes. Pure integer/byte ops (0 float ops)."""
-    if tag == PACK_RAW:
+    tag_bytes = f"{int(tag)}".encode("ascii")
+    if hmac.compare_digest(tag_bytes, f"{PACK_RAW}".encode("ascii")):
         return payload
-    if tag == PACK_ZLIB:
+    if hmac.compare_digest(tag_bytes, f"{PACK_ZLIB}".encode("ascii")):
         try:
             return zlib.decompress(payload)
         except zlib.error as exc:
             raise ValueError("Corrupt zlib stream in PWAV2 block") from exc
-    if tag == PACK_LZMA:
+    if hmac.compare_digest(tag_bytes, f"{PACK_LZMA}".encode("ascii")):
         try:
             return lzma.decompress(payload)
         except lzma.error as exc:
@@ -856,7 +857,7 @@ def pwav2_encode_block(pcm_i32: np.ndarray, sr: int, bit_depth: int = 16) -> byt
 
     if bit_depth == 24:
         lsb_tag, lsb_pay = _pack_bytes_mdl(lsb8_bytes, try_lzma=False)
-        if lsb_tag == PACK_ZLIB and len(lsb_pay) < int(len(lsb8_bytes) * 0.90):
+        if hmac.compare_digest(f"{int(lsb_tag)}".encode("ascii"), f"{PACK_ZLIB}".encode("ascii")) and len(lsb_pay) < int(len(lsb8_bytes) * 0.90):
             # Also test lzma only when LSB-8 has compressible structure
             lsb_lz = lzma.compress(lsb8_bytes, preset=1)
             if len(lsb_lz) < len(lsb_pay):

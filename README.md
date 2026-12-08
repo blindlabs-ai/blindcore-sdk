@@ -217,12 +217,70 @@ NOTICE                            # Attribution, trademark reservation, and serv
 
 ---
 
+## Zero-SQL Quant/Multimodal DataFrame Compiler & Enterprise Vault (`import blindcore as bc`)
+
+Install locally with `0` required pip dependencies (`pyproject.toml`):
+
+```bash
+pip install -e . --no-build-isolation --no-deps
+```
+
+Build lazy analytical pipelines without writing SQL, stream directly to/from **Polars**, **Pandas**, **PyArrow**, and **NumPy**, run native **Audio/Image DSP**, isolate apps in **MicroVM partitions**, and inject encrypted partition secrets like Infisical:
+
+```python
+import polars as pl
+import blindcore as bc
+
+# Automatic Global -> Per-Project (.blindlabs.json) -> Local (.blindlabs.local.json) -> Env profile resolution
+db = bc.connect()
+
+# 1. Isolate app into a Neon-style MicroVM partition + mint least-privilege agent key
+vm = db.vms.create("quant_desk", org_id="acme", env="prod", label="alpha")
+pid = vm["partition"]["partition_id"]
+agent_key = db.keys.mint(caps="sql:read,sql:write,media:analyze", partition_id=pid)["api_key"]
+db.vault.set("EXCHANGE_API_KEY", "sk_live_secret", partition_id=pid)
+
+app = db.with_partition(pid, api_key=agent_key)
+
+# 2. Zero-SQL Quant Pipeline (Polars/Arrow/Pandas/NumPy in & out, exact 2304-bit Kulisch math)
+trades = app.from_polars("trades", pl.DataFrame({
+    "t_event_ns": [1_000_000_000, 2_000_000_000, 61_000_000_000],
+    "sym": ["BTC", "BTC", "BTC"],
+    "px": [100.0, 102.0, 101.5],
+    "qty": [1.5, 2.0, 1.0],
+}))
+bars_pl = (
+    trades
+    .ohlcv_resample("t_event_ns", "1m", price_col="px", vol_col="qty", group_col="sym")
+    .with_columns(
+        ret=bc.col("close").log_return(1).over("sym", order_by="bucket_ts"),
+        ema20=bc.col("close").ewm_mean(span=20).over("sym", order_by="bucket_ts"),
+        dd=bc.col("close").drawdown().over("sym", order_by="bucket_ts"),
+    )
+    .to_polars()
+)
+
+# 3. Native Audio (FFT/RMS/spectral bands) & Image (Laplacian/entropy/PSNR/SSIM) analysis
+audio_stats = app.audio.analyze("clip.wav", store_table="audio_lab", tag="clip01")
+img_stats = app.images.analyze("frame.png", store_table="img_lab", tag="frame01")
+```
+
+Run any process with decrypted partition secrets injected purely in memory (Infisical drop-in):
+
+```bash
+blindcore profile set-global default --url https://api.blindlabs.ai --api-key "$BLINDLABS_API_KEY"
+blindcore run --partition acme_quant_desk_prod_alpha -- python3 worker.py
+```
+
+---
+
 ## Verification & Test Suite
 
 Run the complete local verification suite with zero network calls and zero bytecode cache side effects:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_sdk.py
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 -m unittest tests/test_titzer_compiler_e2e.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_zero_check_py.py
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 -m blindcore.zero_check_py --domain all sklearn_blind/
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_live_zero_knowledge_audit.py
