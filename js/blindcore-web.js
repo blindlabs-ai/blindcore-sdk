@@ -925,3 +925,26 @@ export class BlindMailClient {
     });
   }
 }
+
+export {
+  BLIND_PROTOCOL,
+  BLIND_ALG,
+  CodecTag,
+  Crypto,
+  defineContract,
+  createAkasha,
+  createBlindClient,
+  createDataClient,
+  createSignClient,
+  createFeedClient,
+  createMailClient,
+  createRealtimeClient,
+  createEphemeralClient,
+  createAkashaHooks,
+  deriveVaultKeys,
+  deriveContainmentTokenHex,
+  derivePathTokenHex,
+  shredBlindTerms,
+  sealZeroKeyDoc,
+  unsealZeroKeyDoc
+} from "./maat-akasha.mjs";

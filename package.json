@@ -1,0 +1,46 @@
+{
+  "name": "@blindlabs/blindcore-sdk",
+  "version": "1.0.0",
+  "description": "Zero-dependency TypeScript/JavaScript and Python SDK for BlindCore and Maat Akasha (encrypted queries, client-side vaults, API key validation, HTTP 402, realtime pub-sub, and React hooks).",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://blindlabs.ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blindlabs-ai/blindcore-sdk.git"
+  },
+  "main": "./js/maat-akasha.mjs",
+  "module": "./js/maat-akasha.mjs",
+  "types": "./js/maat-akasha.d.ts",
+  "exports": {
+    ".": {
+      "types": "./js/maat-akasha.d.ts",
+      "import": "./js/maat-akasha.mjs"
+    },
+    "./akasha": {
+      "types": "./js/maat-akasha.d.ts",
+      "import": "./js/maat-akasha.mjs"
+    },
+    "./legacy": {
+      "types": "./js/blindcore-web.d.ts",
+      "import": "./js/blindcore-web.js"
+    }
+  },
+  "files": [
+    "js/maat-akasha.mjs",
+    "js/maat-akasha.d.ts",
+    "js/blindcore-web.js",
+    "js/blindcore-web.d.ts",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node tests/test_web_sdk.mjs && node tests/test_akasha_sdk.mjs",
+    "example:vault": "node examples/06_akasha_encrypted_vault_and_rpc.mjs",
+    "example:contracts": "node examples/07_akasha_typed_app_contracts.mjs"
+  }
+}

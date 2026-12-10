@@ -1,13 +1,14 @@
 # BlindCore Developer SDK & Evaluation Kit
 
-Official zero-dependency Python 3 and JavaScript/TypeScript (ESM) client SDK, Model Context Protocol (`MCP`) server, Coinbase AgentKit action provider, Tri-Rail `HTTP 402` payment gateway, L2 state-root anchor contracts, interactive evaluation notebooks, and end-to-end confidential compute applications for **BlindCore** by [Blind Labs](https://blindlabs.ai).
+Official zero-dependency **TypeScript/JavaScript (Maat Akasha ESM)** and **Python 3** client SDK, Model Context Protocol (`MCP`) server, Coinbase AgentKit action provider, Tri-Rail `HTTP 402` payment gateway, L2 state-root anchor contracts, interactive evaluation notebooks, and end-to-end confidential compute applications for **BlindCore** by [Blind Labs](https://blindlabs.ai).
 
 | Property | Specification |
 | :--- | :--- |
 | **Website** | https://blindlabs.ai |
 | **Repository** | https://github.com/blindlabs-ai/blindcore-sdk |
-| **Runtime Dependencies** | `0` external packages (Python 3 stdlib + standard WebCrypto & Fetch API) |
-| **Client Cryptography** | `AES-256-GCM` + power-of-2 `PAD2`, `ECDSA P-384` (`SHA-384`, legacy `P-256` auto-detect), `ECDH P-384` + `HKDF-SHA-384` (legacy `P-256` auto-detect), `SHA-256` |
+| **Default JS/TS SDK** | `js/maat-akasha.mjs` + `js/maat-akasha.d.ts` (`https://blindlabs.ai/cdn/maat-akasha.mjs`, ESM + strict TypeScript types) |
+| **Runtime Dependencies** | `0` external packages (standard WebCrypto & Fetch API + Python 3 stdlib) |
+| **Client Cryptography** | Ephemeral `ECDH P-256` caller-only RPC (`MAAT_BLIND_SQL_V1`), Zero-Key `AES-256-GCM` + `HMAC-SHA256` vaults, `AES-256-GCM` + `PAD2`, `ECDSA P-384` (`SHA-384`), `ECDH P-384` + `HKDF-SHA-256`, `SHA-256` |
 | **HTTP 402 Payment Rails** | Base L2 `USDC` (`x402 v2`), Bitcoin Lightning (`L402`), Stacks `sBTC`, Prepaid Sessions |
 | **License** | Apache License, Version 2.0 ([LICENSE](LICENSE) & [NOTICE](NOTICE)) |
 
@@ -15,7 +16,8 @@ Official zero-dependency Python 3 and JavaScript/TypeScript (ESM) client SDK, Mo
 
 ## Why BlindCore SDK?
 
-- **Zero Supply-Chain Surface:** Both `python/blindcore_sdk.py` and `js/blindcore-web.js` run on standard-library primitives (`urllib`, `http.client`, `socket`, `ssl`, `hashlib`, `crypto.subtle`, `fetch`) with `0` third-party `pip` or `npm` runtime dependencies.
+- **TypeScript/JavaScript First (`Maat Akasha` SDK):** Import `js/maat-akasha.mjs` with `js/maat-akasha.d.ts` (the default `package.json` entry) in browsers, React 18/19, Next.js, Vite, Cloudflare Workers, Deno, or Node.js 20+ for client-side encryption (`createBlindClient`), encrypted vaults (`upsertZeroKeyDoc` / `containsZeroKeyDocs`), API key and action checks (`defineContract`), app state (`createAkasha`), encrypted realtime pub-sub (`createRealtimeClient`), KV locks (`createEphemeralClient`), and SQL/HTTP 402 data access (`createDataClient`).
+- **Zero Supply-Chain Surface:** Both `js/maat-akasha.mjs` (plus legacy `js/blindcore-web.js`) and `python/blindcore_sdk.py` run purely on standard WebCrypto/Fetch and Python stdlib primitives with `0` third-party `npm` or `pip` runtime dependencies.
 - **End-to-End Client Envelope Security:** Built-in `AES-256-GCM` encryption with `PAD2` power-of-2 length-hiding padding, CNSA 1.0 `ECDSA P-384` (`SHA-384`) detached document and post signatures, and `ECDH P-384` + `HKDF-SHA-384` shared-key derivation (with automatic legacy `P-256` JWK auto-detection and fail-closed curve-mismatch guards) for encrypted direct messages and group key rotation.
 - **Full BlindCore Surface in One Kit:** Unified `BlindCoreClient` (SQL, Blind Homomorphic OLAP, BlindJSONB Encrypted NoSQL, encrypted `SKLEARN_MNB` scoring, NDJSON streaming, RFC 6455 live WebSockets), `BlindSignClient`, `BlindFeedClient`, and `BlindMailClient`.
 - **Native AI Agent & Tri-Rail `HTTP 402` Monetization:** Ships a zero-dependency JSON-RPC 2.0 `MCP` stdio server (`mcp/mcp_server.py`), a Coinbase AgentKit provider (`mcp/agentkit_provider.py`), a reference Tri-Rail `HTTP 402` gateway (`gate/blindcore_trirail_gate.py`), and a zero-dependency Cloudflare Worker `x402 v2` edge proxy (`cloudflare-worker-x402/`).
@@ -57,19 +59,34 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 -m blindcore.zero_check_py -
 
 ## Quickstart
 
-### 1. Browser, Edge Workers & Node 22+ (`js/blindcore-web.js`)
+### 1. Default JavaScript / TypeScript SDK (`js/maat-akasha.mjs` + `js/maat-akasha.d.ts`)
 
-Copy `js/blindcore-web.js` (and `js/blindcore-web.d.ts` for TypeScript IDE types) directly into your application:
+Use the unified zero-dependency ES Module SDK (`https://blindlabs.ai/cdn/maat-akasha.mjs` + `https://blindlabs.ai/cdn/maat-akasha.d.ts`) for client-side encrypted queries with caller-only response decryption, encrypted vaults, input validation, automatic HTTP 402 payment negotiation, realtime pub-sub, React 18/19 hooks, and KV/scripts. Existing `js/blindcore-web.js` imports remain 100% backwards-compatible and re-export all new helpers.
 
-```js
+```ts
 import {
-  BlindCrypto,
-  BlindCoreClient,
-  BlindSignClient,
+  createDataClient,
+  createBlindClient,
+  defineContract,
   PaymentRequiredError
-} from "./js/blindcore-web.js";
+} from "./js/maat-akasha.mjs";
 
-const core = new BlindCoreClient({
+const contract = defineContract({
+  tokens: { apiKey: { prefix: "key_", minLength: 16, maxLength: 72 } },
+  e2eeRequired: true
+});
+
+// Caller-only encrypted RPC + zero-key client-side document vault
+const blind = createBlindClient({
+  url: "https://blindlabs.ai/ai/api/blind",
+  vaultSecret: localDeviceSecret,
+  vaultNamespace: "team-1"
+});
+await blind.upsertZeroKeyDoc("personal_kb", "note-1", { title: "Roadmap", content: "Private plan" });
+const answer = await blind.askEncrypted("What is on our roadmap?");
+
+// SQL, BlindJSONB, BlindOpaque, Assets & HTTP 402 negotiation
+const core = createDataClient({
   baseUrl: "https://api.blindlabs.ai",
   onPaymentRequired: async (challenge) => {
     // Negotiate x402 v2 (Base USDC) or Stacks sBTC and return retry headers:
@@ -115,7 +132,11 @@ const { envelopeId, inviteLink } = await sign.createEnvelope({
 console.log("Envelope:", envelopeId, "Zero-knowledge invite:", inviteLink);
 ```
 
-See [examples/custom-frontend.html](examples/custom-frontend.html) for a single-file browser starter.
+See runnable TypeScript/JavaScript examples:
+- [examples/06_akasha_encrypted_vault_and_rpc.mjs](examples/06_akasha_encrypted_vault_and_rpc.mjs) -- Client-side encrypted vault and caller-only P-256 ECDH queries (local loopback and `--live` HTTPS mode).
+- [examples/07_akasha_typed_app_contracts.mjs](examples/07_akasha_typed_app_contracts.mjs) -- API key validation (`defineContract`), app state updates, E2EE realtime pub-sub, KV locks, and React 18/19 hooks.
+- [examples/08_akasha_data_x402_and_apps.ts](examples/08_akasha_data_x402_and_apps.ts) -- Strict TypeScript walkthrough covering `DataClient`, `BlindClient`, `Crypto`, `HTTP 402`, Sign, Feed, and Mail.
+- [examples/custom-frontend.html](examples/custom-frontend.html) -- Single-file zero-knowledge browser starter using `js/maat-akasha.mjs`.
 
 ### 2. Python 3 (`python/blindcore_sdk.py`)
 
@@ -194,16 +215,20 @@ python/blindcore_audio_merkle.py  # Encrypted SHA-256 Merkle-leaf audio catalog 
 python/blindcore_audio_stream.py  # Encrypted multi-regime lossless/compact audio catalog streamer
 python/blindcore/zero_check_py.py # Zero-dep Python AST linter (width, msat, PLWE0001, URI, MAC, CSRF, Merkle)
 sklearn_blind/                    # Encrypted scikit-learn suite (23 estimators across 8 families, radix-B packing)
-js/blindcore-web.js               # Zero-dep ES2020 WebCrypto (CNSA 1.0 P-384 default, legacy P-256 auto-detect) + Fetch SDK
-js/blindcore-web.d.ts             # TypeScript type definitions for blindcore-web.js (exports EcCurve = "P-384" | "P-256")
+js/maat-akasha.mjs                # Default zero-dep ESM SDK (state, contracts, E2EE RPC, zero-key vault, 402, realtime, KV, React)
+js/maat-akasha.d.ts               # Full TypeScript definitions for js/maat-akasha.mjs
+js/blindcore-web.js               # Backwards-compatible ESM client (re-exports Akasha primitives + legacy classes)
+js/blindcore-web.d.ts             # TypeScript definitions for blindcore-web.js
+package.json                      # Zero-dep ESM package entry (default "." -> js/maat-akasha.mjs + types)
 mcp/mcp_server.py                 # Zero-dep JSON-RPC 2.0 Model Context Protocol (MCP) stdio server
 mcp/agentkit_provider.py          # Coinbase AgentKit BlindCoreActionProvider (Tri-Rail HTTP 402)
 gate/blindcore_trirail_gate.py    # Reference Tri-Rail HTTP 402 payment gateway (x402 v2, L402, sBTC)
 gate/test_trirail_gate.py         # Unit & integration test suite for Tri-Rail HTTP 402 verification
 gate/test_trirail_redteam_fuzz.py # Deterministic 12,221-probe red-team & replay fuzz suite
 apps/app01..app04_*.py            # Confidential compute sample apps (Brain, Darkpool, Fraud, Nostr)
-examples/01..04_*.py              # Base x402, Lightning L402, Stacks sBTC, and Encrypted Image Enclave flows
-examples/custom-frontend.html     # Single-file zero-knowledge browser starter
+examples/01..05_*.py              # Base x402, Lightning L402, Stacks sBTC, Image Enclave, and Audio Vault (Python)
+examples/06..08_akasha_*.{mjs,ts} # Client-side encrypted vault, app state/realtime/React hooks, and strict TypeScript walkthrough
+examples/custom-frontend.html     # Single-file zero-knowledge browser starter (uses js/maat-akasha.mjs)
 notebooks/01..14_*.ipynb          # Reproducible notebooks (HIPAA, Fraud, Defense, Blind OLAP/JSONB, 4-Pillar, sklearn, Neural BI, Zero-Key L1..L4/Full-SQL & Audio)
 cloudflare-worker-x402/           # Zero-dep Cloudflare Worker x402 v2 edge scoring proxy
 contracts/base/                   # Base L2 Solidity state-root anchor (BlindCoreRootAnchor.sol)
@@ -296,6 +321,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest apps/test_apps_1_2.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest gate/test_trirail_gate.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest gate/test_trirail_redteam_fuzz.py
 node tests/test_web_sdk.mjs
+node tests/test_akasha_sdk.mjs
+node examples/06_akasha_encrypted_vault_and_rpc.mjs
+node examples/07_akasha_typed_app_contracts.mjs
 ```
 
 ---

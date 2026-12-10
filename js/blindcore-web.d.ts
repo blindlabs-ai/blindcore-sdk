@@ -267,3 +267,39 @@ export class BlindMailClient {
   verifyMagicLink(params: { token: string }): Promise<unknown>;
   getDnsRecords(domain: string): Promise<unknown>;
 }
+
+export {
+  BLIND_PROTOCOL,
+  BLIND_ALG,
+  CodecTag,
+  Crypto,
+  defineContract,
+  createAkasha,
+  createBlindClient,
+  createDataClient,
+  createSignClient,
+  createFeedClient,
+  createMailClient,
+  createRealtimeClient,
+  createEphemeralClient,
+  createAkashaHooks,
+  deriveVaultKeys,
+  deriveContainmentTokenHex,
+  derivePathTokenHex,
+  shredBlindTerms,
+  sealZeroKeyDoc,
+  unsealZeroKeyDoc,
+  type AkashaRuntime,
+  type BlindClient,
+  type BlindClientOptions,
+  type BlindVaultKeys,
+  type BlindResponse,
+  type ClientContract,
+  type ClientContractSpec,
+  type DataClient,
+  type DataClientOptions,
+  type EphemeralClient,
+  type RealtimeChannel,
+  type RealtimeClient,
+  type ZeroKeyDocEnvelope
+} from "./maat-akasha.mjs";
