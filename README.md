@@ -21,7 +21,7 @@ Official zero-dependency **TypeScript/JavaScript (Maat Akasha ESM)** and **Pytho
 - **End-to-End Client Envelope Security:** Built-in `AES-256-GCM` encryption with `PAD2` power-of-2 length-hiding padding, CNSA 1.0 `ECDSA P-384` (`SHA-384`) detached document and post signatures, and `ECDH P-384` + `HKDF-SHA-384` shared-key derivation (with automatic legacy `P-256` JWK auto-detection and fail-closed curve-mismatch guards) for encrypted direct messages and group key rotation.
 - **Full BlindCore Surface in One Kit:** Unified `BlindCoreClient` (SQL, Blind Homomorphic OLAP, BlindJSONB Encrypted NoSQL, encrypted `SKLEARN_MNB` scoring, NDJSON streaming, RFC 6455 live WebSockets), `BlindSignClient`, `BlindFeedClient`, and `BlindMailClient`.
 - **Native AI Agent & Tri-Rail `HTTP 402` Monetization:** Ships a zero-dependency JSON-RPC 2.0 `MCP` stdio server (`mcp/mcp_server.py`), a Coinbase AgentKit provider (`mcp/agentkit_provider.py`), a reference Tri-Rail `HTTP 402` gateway (`gate/blindcore_trirail_gate.py`), and a zero-dependency Cloudflare Worker `x402 v2` edge proxy (`cloudflare-worker-x402/`).
-- **Verifiable State-Root Anchoring & Reproducible Benchmarks:** Includes Base L2 Solidity (`BlindCoreRootAnchor.sol`) and Stacks Clarity (`blindcore-root-anchor.clar`) state-root anchors, `4` standalone Mode 2 confidential compute sample apps (`apps/`), a full zero-key encrypted `scikit-learn` estimator suite (`sklearn_blind/`, `23` estimators across `8` families with `16.42x` live batch-accelerated `BlindMultinomialNB` E2E speedup), and `14` reproducible Jupyter notebooks (`notebooks/`), including the [4-Pillar Encrypted Storage, Query, ML & Client-Side Zero-Knowledge Benchmark](notebooks/10_encrypted_storage_compression_benchmark.ipynb), the [Encrypted `scikit-learn` Suite Benchmark](notebooks/11_encrypted_sklearn_suite_benchmark.ipynb), the [Encrypted Neural & BI Inference Benchmark](notebooks/12_encrypted_neural_bi_inference_benchmark.ipynb), the [Zero-Key Encrypted Schemas, L2.5/Full Oblivious SQL & L4 Super-Tables Proof](notebooks/13_fully_encrypted_schemas_and_oblivious_queries.ipynb), and the [Encrypted Audio Vault & Lossless Catalog Streaming Benchmark](notebooks/14_encrypted_audio_catalog_streaming_benchmark.ipynb).
+- **Verifiable State-Root Anchoring & Reproducible Benchmarks:** Includes Base L2 Solidity (`BlindCoreRootAnchor.sol`) and Stacks Clarity (`blindcore-root-anchor.clar`) state-root anchors, `4` standalone Mode 2 confidential compute sample apps (`apps/`), a full zero-key encrypted `scikit-learn` estimator suite (`sklearn_blind/`, `23` estimators across `8` families with `16.42x` live batch-accelerated `BlindMultinomialNB` E2E speedup), a zero-SQL lazy Pandas/Polars/Arrow DataFrame API (`import blindcore as bc`, `db.from_pandas(...) -> .to_pandas()`), and `16` reproducible Jupyter notebooks (`notebooks/`), including the [4-Pillar Encrypted Storage, Query, ML & Client-Side Zero-Knowledge Benchmark](notebooks/10_encrypted_storage_compression_benchmark.ipynb), the [Encrypted `scikit-learn` Suite Benchmark](notebooks/11_encrypted_sklearn_suite_benchmark.ipynb), the [Encrypted Neural & BI Inference Benchmark](notebooks/12_encrypted_neural_bi_inference_benchmark.ipynb), the [Zero-Key Encrypted Schemas, L2.5/Full Oblivious SQL & L4 Super-Tables Proof](notebooks/13_fully_encrypted_schemas_and_oblivious_queries.ipynb), the [Encrypted Audio Vault & Lossless Catalog Streaming Benchmark](notebooks/14_encrypted_audio_catalog_streaming_benchmark.ipynb), the [Live ARM64 Vector SIMD & Compact RX Benchmark](notebooks/15_live_arm64_vector_simd_and_compact_rx_benchmark.ipynb), and the [Pandas DataFrame Zero-SQL & Zero-Key Encrypted Compute E2E Notebook](notebooks/16_pandas_dataframe_zero_sql_and_encrypted_compute.ipynb).
 
 ---
 
@@ -44,11 +44,10 @@ BlindCore pairs zero-dependency client cryptography with Blind Labs' open-source
 | Component | Repository / Entrypoint | Architecture & Verified Evidence |
 | :--- | :--- | :--- |
 | **`zero-rans`** | [blindlabs-ai/zero-rans](https://github.com/blindlabs-ai/zero-rans) | Primary lossless compression engine bundled into both JS/TS (`js/zero_rans_bytes.wasm`, auto-loaded offline) and Python (`python/blindcore/zrans.py` via native `ctypes`), beating `xz -9` on `20/20` structured/binary corpora (`ZransProfile::MaxRatio`) with a low-latency `fast` (`VpnFast`) tier. |
-| **`zero-cc`** | [blindlabs-ai/zero-cc](https://github.com/blindlabs-ai/zero-cc) | `4,979`-LOC zero-LLVM register-pinned native compiler emitting `ELF64` (`AVX2` + `AArch64`) and `WASM32+SIMD128` directly with `0` stack spills (`48x-95x` safe compute acceleration). |
-| **`zero-check`** | [blindlabs-ai/zero-check](https://github.com/blindlabs-ai/zero-check) | `4,063`-LOC `#![forbid(unsafe_code)]` Rust relational abstract interpreter (`DBM` + `Interval` + `i128` CRT + Shadow-Epoch memory), scanning `2.66M` LOC in `4.89s`. |
+| **`zero`** | [blindlabs-ai/zero](https://github.com/blindlabs-ai/zero) | Unified Cargo-free Rust compiler and built-in static verifier (`0` external crates, `13/13` Agda proofs): direct `AVX2`/`WASM32` codegen (`3.58x-40.44x` on Qdrant & Zed vs safe `rustc -O3`) plus relational static verification (`4/4` memory defects in `1.91 ms` vs Miri `0/4`). |
 | **`zero_check_py`** | `PYTHONPATH=python python3 -m blindcore.zero_check_py` | Zero-dependency pure-Python `ast` interval & taint verifier (`0` Rust<>Python FFI) shipping directly inside this SDK (`python/blindcore/zero_check_py.py`). |
 
-- **Continuous Defensive Vulnerability Discovery:** `zero-check` powers Blind Labs' internal continuous taint and domain-invariant verification engine across critical open-source infrastructure, surfacing real arithmetic, URL/parser, and boundary defects responsibly reported upstream (`oven-sh/bun#49579`, `lightningdevkit/rust-lightning#4767`, `payjoin/rust-payjoin#2082`, `rust-bitcoin/rust-bitcoin#7266`, and coordinated private advisory `GHSA-3946-9jcq-jwqq`).
+- **Continuous Defensive Vulnerability Discovery:** `zero` powers Blind Labs' internal continuous taint and domain-invariant verification engine across critical open-source infrastructure, surfacing real arithmetic, URL/parser, and boundary defects responsibly reported upstream (`oven-sh/bun#49579`, `lightningdevkit/rust-lightning#4767`, `payjoin/rust-payjoin#2082`, `rust-bitcoin/rust-bitcoin#7266`, and coordinated private advisory `GHSA-3946-9jcq-jwqq`).
 - **Pure-Python SDK & Domain Verification (`zero_check_py`):** Runs with zero native extensions or FFI to enforce fixed-width wire-pack bounds (`PY-WIDTH-01`), Bitcoin/PLWE numeric and consensus domain limits (`PY-MSAT-02`, `PY-PLWE-03`, `PY-FLOAT-04`), URI/host, weak-crypto, constant-time MAC, and CSRF guards (`PY-URI-05`..`PY-CSRF-08`), and Merkle/Hensel structural invariants (`PY-MERKLE-09`).
 - **Dogfooded to Zero Findings:** Running `zero_check_py` against this repository immediately caught and sealed `5` genuine `PY-WIDTH-01` pack-width bounds guards in `python/blindcore_sdk.py`, bringing the entire SDK (`python/` + `sklearn_blind/`) to `0` findings under `--domain all`.
 
@@ -59,6 +58,30 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 -m blindcore.zero_check_py -
 ---
 
 ## Quickstart
+
+### 0. Zero-SQL Pandas / DataFrame API (`import blindcore as bc`)
+
+Run lazy DataFrame queries, exact rational Kulisch rolling windows, `ohlcv_resample`, `asof_join`, `ols`, and zero-key encrypted DataFrame compute directly from `pandas.DataFrame` without writing SQL (see [Notebook 16](notebooks/16_pandas_dataframe_zero_sql_and_encrypted_compute.ipynb)):
+
+```python
+import pandas as pd
+import blindcore as bc
+
+db = bc.connect(url="https://api.blindlabs.ai", api_key="<your-api-key>")
+t = db.from_pandas("orders", pd.DataFrame({
+    "t_event_ns": [1_700_000_000_000_000_120 + i for i in range(4)],
+    "sym": ["BTC", "BTC", "ETH", "ETH"],
+    "px": [1e16, 1.0, 2.0, -1e16],
+    "qty": [10.0, 20.0, 30.0, 40.0],
+}))
+
+# 5-pass columnar optimizer + exact rational SWAG rolling_sum (no f64 drift) -> Pandas
+out_df = (
+    t.with_columns(rsum=bc.col("px").rolling_sum(4), notional=bc.col("px") * bc.col("qty"))
+    .sort("t_event_ns")
+    .to_pandas()
+)
+```
 
 ### 1. Default JavaScript / TypeScript SDK (`js/maat-akasha.mjs` + `js/maat-akasha.d.ts`)
 
