@@ -1,6 +1,14 @@
 // Maat Akasha Unified ES Module SDK (Zero Dependencies, Pure 7-bit ASCII)
 // Generated deterministically from maat-akasha.js + adapters/maat-akasha-*.js.
-const _maatRoot = { Maat: {} };
+const _maatRoot = typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : { Maat: {} });
+if (!_maatRoot.Maat) _maatRoot.Maat = {};
+const _bundledZransUrl = (() => {
+  try {
+    return new URL("./zero_rans_bytes.wasm", import.meta.url).href;
+  } catch (_e) {
+    return "";
+  }
+})();
 
 const _akasha = (() => {
   const module = { exports: {} };
@@ -28,7 +36,19 @@ const _akasha = (() => {
   var GCM_MIN_ENV_BYTES = 28;
   var MAX_HISTORY_LEN = 256;
   var AKASHA_BUS_NAME = "maat-akasha";
-  var ZRANS_WASM_URL = "/shared/mesh/v1/zero_rans_bytes.wasm?v=1";
+  var ZRANS_WASM_URL = "/cdn/zero_rans_bytes.wasm";
+  var ZRANS_FALLBACK_URL = "/shared/mesh/v1/zero_rans_bytes.wasm?v=1";
+  var zransConfig = {
+    enabled: true,
+    url: _bundledZransUrl || ZRANS_WASM_URL,
+    fallbackUrl: _bundledZransUrl ? ZRANS_WASM_URL : ZRANS_FALLBACK_URL,
+    secondaryFallbackUrl: ZRANS_FALLBACK_URL,
+    bytes: null,
+    profile: "max_ratio",
+    customUrl: false
+  };
+  var zransLoaded = false;
+  var zransSource = "none";
 
   var CODEC_PLAIN_UTF8 = 0;
   var CODEC_DICT_RLE_V1 = 1;
@@ -157,35 +177,207 @@ const _akasha = (() => {
     throw new Error("agql_unknown_codec");
   }
 
-  // --- 2. Optional zero-rans WASM Layer (CSP-safe additive compression) ---
+  // --- 2. Primary Bundled zero-rans WASM Layer (ZRANS MaxRatio / VpnFast) ---
+
+  function normalizeZransProfile(profile) {
+    if (profile === 1 || profile === "fast" || profile === "vpn_fast") return "fast";
+    return "max_ratio";
+  }
+
+  function zransProfileCode(profile) {
+    return normalizeZransProfile(profile) === "fast" ? 1 : 0;
+  }
+
+  function configureZrans(opts) {
+    var cfg = opts || {};
+    if (typeof cfg.enabled === "boolean") zransConfig.enabled = cfg.enabled;
+    if (typeof cfg.url === "string" && cfg.url.trim()) {
+      zransConfig.url = cfg.url.trim();
+      zransConfig.customUrl = true;
+    }
+    if (typeof cfg.fallbackUrl === "string") zransConfig.fallbackUrl = cfg.fallbackUrl.trim();
+    if (cfg.bytes !== undefined) zransConfig.bytes = cfg.bytes ? toU8(cfg.bytes) : null;
+    if (cfg.profile !== undefined) zransConfig.profile = normalizeZransProfile(cfg.profile);
+    zransPromise = null;
+    zransLoaded = false;
+    zransSource = "none";
+    return getZransStatus();
+  }
+
+  function getZransStatus() {
+    return Object.freeze({
+      enabled: Boolean(zransConfig.enabled),
+      loaded: Boolean(zransLoaded),
+      url: zransConfig.url,
+      source: zransSource,
+      profile: zransConfig.profile
+    });
+  }
+
+  async function instantiateZransBytes(rawBytes, label) {
+    try {
+      var inst = (await WebAssembly.instantiate(toU8(rawBytes), {})).instance;
+      var ex = inst && inst.exports && inst.exports.zrb_version() === 1 ? inst.exports : null;
+      if (ex) {
+        zransLoaded = true;
+        zransSource = label;
+      }
+      return ex;
+    } catch (_eb) {
+      return null;
+    }
+  }
+
+  async function instantiateZransFromFileUrl(fileUrl, label) {
+    if (!fileUrl || !fileUrl.startsWith("file:")) return null;
+    try {
+      var fsMod = await import("node:fs/promises");
+      var urlMod = await import("node:url");
+      var buf = await fsMod.readFile(urlMod.fileURLToPath(fileUrl));
+      return await instantiateZransBytes(buf, label);
+    } catch (_ef) {
+      return null;
+    }
+  }
+
+  async function instantiateZransFromUrl(url, label) {
+    if (!url) return null;
+    if (url.startsWith("file:")) {
+      return instantiateZransFromFileUrl(url, label || "bundled-wasm");
+    }
+    if (typeof fetch === "undefined") return null;
+    try {
+      var resp = await fetch(url, { credentials: "same-origin" });
+      if (!resp.ok) return null;
+      var inst = null;
+      if (WebAssembly.instantiateStreaming) {
+        try {
+          inst = (await WebAssembly.instantiateStreaming(resp.clone(), {})).instance;
+        } catch (_e1) {
+          inst = (await WebAssembly.instantiate(await resp.arrayBuffer(), {})).instance;
+        }
+      } else {
+        inst = (await WebAssembly.instantiate(await resp.arrayBuffer(), {})).instance;
+      }
+      var ex = inst && inst.exports && inst.exports.zrb_version() === 1 ? inst.exports : null;
+      if (ex) {
+        zransLoaded = true;
+        zransSource = label || "url";
+      }
+      return ex;
+    } catch (_e2) {
+      return null;
+    }
+  }
 
   function loadZransExports() {
-    if (root && root.BlindZrans && typeof root.BlindZrans.ready === "function") {
-      return root.BlindZrans.ready();
+    if (!zransConfig.enabled) return Promise.resolve(null);
+    if (!zransConfig.bytes && !zransConfig.customUrl && root && root.BlindZrans && typeof root.BlindZrans.ready === "function") {
+      return root.BlindZrans.ready().then(function (ex) {
+        if (ex) {
+          zransLoaded = true;
+          zransSource = "global";
+        }
+        return ex;
+      });
     }
     if (!zransPromise) {
       zransPromise = (async function () {
-        if (typeof WebAssembly === "undefined" || typeof fetch === "undefined") return null;
-        try {
-          var resp = await fetch(ZRANS_WASM_URL, { credentials: "same-origin" });
-          if (!resp.ok) return null;
-          var inst = null;
-          if (WebAssembly.instantiateStreaming) {
-            try {
-              inst = (await WebAssembly.instantiateStreaming(resp.clone(), {})).instance;
-            } catch (e1) {
-              inst = (await WebAssembly.instantiate(await resp.arrayBuffer(), {})).instance;
-            }
-          } else {
-            inst = (await WebAssembly.instantiate(await resp.arrayBuffer(), {})).instance;
-          }
-          return inst && inst.exports && inst.exports.zrb_version() === 1 ? inst.exports : null;
-        } catch (e2) {
-          return null;
+        if (typeof WebAssembly === "undefined") return null;
+        if (zransConfig.bytes) {
+          return instantiateZransBytes(zransConfig.bytes, "bytes");
         }
+        var primaryLabel = (!zransConfig.customUrl && _bundledZransUrl && zransConfig.url === _bundledZransUrl)
+          ? "bundled-wasm"
+          : "url";
+        var ex = await instantiateZransFromUrl(zransConfig.url, primaryLabel);
+        if (!ex && zransConfig.fallbackUrl && zransConfig.fallbackUrl !== zransConfig.url) {
+          ex = await instantiateZransFromUrl(zransConfig.fallbackUrl, "fallback-url");
+        }
+        if (!ex && zransConfig.secondaryFallbackUrl &&
+            zransConfig.secondaryFallbackUrl !== zransConfig.url &&
+            zransConfig.secondaryFallbackUrl !== zransConfig.fallbackUrl) {
+          ex = await instantiateZransFromUrl(zransConfig.secondaryFallbackUrl, "fallback-url");
+        }
+        return ex;
       })();
     }
     return zransPromise;
+  }
+
+  async function loadZrans(opts) {
+    if (opts && typeof opts === "object") configureZrans(opts);
+    var ex = await loadZransExports();
+    return Boolean(ex);
+  }
+
+  function callZrbCompress(ex, raw, profile) {
+    var outCap = typeof ex.zrb_max_compressed_len === "function"
+      ? ex.zrb_max_compressed_len(raw.length)
+      : (raw.length + ZRANS_HEADROOM);
+    if (!outCap || outCap < raw.length + 64) outCap = raw.length + ZRANS_HEADROOM;
+    var inPtr = ex.zrb_alloc(raw.length);
+    var outPtr = ex.zrb_alloc(outCap);
+    if (!inPtr || !outPtr) {
+      if (inPtr) ex.zrb_free(inPtr, raw.length);
+      if (outPtr) ex.zrb_free(outPtr, outCap);
+      return null;
+    }
+    try {
+      if (raw.length > 0) {
+        new Uint8Array(ex.memory.buffer, inPtr, raw.length).set(raw);
+      }
+      var pcode = zransProfileCode(profile);
+      var n = typeof ex.zrb_compress_profile === "function"
+        ? ex.zrb_compress_profile(inPtr, raw.length, outPtr, outCap, pcode)
+        : ex.zrb_compress(inPtr, raw.length, outPtr, outCap);
+      if (n <= 0) return null;
+      return new Uint8Array(ex.memory.buffer, outPtr, n).slice();
+    } finally {
+      ex.zrb_free(inPtr, raw.length);
+      ex.zrb_free(outPtr, outCap);
+    }
+  }
+
+  async function compressZrans(payload, opts) {
+    var raw = toU8(payload);
+    var ex = await loadZransExports();
+    if (!ex) throw new Error("zero_rans_wasm_unavailable");
+    var prof = (opts && typeof opts === "object" && opts.profile !== undefined)
+      ? opts.profile
+      : (typeof opts === "string" || typeof opts === "number" ? opts : zransConfig.profile);
+    var comp = callZrbCompress(ex, raw, prof);
+    if (!comp) throw new Error("zero_rans_compress_failed");
+    return comp;
+  }
+
+  async function decompressZrans(wire, maxBytes) {
+    var raw = toU8(wire);
+    if (raw.length === 0) throw new Error("zero_rans_empty_wire");
+    var ex = await loadZransExports();
+    if (!ex) throw new Error("zero_rans_wasm_unavailable");
+    var limit = typeof maxBytes === "number" && maxBytes > 0 ? maxBytes : MAX_DECODED_BYTES;
+    var inPtr = ex.zrb_alloc(raw.length);
+    if (!inPtr) throw new Error("zero_rans_oom");
+    var outPtr = 0;
+    var expectedLen = 0;
+    try {
+      new Uint8Array(ex.memory.buffer, inPtr, raw.length).set(raw);
+      if (typeof ex.zrb_decompressed_len !== "function") {
+        throw new Error("zero_rans_decompressed_len_unavailable");
+      }
+      expectedLen = ex.zrb_decompressed_len(inPtr, raw.length);
+      if (expectedLen < 0) throw new Error("zero_rans_invalid_header");
+      if (expectedLen > limit) throw new Error("zero_rans_decoded_len_exceeds_max");
+      outPtr = ex.zrb_alloc(expectedLen);
+      if (!outPtr) throw new Error("zero_rans_oom");
+      var n = ex.zrb_decompress(inPtr, raw.length, outPtr, expectedLen);
+      if (n !== expectedLen) throw new Error("zero_rans_decompress_len_mismatch");
+      return new Uint8Array(ex.memory.buffer, outPtr, n).slice();
+    } finally {
+      ex.zrb_free(inPtr, raw.length);
+      if (outPtr) ex.zrb_free(outPtr, expectedLen);
+    }
   }
 
   async function compressWithZrans(payload, flags) {
@@ -195,29 +387,14 @@ const _akasha = (() => {
     if (!ex || classical.length < ZRANS_MIN_BYTES) {
       return { wire: classical, stage: "agql-classical" };
     }
-    var outCap = classical.length + ZRANS_HEADROOM;
-    var inPtr = ex.zrb_alloc(classical.length);
-    var outPtr = ex.zrb_alloc(outCap);
-    if (!inPtr || !outPtr) {
-      if (inPtr) ex.zrb_free(inPtr, classical.length);
-      if (outPtr) ex.zrb_free(outPtr, outCap);
-      return { wire: classical, stage: "agql-classical" };
+    var comp = callZrbCompress(ex, classical, zransConfig.profile);
+    if (comp && comp.length + AGQL_HEADER_BYTES < classical.length) {
+      return {
+        wire: packAgqlFrame(CODEC_ZRANS_WRAPPED, fl, classical.length, comp),
+        stage: "agql+zero-rans-wasm"
+      };
     }
-    try {
-      new Uint8Array(ex.memory.buffer, inPtr, classical.length).set(classical);
-      var n = ex.zrb_compress(inPtr, classical.length, outPtr, outCap);
-      if (n > 0 && n + AGQL_HEADER_BYTES < classical.length) {
-        var comp = new Uint8Array(ex.memory.buffer, outPtr, n).slice();
-        return {
-          wire: packAgqlFrame(CODEC_ZRANS_WRAPPED, fl, classical.length, comp),
-          stage: "agql+zero-rans-wasm"
-        };
-      }
-      return { wire: classical, stage: "agql-classical" };
-    } finally {
-      ex.zrb_free(inPtr, classical.length);
-      ex.zrb_free(outPtr, outCap);
-    }
+    return { wire: classical, stage: "agql-classical" };
   }
 
   async function decompressWithZrans(wire) {
@@ -311,11 +488,26 @@ const _akasha = (() => {
       return bus;
     }
 
+    function makeEvent(topic, payload, fromBus) {
+      var meta = {
+        topic: { value: topic, enumerable: true },
+        payload: { value: payload, enumerable: true },
+        fromBus: { value: Boolean(fromBus), enumerable: true }
+      };
+      if (payload && typeof payload === "object" && !Array.isArray(payload) && !ArrayBuffer.isView(payload)) {
+        return Object.create(payload, meta);
+      }
+      return Object.defineProperties({}, meta);
+    }
+
     function dispatchLocal(topic, payload, fromBus) {
+      var isBus = Boolean(fromBus);
+      var ev = makeEvent(topic, payload, isBus);
       subs.forEach(function (listeners, pattern) {
         if (!topicMatches(pattern, topic)) return;
-        listeners.forEach(function (fn) {
-          try { fn({ topic: topic, payload: payload, fromBus: Boolean(fromBus) }); } catch (e) {}
+        listeners.forEach(function (entry) {
+          if (isBus && entry.local) return;
+          try { entry.fn(ev, payload); } catch (e) {}
         });
       });
     }
@@ -335,23 +527,25 @@ const _akasha = (() => {
       return clean;
     }
 
-    function subscribe(pattern, handler) {
+    function subscribe(pattern, handler, opts) {
       var pat = String(pattern);
+      var entry = { fn: handler, local: Boolean(opts && opts.local) };
       if (!subs.has(pat)) subs.set(pat, new Set());
-      subs.get(pat).add(handler);
-      getBus();
+      subs.get(pat).add(entry);
+      if (!entry.local) getBus();
       return function () {
         var set = subs.get(pat);
         if (set) {
-          set.delete(handler);
+          set.delete(entry);
           if (set.size === 0) subs.delete(pat);
         }
       };
     }
 
-    function publish(topic, payload) {
+    function publish(topic, payload, opts) {
       var t = String(topic);
       dispatchLocal(t, payload, false);
+      if (opts && opts.local) return;
       var b = getBus();
       if (b) b.postMessage({ type: "pub", topic: t, payload: payload });
     }
@@ -537,6 +731,11 @@ const _akasha = (() => {
       hydrate: hydrate,
       encodeAgqlOptimal: encodeAgqlOptimal,
       decodeAgqlFrame: decodeAgqlFrame,
+      configureZrans: configureZrans,
+      loadZrans: loadZrans,
+      getZransStatus: getZransStatus,
+      compressZrans: compressZrans,
+      decompressZrans: decompressZrans,
       compressWithZrans: compressWithZrans,
       decompressWithZrans: decompressWithZrans,
       sealEnvelope: sealEnvelope,
@@ -545,24 +744,29 @@ const _akasha = (() => {
     });
   }
 
-  var defaultAkasha = createAkasha();
-  var api = Object.assign({ create: createAkasha }, defaultAkasha);
-  Object.freeze(api);
+  var BUS_SYM = typeof Symbol === "function" ? Symbol.for("maat.akasha.v1") : "__maat_akasha_v1__";
+  var existing = (root && root[BUS_SYM] && typeof root[BUS_SYM].subscribe === "function")
+    ? root[BUS_SYM]
+    : ((root && root.Maat && root.Maat.akasha && typeof root.Maat.akasha.subscribe === "function")
+      ? root.Maat.akasha
+      : ((root && root.Akasha && typeof root.Akasha.subscribe === "function") ? root.Akasha : null));
+  var api = existing || Object.freeze(Object.assign({ create: createAkasha }, createAkasha()));
 
-  if (root && root.Maat) {
-    root.Maat.akasha = api;
+  if (root) {
+    if (!root[BUS_SYM]) root[BUS_SYM] = api;
+    if (!root.Maat) root.Maat = {};
+    if (!root.Maat.akasha) root.Maat.akasha = api;
+    if (!root.Akasha) root.Akasha = api;
   }
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
-  } else if (root) {
-    root.Akasha = api;
   }
 })(typeof window !== "undefined" ? window : globalThis);
 
   return module.exports;
 })();
-_maatRoot.Maat.akasha = _akasha;
-_maatRoot.Akasha = _akasha;
+if (!_maatRoot.Maat.akasha) _maatRoot.Maat.akasha = _akasha;
+if (!_maatRoot.Akasha) _maatRoot.Akasha = _akasha;
 
 const _blind = (() => {
   const module = { exports: {} };
@@ -1141,8 +1345,8 @@ const _blind = (() => {
 
   return module.exports;
 })();
-_maatRoot.Maat.blind = _blind;
-_maatRoot.MaatAkashaBlind = _blind;
+if (!_maatRoot.Maat.blind) _maatRoot.Maat.blind = _blind;
+if (!_maatRoot.MaatAkashaBlind) _maatRoot.MaatAkashaBlind = _blind;
 
 const _core = (() => {
   const module = { exports: {} };
@@ -1568,6 +1772,14 @@ const _core = (() => {
 
   function createMailClient(dataClient) {
     return Object.freeze({
+      getHealth: function () { return dataClient.request("/health", { method: "GET" }); },
+      getZkSalt: function (address) { return dataClient.request("/api/v1/auth/zk-salt?address=" + encodeURIComponent(String(address || "").trim().toLowerCase()), { method: "GET" }); },
+      zkRegister: function (p) { return dataClient.request("/api/v1/auth/zk-register", { method: "POST", body: p }); },
+      zkLogin: function (address, authVerifierB64) { return dataClient.request("/api/v1/auth/zk-login", { method: "POST", body: { address: address, auth_verifier_b64: authVerifierB64 } }); },
+      sessionSync: function (signedHeaders) { return dataClient.request("/api/v1/auth/session-sync", { method: "POST", headers: signedHeaders || {}, body: {} }); },
+      logout: function () { return dataClient.request("/api/v1/auth/logout", { method: "POST", body: {} }); },
+      getInbox: function (address, signedHeaders) { return dataClient.request("/api/v1/mailboxes/" + encodeURIComponent(String(address || "").trim().toLowerCase()) + "/inbox", { method: "GET", headers: signedHeaders || {} }); },
+      getBlindPubkey: function () { return dataClient.request("/api/v1/blind/pubkey", { method: "GET" }); },
       sendMail: function (p) {
         return dataClient.request("/api/v1/mail/send", { method: "POST", body: { from: p.from, to: p.to, subject: p.subject, text: p.text, html: p.html } });
       },
@@ -1603,8 +1815,8 @@ const _core = (() => {
 
   return module.exports;
 })();
-_maatRoot.Maat.core = _core;
-_maatRoot.MaatAkashaCore = _core;
+if (!_maatRoot.Maat.core) _maatRoot.Maat.core = _core;
+if (!_maatRoot.MaatAkashaCore) _maatRoot.MaatAkashaCore = _core;
 
 const _react = (() => {
   const module = { exports: {} };
@@ -2312,6 +2524,11 @@ export const createAkasha = _akasha.create;
 export const CodecTag = _akasha.CodecTag;
 export const encodeAgqlOptimal = _akasha.encodeAgqlOptimal;
 export const decodeAgqlFrame = _akasha.decodeAgqlFrame;
+export const configureZrans = _akasha.configureZrans;
+export const loadZrans = _akasha.loadZrans;
+export const getZransStatus = _akasha.getZransStatus;
+export const compressZrans = _akasha.compressZrans;
+export const decompressZrans = _akasha.decompressZrans;
 export const compressWithZrans = _akasha.compressWithZrans;
 export const decompressWithZrans = _akasha.decompressWithZrans;
 export const sealEnvelope = _akasha.sealEnvelope;

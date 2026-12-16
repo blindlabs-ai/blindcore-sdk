@@ -43,6 +43,7 @@ BlindCore pairs zero-dependency client cryptography with Blind Labs' open-source
 
 | Component | Repository / Entrypoint | Architecture & Verified Evidence |
 | :--- | :--- | :--- |
+| **`zero-rans`** | [blindlabs-ai/zero-rans](https://github.com/blindlabs-ai/zero-rans) | Primary lossless compression engine bundled into both JS/TS (`js/zero_rans_bytes.wasm`, auto-loaded offline) and Python (`python/blindcore/zrans.py` via native `ctypes`), beating `xz -9` on `20/20` structured/binary corpora (`ZransProfile::MaxRatio`) with a low-latency `fast` (`VpnFast`) tier. |
 | **`zero-cc`** | [blindlabs-ai/zero-cc](https://github.com/blindlabs-ai/zero-cc) | `4,979`-LOC zero-LLVM register-pinned native compiler emitting `ELF64` (`AVX2` + `AArch64`) and `WASM32+SIMD128` directly with `0` stack spills (`48x-95x` safe compute acceleration). |
 | **`zero-check`** | [blindlabs-ai/zero-check](https://github.com/blindlabs-ai/zero-check) | `4,063`-LOC `#![forbid(unsafe_code)]` Rust relational abstract interpreter (`DBM` + `Interval` + `i128` CRT + Shadow-Epoch memory), scanning `2.66M` LOC in `4.89s`. |
 | **`zero_check_py`** | `PYTHONPATH=python python3 -m blindcore.zero_check_py` | Zero-dependency pure-Python `ast` interval & taint verifier (`0` Rust<>Python FFI) shipping directly inside this SDK (`python/blindcore/zero_check_py.py`). |
@@ -217,8 +218,13 @@ python/blindcore/zero_check_py.py # Zero-dep Python AST linter (width, msat, PLW
 sklearn_blind/                    # Encrypted scikit-learn suite (23 estimators across 8 families, radix-B packing)
 js/maat-akasha.mjs                # Default zero-dep ESM SDK (state, contracts, E2EE RPC, zero-key vault, 402, realtime, KV, React)
 js/maat-akasha.d.ts               # Full TypeScript definitions for js/maat-akasha.mjs
+js/zero_rans_bytes.wasm           # Bundled primary zero-rans (ZRANS) WASM32 binary (auto-loaded in Node & browsers)
 js/blindcore-web.js               # Backwards-compatible ESM client (re-exports Akasha primitives + legacy classes)
 js/blindcore-web.d.ts             # TypeScript definitions for blindcore-web.js
+native/zero_rans_bridge/          # Zero-dep Rust WASM32 + C-ABI bridge crate exposing zero-rans (ZRANS)
+scripts/build_zero_rans.sh        # Reproducible local/CI build script for WASM32 + native Python ctypes library
+scripts/package_python_wheel.py   # Platform-tagged Python wheel packager bundling native zero-rans
+.github/workflows/                # Multi-OS CI/CD matrix (Linux x86_64/arm64, macOS arm64/x86_64, Windows x86_64) + releases
 package.json                      # Zero-dep ESM package entry (default "." -> js/maat-akasha.mjs + types)
 mcp/mcp_server.py                 # Zero-dep JSON-RPC 2.0 Model Context Protocol (MCP) stdio server
 mcp/agentkit_provider.py          # Coinbase AgentKit BlindCoreActionProvider (Tri-Rail HTTP 402)
@@ -299,11 +305,33 @@ blindcore run --partition acme_quant_desk_prod_alpha -- python3 worker.py
 
 ---
 
+## Primary `zero-rans` Packaging & Build Pipeline
+
+`blindcore-sdk` packages [`zero-rans`](https://github.com/blindlabs-ai/zero-rans) (`ZRANS` `MaxRatio` + `VpnFast`) directly as the primary client-side compression engine before encryption across both TypeScript/JavaScript and Python:
+
+- **TypeScript / JavaScript (`js/maat-akasha.mjs` + `js/zero_rans_bytes.wasm`):** Auto-loads the sibling `js/zero_rans_bytes.wasm` offline in Node.js 20+ and browsers (zero CDN calls required), compressing payloads before `AES-256-GCM` encryption in `sealEnvelope` / `sealZeroKeyDoc` and exposing standalone `compressZrans` / `decompressZrans`.
+- **Python 3 (`python/blindcore/zrans.py` + `python/blindcore/_native/`):** Loads the compiled native `zero_rans_bridge` shared library via stdlib `ctypes` (`0` pip dependencies), providing `compress` / `decompress`, CRIME-resistant `ZRE1` (`zero-rans` + 64-byte quantum padding + `AES-256-GCM`), and bit-exact cross-runtime `AGQL` E2EE interoperability with `js/maat-akasha.mjs`.
+- **Local Build & CI/CD Pipeline:**
+  - Build both WASM32 and host native shared libraries locally (with SHA-256 manifests and cross-runtime parity verification):
+    ```bash
+    bash scripts/build_zero_rans.sh
+    # Offline override using a local blindlabs-ai/zero-rans checkout:
+    bash scripts/build_zero_rans.sh --zero-rans-path /path/to/zero-rans --offline
+    ```
+  - Package a platform-tagged Python wheel (`py3-none-<platform>`) bundling the native `zero-rans` shared library:
+    ```bash
+    python3 scripts/package_python_wheel.py
+    ```
+  - GitHub Actions (`.github/workflows/build-and-release-sdk.yml`) builds `js/zero_rans_bytes.wasm` plus native shared libraries and wheels for Linux (`x86_64`, `aarch64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`), runs Rust/Python/Node cross-runtime parity and `zero_check_py` gates, packs the `npm` tarball and Python `sdist`, and publishes `SHA256SUMS`-verified assets on `v*` tags.
+
+---
+
 ## Verification & Test Suite
 
 Run the complete local verification suite with zero network calls and zero bytecode cache side effects:
 
 ```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 tests/test_zero_rans_sdk.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_sdk.py
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 -m unittest tests/test_titzer_compiler_e2e.py
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_zero_check_py.py
@@ -336,7 +364,7 @@ Special thanks and a public shoutout to the **Ripwire** team for building determ
 
 ## License
 
-Licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE)). See [NOTICE](NOTICE) for attribution, trademark reservations, and proprietary server-side scope boundaries.
+Licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE)). The linked `zero-rans` compression engine ([blindlabs-ai/zero-rans](https://github.com/blindlabs-ai/zero-rans)) is licensed under `PolyForm-Noncommercial-1.0.0` (commercial licensing available from Blind Labs). See [NOTICE](NOTICE) for attribution, trademark reservations, and proprietary server-side scope boundaries.
 
 Copyright 2026 Blind Labs (https://blindlabs.ai).
 

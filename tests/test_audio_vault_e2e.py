@@ -185,7 +185,7 @@ def _assert_pid_gone(pid: int) -> None:
 class TestPolarAudioNativeFfi(unittest.TestCase):
     def test_native_ffi_encode_decode_and_fail_closed_guards(self) -> None:
         lib_path = os.environ.get("BLINDCORE_POLAR_LIB", DEFAULT_BLINDCORE_POLAR_LIB).strip()
-        self.assertTrue(os.path.isfile(lib_path), f"native polar library missing: {lib_path}")
+        self.assertTrue(os.path.isfile(lib_path), f"native audio codec library missing: {lib_path}")
 
         song_wav, song_pcm = _make_stereo_song_wav()
         self.assertEqual(len(song_wav), 529_244)
@@ -228,7 +228,7 @@ class TestAudioVaultLiveE2E(unittest.TestCase):
         bin_path = os.environ.get("BLINDCORE_API_BIN", DEFAULT_BLINDCORE_API_BIN)
         lib_path = os.environ.get("BLINDCORE_POLAR_LIB", DEFAULT_BLINDCORE_POLAR_LIB).strip()
         self.assertTrue(os.path.isfile(bin_path), f"live server binary missing: {bin_path}")
-        self.assertTrue(os.path.isfile(lib_path), f"native polar library missing: {lib_path}")
+        self.assertTrue(os.path.isfile(lib_path), f"native audio codec library missing: {lib_path}")
 
         api_port = _free_tcp_port()
         pg_port = _free_tcp_port()

@@ -1,0 +1,25 @@
+[package]
+name = "zero_rans_bridge"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+license = "Apache-2.0"
+publish = false
+description = "Zero-dependency WASM32 and C-ABI bridge exposing zero-rans (ZRANS) for BlindCore JS/TS and Python SDKs."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+zero-rans = { git = "https://github.com/blindlabs-ai/zero-rans.git", rev = "c8ba825ce6ccb23a0a789622319835bc93370fdb" }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.release-native]
+inherits = "release"
+opt-level = 3

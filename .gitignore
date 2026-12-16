@@ -12,3 +12,13 @@ cache/
 out/
 .clarinet/
 .wrangler/
+native/zero_rans_bridge/target/
+native/zero_rans_bridge/Cargo.lock
+python/blindcore/_native/*.so
+python/blindcore/_native/*.dylib
+python/blindcore/_native/*.dll
+python/blindcore/_native/SHA256SUMS
+dist/
+build/
+*.egg-info/
+*.tgz

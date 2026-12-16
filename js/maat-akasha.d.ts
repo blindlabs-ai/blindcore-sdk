@@ -25,11 +25,16 @@ export interface SealedWireResult {
   stage: string;
 }
 
-export interface SignalEvent<T = unknown> {
-  topic: string;
-  payload: T;
-  fromBus?: boolean;
+export interface BusOptions {
+  /** Keep publish/subscribe local to this tab (ignore BroadcastChannel cross-tab sync). */
+  local?: boolean;
 }
+
+export type SignalEvent<T = unknown> = {
+  readonly topic: string;
+  readonly payload: T;
+  readonly fromBus: boolean;
+} & (T extends Record<string, unknown> ? Readonly<Partial<T>> : unknown);
 
 export interface ProgramSpec<TModel, TMsgType extends string = string, TPayload = unknown> {
   init: TModel | (() => TModel);
@@ -49,11 +54,29 @@ export interface ProgramHandle<TModel, TMsgType extends string = string> {
   destroy(): void;
 }
 
+export type ZransProfile = "max_ratio" | "fast";
+
+export interface ZransOptions {
+  enabled?: boolean;
+  url?: string;
+  fallbackUrl?: string;
+  bytes?: BytesInput | null;
+  profile?: ZransProfile;
+}
+
+export interface ZransStatus {
+  readonly enabled: boolean;
+  readonly loaded: boolean;
+  readonly url: string;
+  readonly source: string;
+  readonly profile: ZransProfile;
+}
+
 export interface AkashaRuntime {
   installSidecar(spec: Record<string, unknown>): unknown;
   listSidecars(): Array<Record<string, unknown>>;
-  subscribe<T = unknown>(topic: string, handler: (ev: SignalEvent<T>) => void): () => void;
-  publish<T = unknown>(topic: string, payload: T): void;
+  subscribe<T = unknown>(topic: string, handler: (ev: SignalEvent<T>, payload: T) => void, opts?: BusOptions): () => void;
+  publish<T = unknown>(topic: string, payload: T, opts?: BusOptions): void;
   setSignal<T = unknown>(key: string, value: T): T;
   getSignal<T = unknown>(key: string): T | undefined;
   bindSignal(el: HTMLElement, key: string): () => void;
@@ -62,6 +85,11 @@ export interface AkashaRuntime {
   hydrate(container: ParentNode, prog?: ProgramHandle<unknown, string>): () => void;
   encodeAgqlOptimal(payload: BytesInput, flags?: number): Uint8Array;
   decodeAgqlFrame(wire: BytesInput): AgqlFrame;
+  configureZrans(opts?: ZransOptions): ZransStatus;
+  loadZrans(opts?: ZransOptions): Promise<boolean>;
+  getZransStatus(): ZransStatus;
+  compressZrans(payload: BytesInput, opts?: ZransProfile | { profile?: ZransProfile }): Promise<Uint8Array>;
+  decompressZrans(wire: BytesInput, maxBytes?: number): Promise<Uint8Array>;
   compressWithZrans(payload: BytesInput, flags?: number): Promise<SealedWireResult>;
   decompressWithZrans(wire: BytesInput): Promise<AgqlFrame>;
   sealEnvelope(payload: BytesInput, aesKey: CryptoKey, aad?: BytesInput, flags?: number): Promise<SealedWireResult>;
@@ -326,6 +354,15 @@ export const Crypto: {
 };
 
 export function createAkasha(opts?: { endpoint?: string; fetch?: FetchLike }): AkashaRuntime;
+export function configureZrans(opts?: ZransOptions): ZransStatus;
+export function loadZrans(opts?: ZransOptions): Promise<boolean>;
+export function getZransStatus(): ZransStatus;
+export function compressZrans(payload: BytesInput, opts?: ZransProfile | { profile?: ZransProfile }): Promise<Uint8Array>;
+export function decompressZrans(wire: BytesInput, maxBytes?: number): Promise<Uint8Array>;
+export function compressWithZrans(payload: BytesInput, flags?: number): Promise<SealedWireResult>;
+export function decompressWithZrans(wire: BytesInput): Promise<AgqlFrame>;
+export function sealEnvelope(payload: BytesInput, aesKey: CryptoKey, aad?: BytesInput, flags?: number): Promise<SealedWireResult>;
+export function unsealEnvelope(wire: BytesInput, aesKey: CryptoKey, aad?: BytesInput): Promise<AgqlFrame>;
 export function createBlindClient(opts: BlindClientOptions, ak?: AkashaRuntime): BlindClient;
 export function createDataClient(opts?: DataClientOptions, ak?: AkashaRuntime): DataClient;
 export function createSignClient(dataClient: DataClient): {
@@ -340,6 +377,14 @@ export function createFeedClient(dataClient: DataClient): {
   sendEncryptedDm(p: { senderId: string; recipientId: string; plaintext: BytesInput; senderEcdhPrivateKey: CryptoKey | JsonWebKey; recipientEcdhPublicKey: CryptoKey | JsonWebKey }): Promise<unknown>;
 };
 export function createMailClient(dataClient: DataClient): {
+  getHealth(): Promise<unknown>;
+  getZkSalt(address: string): Promise<unknown>;
+  zkRegister(p: Record<string, unknown>): Promise<unknown>;
+  zkLogin(address: string, authVerifierB64: string): Promise<unknown>;
+  sessionSync(signedHeaders?: Record<string, string>): Promise<unknown>;
+  logout(): Promise<unknown>;
+  getInbox(address: string, signedHeaders?: Record<string, string>): Promise<unknown>;
+  getBlindPubkey(): Promise<unknown>;
   sendMail(p: { from: string; to: string | string[]; subject: string; text?: string; html?: string }): Promise<unknown>;
   requestMagicLink(email: string): Promise<unknown>;
   verifyMagicLink(tokenVal: string): Promise<unknown>;

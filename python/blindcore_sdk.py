@@ -22,6 +22,7 @@ import hashlib
 import hmac
 import http.client
 import json
+import math
 import multiprocessing
 import operator
 import os
@@ -997,6 +998,7 @@ class BlindCoreClient:
         out_dim: int,
         weights_b5: bytes | bytearray | memoryview | str,
         inputs_hex: Sequence[str],
+        compact_rx: bool = False,
     ) -> dict[str, Any]:
         """Evaluate a packed base-3 ternary neural layer over PLWE-D0 frames via POST /api/v1/blind/infer."""
         mid = model_id.strip() if isinstance(model_id, str) else ""
@@ -1024,14 +1026,87 @@ class BlindCoreClient:
             if not s or _has_ctl(s):
                 raise ValueError(f"inputs_hex[{idx}] must be non-empty without control characters")
             norm_inputs.append(s)
+        payload: dict[str, Any] = {
+            "model_id": mid,
+            "in_dim": int(in_dim),
+            "out_dim": int(out_dim),
+            "weights_b5_hex": w_hex,
+            "inputs_hex": norm_inputs,
+        }
+        if compact_rx:
+            payload["compact_rx"] = True
+        return self.post_json("/api/v1/blind/infer", payload)
+
+    def vec_status(self) -> dict[str, Any]:
+        """Return loaded pure-integer FVEC0001 vector collections (GET /api/v1/vec/status)."""
+        return self.get_json("/api/v1/vec/status")
+
+    def vec_build(
+        self,
+        collection: str,
+        vectors: Sequence[Sequence[int]],
+        *,
+        k0: int = 64,
+        payload_bytes: int = 34,
+    ) -> dict[str, Any]:
+        """Build and persist a pure-integer i16 Q12 FVEC0001 collection (POST /api/v1/vec/build)."""
+        name = self._validate_asset_ident(collection, "collection")
+        if isinstance(vectors, (str, bytes, bytearray)) or not isinstance(vectors, Sequence) or not vectors:
+            raise ValueError("vectors must be a non-empty sequence of i16 vectors")
+        norm_vecs: list[list[int]] = []
+        dim: int | None = None
+        for idx, row in enumerate(vectors):
+            if isinstance(row, (str, bytes, bytearray)) or not isinstance(row, Sequence):
+                raise TypeError(f"vectors[{idx}] must be a sequence of integers")
+            vals = [_as_exact_int(x, f"vectors[{idx}][{j}]") for j, x in enumerate(row)]
+            if len(vals) < 16 or len(vals) > 4096 or (len(vals) % 4) != 0:
+                raise ValueError(f"vectors[{idx}] dim={len(vals)} must be a multiple of 4 in [16, 4096]")
+            for j, v in enumerate(vals):
+                if v < -32768 or v > 32767:
+                    raise ValueError(f"vectors[{idx}][{j}]={v} out of i16 range")
+            if dim is None:
+                dim = len(vals)
+            elif len(vals) != dim:
+                raise ValueError(f"ragged vector dimension at index {idx}: {len(vals)} != {dim}")
+            norm_vecs.append(vals)
         return self.post_json(
-            "/api/v1/blind/infer",
+            "/api/v1/vec/build",
             {
-                "model_id": mid,
-                "in_dim": int(in_dim),
-                "out_dim": int(out_dim),
-                "weights_b5_hex": w_hex,
-                "inputs_hex": norm_inputs,
+                "collection": name,
+                "vectors": norm_vecs,
+                "k0": max(1, int(k0)),
+                "payload_bytes": max(8, int(payload_bytes)),
+            },
+        )
+
+    def vec_search(
+        self,
+        collection: str,
+        query: Sequence[int],
+        *,
+        top_k: int = 10,
+        nprobe: int = 24,
+    ) -> dict[str, Any]:
+        """Search a pure-integer i16 Q12 FVEC0001 collection (POST /api/v1/vec/search)."""
+        name = self._validate_asset_ident(collection, "collection")
+        if isinstance(query, (str, bytes, bytearray)) or not isinstance(query, Sequence):
+            raise TypeError("query must be a sequence of i16 integers")
+        q_vals = [_as_exact_int(x, f"query[{j}]") for j, x in enumerate(query)]
+        if len(q_vals) < 16 or len(q_vals) > 4096 or (len(q_vals) % 4) != 0:
+            raise ValueError(f"query dim={len(q_vals)} must be a multiple of 4 in [16, 4096]")
+        for j, v in enumerate(q_vals):
+            if v < -32768 or v > 32767:
+                raise ValueError(f"query[{j}]={v} out of i16 range")
+        k = _as_exact_int(top_k, "top_k")
+        if k < 1 or k > 256:
+            raise ValueError("top_k must be in [1, 256]")
+        return self.post_json(
+            "/api/v1/vec/search",
+            {
+                "collection": name,
+                "query": q_vals,
+                "top_k": k,
+                "nprobe": max(1, _as_exact_int(nprobe, "nprobe")),
             },
         )
 
@@ -1616,6 +1691,7 @@ LWE_PLAIN_MOD = CRT6_M
 PLWE_MAGIC = b"PLWE0001"
 PLWE_PROFILE_D0 = 0
 PLWE_PROFILE_DL = 1
+PLWE_COMPACT_FLAG = 2
 PLWE_SEEDED_BYTES = 80
 PLWE_EXPANDED_BYTES = (LWE_DIM + 1) * 16 + 64
 PLWE_DL_N = 8192
@@ -1849,6 +1925,50 @@ def _unpack_plwe_components(frame: bytes | bytearray | memoryview | str) -> tupl
         b = from_bytes(payload[LWE_DIM * 16 : (LWE_DIM + 1) * 16], "little") % LWE_Q0
         return a, b
     raise ValueError(f"unsupported PLWE0001 payload length: {plen}")
+
+
+def unpack_plwe_d0_compact_b(frame: bytes | bytearray | memoryview | str) -> int:
+    """Validate an 80-byte compact_rx PLWE0001 frame (level=2) and return b_out mod LWE_Q0."""
+    raw = _coerce_frame_bytes(frame, "PLWE0001 compact frame")
+    if len(raw) != PLWE_SEEDED_BYTES or raw[:8] != PLWE_MAGIC:
+        raise ValueError("invalid PLWE0001 compact frame magic or length")
+    ver, prof, level, k_val, t_mod, _scale, _qid, _seed_a, plen, stored_crc = struct.unpack(
+        "<HBBIQQq16sII", raw[8:64]
+    )
+    if ver != 1 or prof != PLWE_PROFILE_D0 or level != PLWE_COMPACT_FLAG or k_val != 1:
+        raise ValueError(f"unsupported PLWE0001 compact header: ver={ver} prof={prof} level={level}")
+    if t_mod != LWE_PLAIN_MOD or plen != 16:
+        raise ValueError("unexpected PLWE0001 compact modulus or payload length")
+    payload = raw[64:]
+    if crc32c(raw[:60] + payload) != stored_crc:
+        raise ValueError("PLWE0001 compact CRC-32C checksum mismatch")
+    b = int.from_bytes(payload, "little")
+    if b >= LWE_Q0:
+        raise ValueError("PLWE0001 compact residue b >= LWE_Q0")
+    return b
+
+
+def quantize_f32_to_i16_q12(vec: Sequence[float]) -> list[int]:
+    """L2-normalize a float vector and quantize it to pure-integer i16 Q12 coordinates."""
+    if isinstance(vec, (str, bytes, bytearray)) or not isinstance(vec, Sequence) or not vec:
+        raise ValueError("vec must be a non-empty sequence of finite floats")
+    vals = [float(x) for x in vec]
+    for i, x in enumerate(vals):
+        if not math.isfinite(x):
+            raise ValueError(f"vec[{i}] must be finite")
+    norm = math.sqrt(sum(x * x for x in vals))
+    if norm <= 0.0:
+        return [0] * len(vals)
+    scale = 4096.0 / norm
+    out: list[int] = []
+    for x in vals:
+        q = int(round(x * scale))
+        if q < -32767:
+            q = -32767
+        elif q > 32767:
+            q = 32767
+        out.append(q)
+    return out
 
 
 def _pack_plwe_expanded(a: list[int], b: int) -> bytes:
@@ -2115,6 +2235,66 @@ class BlindClientPlweKey:
         a, b = _unpack_plwe_components(frame)
         dot = (sum(a[i] for i in self._pos_indices) - sum(a[i] for i in self._neg_indices)) % LWE_Q0
         return self._decrypt_from_dot(dot, b)
+
+    def seeded_dot(self, frame: bytes | bytearray | memoryview | str) -> int:
+        """Compute <expand(seed_a), s> mod LWE_Q0 for an 80-byte seeded PLWE0001 input frame."""
+        raw = _coerce_frame_bytes(frame, "PLWE0001 seeded frame")
+        if len(raw) != PLWE_SEEDED_BYTES or raw[:8] != PLWE_MAGIC:
+            raise ValueError("seeded_dot requires an 80-byte seeded PLWE0001 frame")
+        ver, prof, level, k_val, t_mod, _sc, _qid, seed_a, plen, stored_crc = struct.unpack(
+            "<HBBIQQq16sII", raw[8:64]
+        )
+        if ver != 1 or prof != PLWE_PROFILE_D0 or level != 1 or k_val != 1 or t_mod != LWE_PLAIN_MOD or plen != 16:
+            raise ValueError("invalid seeded PLWE0001 header")
+        if crc32c(raw[:60] + raw[64:]) != stored_crc:
+            raise ValueError("seeded PLWE0001 CRC-32C checksum mismatch")
+        a = _expand_plwe_a(seed_a)
+        return (sum(a[i] for i in self._pos_indices) - sum(a[i] for i in self._neg_indices)) % LWE_Q0
+
+    def decrypt_compact_ternary_outputs(
+        self,
+        inputs_hex: Sequence[str],
+        weights_b5: bytes | bytearray | memoryview | str,
+        in_dim: int,
+        out_dim: int,
+        outputs_compact_hex: Sequence[str],
+    ) -> list[int]:
+        """Decrypt compact_rx=True POST /api/v1/blind/infer outputs in O(in_dim) seed expansions."""
+        if len(inputs_hex) != in_dim:
+            raise ValueError(f"inputs_hex len {len(inputs_hex)} != in_dim {in_dim}")
+        if len(outputs_compact_hex) != out_dim:
+            raise ValueError(f"outputs_compact_hex len {len(outputs_compact_hex)} != out_dim {out_dim}")
+        w_bytes = bytes.fromhex(weights_b5.strip()) if isinstance(weights_b5, str) else bytes(weights_b5)
+        expected_w = (out_dim * in_dim + 4) // 5
+        if len(w_bytes) != expected_w:
+            raise ValueError(f"weights_b5 len {len(w_bytes)} != expected {expected_w}")
+        u_dots = [self.seeded_dot(f) for f in inputs_hex]
+        out: list[int] = []
+        for o in range(out_dim):
+            dot_acc = 0
+            base = o * in_dim
+            for i in range(in_dim):
+                idx = base + i
+                v = w_bytes[idx // 5]
+                if v > 242:
+                    raise ValueError("invalid base-3 packed ternary byte > 242")
+                rem = idx % 5
+                if rem == 1:
+                    v //= 3
+                elif rem == 2:
+                    v //= 9
+                elif rem == 3:
+                    v //= 27
+                elif rem == 4:
+                    v //= 81
+                trit = v % 3
+                if trit == 2:
+                    dot_acc += u_dots[i]
+                elif trit == 0:
+                    dot_acc -= u_dots[i]
+            b_out = unpack_plwe_d0_compact_b(outputs_compact_hex[o])
+            out.append(self._decrypt_from_dot(dot_acc % LWE_Q0, b_out))
+        return out
 
     @staticmethod
     def homomorphic_add(
@@ -2553,7 +2733,7 @@ def _load_polar_audio_lib(lib_path: str | None = None) -> ctypes.CDLL:
             raise RuntimeError("BLINDCORE_POLAR_LIB is not set and lib_path was not provided")
     resolved = os.path.abspath(raw_path)
     if not os.path.isfile(resolved):
-        raise RuntimeError(f"native polar codec library not found: {resolved}")
+        raise RuntimeError(f"native audio codec library not found: {resolved}")
     with _POLAR_LIB_LOCK:
         cached = _POLAR_LIB_CACHE.get(resolved)
         if cached is not None:
@@ -2561,7 +2741,7 @@ def _load_polar_audio_lib(lib_path: str | None = None) -> ctypes.CDLL:
         try:
             lib = ctypes.CDLL(resolved)
         except OSError as exc:
-            raise RuntimeError(f"failed to load native polar codec library '{resolved}': {exc}") from exc
+            raise RuntimeError(f"failed to load native audio codec library '{resolved}': {exc}") from exc
         try:
             enc_fn = lib.polar_audio_encode_wav_to_paud
             enc_fn.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t, ctypes.c_uint8]
@@ -2573,7 +2753,7 @@ def _load_polar_audio_lib(lib_path: str | None = None) -> ctypes.CDLL:
             free_fn.argtypes = [_PolarBuffer]
             free_fn.restype = None
         except AttributeError as exc:
-            raise RuntimeError(f"native polar codec library '{resolved}' missing audio FFI symbol: {exc}") from exc
+            raise RuntimeError(f"native audio codec library '{resolved}' missing audio FFI symbol: {exc}") from exc
         _POLAR_LIB_CACHE[resolved] = lib
         return lib
 

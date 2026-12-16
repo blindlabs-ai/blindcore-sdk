@@ -24,11 +24,14 @@
     "./legacy": {
       "types": "./js/blindcore-web.d.ts",
       "import": "./js/blindcore-web.js"
-    }
+    },
+    "./zero_rans_bytes.wasm": "./js/zero_rans_bytes.wasm"
   },
   "files": [
     "js/maat-akasha.mjs",
     "js/maat-akasha.d.ts",
+    "js/zero_rans_bytes.wasm",
+    "js/zero_rans_bytes.wasm.sha256",
     "js/blindcore-web.js",
     "js/blindcore-web.d.ts",
     "README.md",
@@ -39,7 +42,9 @@
     "node": ">=20.0.0"
   },
   "scripts": {
+    "build:zrans": "bash scripts/build_zero_rans.sh",
     "test": "node tests/test_web_sdk.mjs && node tests/test_akasha_sdk.mjs",
+    "test:python": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 tests/test_zero_rans_sdk.py && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 -m unittest tests/test_sdk.py",
     "example:vault": "node examples/06_akasha_encrypted_vault_and_rpc.mjs",
     "example:contracts": "node examples/07_akasha_typed_app_contracts.mjs"
   }

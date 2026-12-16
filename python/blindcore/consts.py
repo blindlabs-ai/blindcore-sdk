@@ -17,13 +17,16 @@ ROUTE_VAULT_KEYS_ROTATE = "/api/v1/vault/keys/rotate"
 ROUTE_VAULT_KEYS_REVOKE = "/api/v1/vault/keys/revoke"
 ROUTE_VAULT_SECRETS = "/api/v1/vault/secrets"
 ROUTE_VAULT_AUDIT = "/api/v1/vault/audit"
+ROUTE_VEC_STATUS = "/api/v1/vec/status"
+ROUTE_VEC_BUILD = "/api/v1/vec/build"
+ROUTE_VEC_SEARCH = "/api/v1/vec/search"
 
 # HTTP & Transport Defaults
 HTTP_OK = 200
 HTTP_SERVICE_UNAVAILABLE = 503
 DEFAULT_TIMEOUT_S = 30.0
 DEFAULT_HEALTH_TIMEOUT_S = 0.5
-MAX_HEALTH_BODY_BYTES = 64
+MAX_HEALTH_BODY_BYTES = 1024
 HEADER_ACCEPT = "Accept"
 HEADER_AUTHORIZATION = "Authorization"
 HEADER_CONTENT_TYPE = "Content-Type"

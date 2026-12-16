@@ -1,0 +1,251 @@
+name: Build and Release BlindCore SDK (zero-rans WASM + Native)
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-wasm:
+    name: Build zero-rans WASM32
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (wasm32-unknown-unknown)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zero_rans_bridge -> target
+
+      - name: Build js/zero_rans_bytes.wasm
+        run: bash scripts/build_zero_rans.sh --wasm-only --no-verify --out-dir dist/wasm
+
+      - name: Upload WASM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zero-rans-wasm
+          path: |
+            dist/wasm/zero_rans_bytes.wasm
+            dist/wasm/zero_rans_bytes.wasm.sha256
+          if-no-files-found: error
+
+  build-native-and-wheels:
+    name: Build Native + Wheel (${{ matrix.name }})
+    needs: [build-wasm]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-latest
+            rust_target: x86_64-unknown-linux-gnu
+            wheel_plat: manylinux2014_x86_64
+            cross: false
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+            wheel_plat: manylinux2014_aarch64
+            cross: false
+          - name: macos-arm64
+            os: macos-14
+            rust_target: aarch64-apple-darwin
+            wheel_plat: macosx_11_0_arm64
+            cross: false
+          - name: macos-x86_64
+            os: macos-14
+            rust_target: x86_64-apple-darwin
+            wheel_plat: macosx_10_15_x86_64
+            cross: true
+          - name: windows-x86_64
+            os: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            wheel_plat: win_amd64
+            cross: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (${{ matrix.rust_target }})
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zero_rans_bridge -> target
+          key: ${{ matrix.name }}
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download built zero-rans WASM
+        uses: actions/download-artifact@v4
+        with:
+          name: zero-rans-wasm
+          path: js
+
+      - name: Build native zero_rans_bridge shared library
+        shell: bash
+        run: |
+          EXTRA_FLAGS=""
+          if [ "${{ matrix.cross }}" = "true" ]; then
+            EXTRA_FLAGS="--no-verify"
+          fi
+          bash scripts/build_zero_rans.sh \
+            --native-only \
+            --target "${{ matrix.rust_target }}" \
+            --out-dir "dist/native-${{ matrix.name }}" \
+            ${EXTRA_FLAGS}
+
+      - name: Run Rust, Python, and Node.js cross-runtime parity tests
+        if: ${{ !matrix.cross }}
+        shell: bash
+        run: |
+          (cd native/zero_rans_bridge && env -u RUSTFLAGS cargo test)
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python tests/test_zero_rans_sdk.py
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python -m unittest tests/test_sdk.py
+          npm test
+
+      - name: Package platform Python wheel with bundled native zero-rans
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip build setuptools wheel
+          python scripts/package_python_wheel.py \
+            --platform-tag "${{ matrix.wheel_plat }}" \
+            --out-dir "dist/wheels-${{ matrix.name }}"
+
+      - name: Upload native shared library artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.name }}
+          path: dist/native-${{ matrix.name }}/*
+          if-no-files-found: error
+
+      - name: Upload platform Python wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist/wheels-${{ matrix.name }}/*.whl
+          if-no-files-found: error
+
+  verify-npm-and-static-gates:
+    name: Verify npm Package, sdist & Static Gates
+    needs: [build-wasm]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Download built zero-rans WASM
+        uses: actions/download-artifact@v4
+        with:
+          name: zero-rans-wasm
+          path: js
+
+      - name: Run JS/TS SDK tests on Node 20
+        run: npm test
+
+      - name: Run zero_check_py static verifier (0 findings gate)
+        run: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python3 -m blindcore.zero_check_py --domain all python/blindcore python/blindcore_sdk.py sklearn_blind
+
+      - name: Pack npm tarball and verify bundled zero_rans_bytes.wasm
+        run: |
+          mkdir -p dist/npm
+          TARBALL="$(npm pack --pack-destination dist/npm | tail -n 1)"
+          tar -tzf "dist/npm/${TARBALL}" | grep -q "package/js/zero_rans_bytes.wasm"
+          tar -tzf "dist/npm/${TARBALL}" | grep -q "package/js/maat-akasha.mjs"
+          tar -tzf "dist/npm/${TARBALL}" | grep -q "package/js/maat-akasha.d.ts"
+          echo "Verified npm tarball: dist/npm/${TARBALL}"
+
+      - name: Build Python sdist
+        run: |
+          python3 -m pip install --upgrade pip build setuptools
+          python3 -m build --sdist --no-isolation --outdir dist/sdist
+
+      - name: Upload npm tarball and Python sdist
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk-source-packages
+          path: |
+            dist/npm/*.tgz
+            dist/sdist/*.tar.gz
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release Assets
+    needs: [build-wasm, build-native-and-wheels, verify-npm-and-static-gates]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-stage
+
+      - name: Assemble flat release directory and SHA256SUMS
+        run: |
+          mkdir -p release-assets
+          cp release-stage/zero-rans-wasm/zero_rans_bytes.wasm release-assets/
+          cp release-stage/sdk-source-packages/*.tgz release-assets/
+          cp release-stage/sdk-source-packages/*.tar.gz release-assets/
+          cp release-stage/wheel-*/*.whl release-assets/
+          for d in release-stage/native-*; do
+            plat="$(basename "${d}" | sed 's/^native-//')"
+            for f in "${d}"/*.so "${d}"/*.dylib "${d}"/*.dll; do
+              [ -f "${f}" ] || continue
+              ext="${f##*.}"
+              cp "${f}" "release-assets/zero_rans_bridge-${plat}.${ext}"
+            done
+          done
+          (cd release-assets && sha256sum * > SHA256SUMS)
+          ls -lh release-assets
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-assets/* --clobber
+          else
+            gh release create "${TAG}" release-assets/* \
+              --verify-tag \
+              --title "BlindCore SDK ${TAG}" \
+              --notes "Prebuilt zero-rans (ZRANS) WASM32 module, cross-platform native Python wheels (Linux x86_64/arm64, macOS arm64/x86_64, Windows x86_64), npm package tarball, and SHA256SUMS."
+          fi

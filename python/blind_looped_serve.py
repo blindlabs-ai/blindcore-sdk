@@ -144,6 +144,7 @@ _OWNER_LABELS: dict[str, str] = {
 }
 
 _RECEIPT_DOMAIN_HEX = b"BLINDCORE_BLIND_TERNARY_INFER_V1".hex()
+_RECEIPT_DOMAIN_COMPACT_HEX = b"BLINDCORE_BLIND_TERNARY_INFER_COMPACT_V1".hex()
 
 
 class _RMSNorm(nn.Module):
@@ -433,13 +434,15 @@ def _compute_receipt_digest(
     weights_bytes: bytes,
     inputs_hex: list[str],
     outputs_hex: list[str],
+    *,
+    compact_rx: bool = False,
 ) -> bytes:
     if not (0 <= in_dim <= 0xFFFFFFFFFFFFFFFF):
         raise ValueError("in_dim out of u64 range")
     if not (0 <= out_dim <= 0xFFFFFFFFFFFFFFFF):
         raise ValueError("out_dim out of u64 range")
     h = hashlib.sha256()
-    h.update(bytes.fromhex(_RECEIPT_DOMAIN_HEX))
+    h.update(bytes.fromhex(_RECEIPT_DOMAIN_COMPACT_HEX if compact_rx else _RECEIPT_DOMAIN_HEX))
     mid = model_id.encode("utf-8")
     h.update(struct.pack("<Q", len(mid)) + mid)
     h.update(struct.pack("<QQ", in_dim, out_dim))
@@ -742,6 +745,7 @@ class BlindLoopedModelServer:
         model_id: str = "looped_mini_v2_r4_lsl",
         loops: int | None = None,
         include_raw_artifacts: bool = False,
+        compact_rx: bool = False,
     ) -> dict[str, Any]:
         """
         Execute a batch of up to 6 confidential queries through live BlindCore inference.
@@ -795,16 +799,19 @@ class BlindLoopedModelServer:
             out_dim=self.out_dim,
             weights_b5=self.readout_weights_b5,
             inputs_hex=inputs_hex,
+            compact_rx=compact_rx,
         )
         client_rtt_ms = (time.perf_counter() - t_net0) * 1000.0
 
+        out_frames_hex = resp["outputs_compact_hex"] if compact_rx else resp["outputs_hex"]
         digest = _compute_receipt_digest(
             model_id,
             self.in_dim,
             self.out_dim,
             self.readout_weights_b5,
             inputs_hex,
-            resp["outputs_hex"],
+            out_frames_hex,
+            compact_rx=compact_rx,
         )
         receipt_ok = bool(verify_blind_receipt(resp, resp["receipt_op"], model_id, self.out_dim, digest))
         if not receipt_ok:
@@ -812,10 +819,23 @@ class BlindLoopedModelServer:
 
         t_dec0 = time.perf_counter()
         dec_mat = np.zeros((MAX_BATCH_LANES, self.out_dim), dtype=np.int64)
-        for o_idx, out_hex in enumerate(resp["outputs_hex"]):
-            lanes = unpack_batch_lanes(key.decrypt_int(out_hex))
-            for lane in range(MAX_BATCH_LANES):
-                dec_mat[lane, o_idx] = int(lanes[lane])
+        if compact_rx:
+            dec_ints = key.decrypt_compact_ternary_outputs(
+                inputs_hex,
+                self.readout_weights_b5,
+                self.in_dim,
+                self.out_dim,
+                out_frames_hex,
+            )
+            for o_idx, val in enumerate(dec_ints):
+                lanes = unpack_batch_lanes(val)
+                for lane in range(MAX_BATCH_LANES):
+                    dec_mat[lane, o_idx] = int(lanes[lane])
+        else:
+            for o_idx, out_hex in enumerate(out_frames_hex):
+                lanes = unpack_batch_lanes(key.decrypt_int(out_hex))
+                for lane in range(MAX_BATCH_LANES):
+                    dec_mat[lane, o_idx] = int(lanes[lane])
         decrypt_ms = (time.perf_counter() - t_dec0) * 1000.0
 
         max_abs_err = int(np.max(np.abs(dec_mat[:n_active] - ref_mat[:n_active])))

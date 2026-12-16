@@ -34,6 +34,9 @@ const requiredExports = [
   "createRealtimeClient", "createEphemeralClient", "defineContract",
   "deriveVaultKeys", "deriveContainmentTokenHex", "derivePathTokenHex",
   "shredBlindTerms", "sealZeroKeyDoc", "unsealZeroKeyDoc",
+  "configureZrans", "loadZrans", "getZransStatus",
+  "compressZrans", "decompressZrans", "compressWithZrans", "decompressWithZrans",
+  "sealEnvelope", "unsealEnvelope",
   "PaymentRequiredError", "parsePaymentChallenge"
 ];
 for (const name of requiredExports) {
@@ -52,7 +55,16 @@ for (const bridgeSym of ["createAkasha", "createBlindClient", "createDataClient"
 // 4. Static hygiene: 100% 7-bit ASCII, zero unsafe DOM sinks, zero internal jargon in new public files
 const CHECK_FILES = [
   "package.json",
+  "pyproject.toml",
+  "js/maat-akasha.mjs",
   "js/maat-akasha.d.ts",
+  "native/zero_rans_bridge/Cargo.toml",
+  "native/zero_rans_bridge/src/lib.rs",
+  "python/blindcore/_aead.py",
+  "python/blindcore/zrans.py",
+  "scripts/build_zero_rans.sh",
+  "scripts/package_python_wheel.py",
+  ".github/workflows/build-and-release-sdk.yml",
   "examples/06_akasha_encrypted_vault_and_rpc.mjs",
   "examples/07_akasha_typed_app_contracts.mjs",
   "examples/08_akasha_data_x402_and_apps.ts",
@@ -90,4 +102,42 @@ assert.equal(res07.contractEnforced, true);
 assert.equal(res07.encryptedRealtimeDelivered, 1);
 assert.equal(res07.reactSignalValue, 1.8);
 
-console.log("ALL_AKASHA_SDK_TESTS_PASSED (5 suites, 0 failures)");
+// 6. Bundled primary zero-rans WASM32 verification (auto-loaded offline in Node.js)
+{
+  const ok = await akashaMod.loadZrans();
+  assert.equal(ok, true, "bundled js/zero_rans_bytes.wasm must auto-load");
+  const st = akashaMod.getZransStatus();
+  assert.equal(st.enabled, true);
+  assert.equal(st.loaded, true);
+  assert.equal(st.source, "bundled-wasm");
+
+  const sampleObj = Array.from({ length: 128 }, (_, i) => ({
+    table: "telemetry",
+    node: "edge-" + (i % 4),
+    seq: 1000 + i,
+    ok: true
+  }));
+  const raw = new TextEncoder().encode(JSON.stringify(sampleObj));
+  const rawB = new TextEncoder().encode(JSON.stringify(sampleObj).replace("edge-0", "edge-9"));
+
+  const compMax = await akashaMod.compressZrans(raw, "max_ratio");
+  const compFast = await akashaMod.compressZrans(raw, "fast");
+  const compB = await akashaMod.compressZrans(rawB, "max_ratio");
+  assert.equal(Buffer.from(compMax.subarray(0, 5)).toString("ascii"), "ZRANS");
+  assert.notEqual(Buffer.compare(Buffer.from(compMax), Buffer.from(compB)), 0);
+  assert.ok(compMax.length < raw.length / 8, "zero-rans must compress structured JSON >8x");
+  assert.deepEqual(await akashaMod.decompressZrans(compMax), raw);
+  assert.deepEqual(await akashaMod.decompressZrans(compFast), raw);
+
+  const aesKey = await globalThis.crypto.subtle.generateKey(
+    { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+  );
+  const sealed = await akashaMod.sealEnvelope(raw, aesKey, "aad-test");
+  assert.equal(sealed.stage, "agql+zero-rans-wasm+aes-256-gcm");
+  assert.ok(sealed.wire.length < raw.length / 6, "compressed E2EE envelope must be >6x smaller");
+  assert.equal(Buffer.from(sealed.wire).includes(Buffer.from("telemetry")), false);
+  const opened = await akashaMod.unsealEnvelope(sealed.wire, aesKey, "aad-test");
+  assert.deepEqual(opened.payload, raw);
+}
+
+console.log("ALL_AKASHA_SDK_TESTS_PASSED (6 suites, 0 failures)");

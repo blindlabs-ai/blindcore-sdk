@@ -27,6 +27,7 @@ from .frame import Table
 from .media import AudioNamespace, ImageNamespace
 from .profiles import ProfileManager, profiles
 from .vault import KeysNamespace, VaultNamespace, VmNamespace
+from .vec import VecNamespace
 
 
 class BlindCoreError(RuntimeError):
@@ -63,6 +64,7 @@ class BlindCoreClient:
         self.vms = VmNamespace(self)
         self.keys = KeysNamespace(self)
         self.vault = VaultNamespace(self)
+        self.vec = VecNamespace(self)
 
     def with_partition(self, partition_id: str, api_key: str | None = None) -> "BlindCoreClient":
         return BlindCoreClient(

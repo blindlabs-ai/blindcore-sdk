@@ -21,6 +21,12 @@ all = ["polars>=1.0", "pandas>=2.0", "pyarrow>=14.0", "numpy>=1.26"]
 [project.scripts]
 blindcore = "blindcore.cli:main"
 
+[tool.setuptools]
+include-package-data = true
+
 [tool.setuptools.packages.find]
 where = ["python"]
 include = ["blindcore*"]
+
+[tool.setuptools.package-data]
+blindcore = ["_native/*.so", "_native/*.dylib", "_native/*.dll", "_native/SHA256SUMS"]
