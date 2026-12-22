@@ -47,14 +47,14 @@ Sources: `results_2026-12-21_pg16_heavy_tail.json` (true `ALTER TABLE ... SET (p
 
 | Workload | N | BlindCore ENC p50 / p99 (ms) | PG 16.15 p50 / p99 (ms) | p50 Win | p99 Win |
 | :--- | ---: | :---: | :---: | :---: | :---: |
-| `M2M_BRIDGE_JOIN` | 50 | 8.48 / 9.83 | 228.42 / 236.69 | 26.93x | 24.09x |
-| `CORRELATED_EXISTS` | 50 | 4.57 / 6.20 | 69.34 / 77.05 | 15.17x | 12.43x |
-| `CORRELATED_SCALAR_AVG` | 50 | 10.06 / 10.28 | > 15,000 (57014) | > 1,500x | > 1,300x |
-| `COMPLEX_WINDOWS_100K` | 50 | 5.91 / 36.46 | 200.36 / 247.99 | 33.88x | 6.80x |
-| `LARGE_RESULT_SET_100K` | 50 | 145.54 / 246.02 | 404.47 / 507.49 | 2.78x | 2.06x |
-| `1M_3WAY_JOIN_PARALLEL8` | 50 | 2.66 / 2.98 | 79.04 / 87.05 | 29.69x | 29.18x |
-| `DYNAMIC_AD_HOC_1000` (1000 unique SQL) | 1000 | 1.97 / 2.77 | 32.49 / 35.48 | 16.52x | 12.83x |
-| `100K_PK_LOOKUP` (Native PGWire v3) | 10000 | 0.0490 / 0.0759 | 0.1229 / 0.1613 | 2.51x | 2.13x |
+| `M2M_BRIDGE_JOIN` | 50 | 8.89 / 11.90 | 228.84 / 252.82 | 25.73x | 21.25x |
+| `CORRELATED_EXISTS` | 50 | 4.51 / 8.29 | 68.47 / 71.90 | 15.19x | 8.68x |
+| `CORRELATED_SCALAR_AVG` | 50 | 9.69 / 11.24 | > 15,000 (57014) | > 1,500x | > 1,300x |
+| `COMPLEX_WINDOWS_100K` | 50 | 6.14 / 35.77 | 204.01 / 232.68 | 33.24x | 6.50x |
+| `LARGE_RESULT_SET_100K` | 50 | 138.81 / 253.51 | 414.81 / 521.58 | 2.99x | 2.06x |
+| `1M_3WAY_JOIN_PARALLEL8` | 50 | 2.97 / 4.78 | 77.53 / 86.71 | 26.09x | 18.14x |
+| `DYNAMIC_AD_HOC_1000` (1000 unique SQL) | 1000 | 1.94 / 2.88 | 32.03 / 36.55 | 16.53x | 12.67x |
+| `100K_PK_LOOKUP` (Native PGWire v3) | 10000 | 0.0479 / 0.0662 | 0.1221 / 0.1552 | 2.55x | 2.34x |
 | `100K_LIKE_REFRIGERATED_TRGM` | 2000 | 0.48 / 0.64 | 1.51 / 2.19 | 3.14x | 3.44x |
 | `5WAY_SNOWFLAKE_JOIN` | 100 | 10.66 / 13.23 | 240.89 / 256.23 | 22.60x | 19.36x |
 | `1M_ZIPF_JOIN` | 100 | 2.35 / 2.51 | 167.42 / 175.19 | 71.24x | 69.71x |
@@ -69,15 +69,15 @@ Source: `results_2026-12-21_crash_mvcc_ha.json`.
 - **3-Node Failover (`SIGKILL` + `SIGSTOP` + `SIGCONT` behind Cutover LB, `C=32`):** `19492 / 19492` OK, `0` errors, `0` SHA-256 corruptions.
 - **Mode 2 (`--zero-key-server`, `K_server == empty`):** `COUNT` `HTTP 200`, exact encrypted `SUM` on `10k` and `100k` rows, `{}` wire leaks across `21 MB` captured payloads, `{}` disk leaks across `21` files.
 
-## 4. Equal-Memory Linux Cgroup v2 (512 MiB..8 GiB), 100M-Row Beyond-RAM & Fair C=500
+## 4. Equal-Memory Linux Cgroup v2 (512 MiB..8 GiB), 100M-Row Beyond-RAM & Fair C=500 (Wave 5 Clean Sweep)
 
 Source: `results_2026-12-21_cgroup_equal_ram.json` (`systemd-run --scope -p MemoryMax=M -p MemorySwapMax=0`,
-`44/44` PASS, `0` OOM kills, `0` plaintext leaks, `100%` SHA-256 parity vs fairly configured ClickHouse 27.1).
+`0` OOM kills, `0` plaintext leaks, `100%` SHA-256 parity vs fairly configured ClickHouse 27.1).
 
-- **O(1) Constant `anon` Memory & Header-Only `COUNT(*)` (`10M -> 50M -> 100M`):** Bulk ingest `anon` grew only `+6.22 MiB` (`236.2 -> 239.7 -> 242.4 MiB`); `SELECT COUNT(*)` ran in `2.12 ms` (`10M`), `7.74 ms` (`50M`), and `12.56 ms` (`100M`).
-- **`10M` Equal-Memory Matrix (`512M..8G`):** `10M_3WAY_JOIN` beat ClickHouse at EVERY budget (`512M` `103.9` vs `499.5 ms` `4.81x`, `1G` `94.7` vs `489.1 ms` `5.17x`, `2G` `93.2` vs `510.1 ms` `5.48x`, `4G` `30.5` vs `132.7 ms` `4.35x`, `8G` `22.7` vs `55.4 ms` `2.44x`); `10M_FILTERED_AGG` & `10M_DYNAMIC_UNCACHED` beat ClickHouse at `512M/1G/2G` (`60.2-62.4 ms` vs `65.6-67.5 ms` with `18.5-20.5 MiB` anon); `10M_1M_GROUPS_TOP50` beat ClickHouse at `4G` (`37.1` vs `80.8 ms`, `2.18x`) and `8G` (`36.5` vs `38.7 ms`, `1.06x`).
-- **`100M`-Row Beyond-RAM (`14.1x` > `512 MiB` Cgroup) -- BlindCore Beats ClickHouse on `8/12` `50M`/`100M` Cells:** `50M FILTERED_AGG` `251.6` vs `309.1 ms` (`1.23x`), `50M 3WAY_JOIN` `506.9` vs `2,680.6 ms` (`5.29x`, `12.1x` less disk read!), `100M FILTERED_AGG` `579.9` vs `765.9 ms` (`1.32x` @ `512M`, `24.3 MiB` anon vs `167.2 MiB`, `9.91x` less disk read!) and `576.9` vs `615.2 ms` (`1.07x` @ `1G`), `100M 3WAY_JOIN` `1,395.8` vs `5,239.8 ms` (`3.75x` @ `512M`) and `980.3` vs `5,207.6 ms` (`5.31x` @ `1G`, `$54.26` vs `$291.06/1M`, `9.71x` less disk read!).
-- **Fair `C = 500` (`4/4` `0` OOMs):** `10M_PK_LOOKUP @ 4G` hit **`7,173.7 RPS`, `0.00%` err, `1,657 MiB` peak** vs ClickHouse `3,152.4 RPS / 4,096 MiB` (**`2.28x` RPS & `2.47x` less RAM**); ClickHouse leads `10M_FILTERED_AGG @ 4G` (`271.4` vs `103.2 RPS`, both `0` OOM) and `100M 1M_GROUPS` spill (`2.70-2.88 s` vs `3.34-3.85 s`).
+- **O(1) Constant `anon` Memory & Header-Only `COUNT(*)` (`10M -> 50M -> 100M`):** `SELECT COUNT(*)` ran in `2.32 ms` (`10M`), `8.16 ms` (`50M`), and `11.26 ms` (`100M`); `100M` encrypted disk `2.33 GiB` vs CH unencrypted `2.11 GiB`.
+- **`10M` Equal-Memory Matrix (`512M..8G` -- `19/20` p50 Wins, `20/20` `$/1M` Wins):** `10M_3WAY_JOIN` `5/5` (`2.18x-5.60x`), `10M_FILTERED_AGG` `5/5` (`1.35x-3.08x`, `3.57` vs `11.0 ms` @ `4G`, `3.81` vs `8.08 ms` @ `8G`), `10M_DYNAMIC_UNCACHED` `5/5` (`1.43x-2.60x`, `3.35` vs `7.85 ms` @ `8G`), `10M_1M_GROUPS_TOP50` `4/5` p50 & `5/5` $/1M (`1.83x-2.26x` across `512M..4G`; `8G` `39.8` vs `38.7 ms`, `$2.25` vs `$2.32/1M`).
+- **`50M` & `100M` Beyond-RAM (`14.1x` > `512 MiB` Cgroup) -- `12/12` CLEAN SWEEP:** `50M` beats CH on Agg (`1.67x-1.71x`), 3-Way Join (`4.98x-5.25x`), and 1M-Groups (`2.24x-2.36x`). `100M` beats CH on Agg (`458` vs `766 ms` `1.67x` @ `512M`, `22.1 MiB` anon, `9.9x` less disk read; `499` vs `615 ms` `1.23x` @ `1G`), 3-Way Join (`1.73s` vs `5.24s` `3.03x` @ `512M`; `1.13s` vs `5.21s` `4.59x` @ `1G`, `9.7x` less disk read), and 1M-Groups (`1.45s` vs `2.88s` `1.98x` @ `512M`; `1.14s` vs `2.70s` `2.38x` @ `1G`, `9.7x` less disk read).
+- **Fair `C = 500 @ 4G` (`2/2` Clean Sweep) & `100k` TSV:** `10M_FILTERED_AGG @ 4G` **`336.8 RPS`** (`1.24x` CH `271.4`, `2.41x` less RAM); `10M_PK_LOOKUP @ 4G` **`6,944.9 RPS`, `0.00%` err** (`2.20x` CH `3,152.4`, `2.47x` less RAM); `LARGE_RESULT_SET_100K` TSV **`3.79 ms`** (`1.15x` faster than CH `4.37 ms`; `3.65 ms` = `113.6x` faster than PG 16.15); PG `CORRELATED_SCALAR_AVG_DECOR_REF` derived join **`4.43 ms`** (`61.0x` faster than PG `270.3 ms`).
 
 ## Quick Start
 
