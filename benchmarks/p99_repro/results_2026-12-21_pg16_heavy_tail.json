@@ -1,6 +1,6 @@
 {
   "meta": {
-    "utc": "2026-12-22T02:02:33Z",
+    "utc": "2026-12-22T09:04:28Z",
     "host_cpu": "x86_64",
     "python": "3.10.12",
     "pg_version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
@@ -16,9 +16,9 @@
       "fsync": "on"
     },
     "seed": 20261221,
-    "gen_s": 4.63,
-    "pg_load_s": 5.04,
-    "bc_load_s": 15.862
+    "gen_s": 4.879,
+    "pg_load_s": 5.03,
+    "bc_load_s": 15.547
   },
   "suite1_heavy_tail_sql": [
     {
@@ -35,10 +35,10 @@
         "all_workers_launched": [
           8
         ],
-        "execution_time_ms": 277.699,
-        "planning_time_ms": 0.183
+        "execution_time_ms": 277.999,
+        "planning_time_ms": 0.18
       },
-      "pg_explain_plan": "Finalize GroupAggregate  (cost=31865.34..31870.17 rows=20 width=47) (actual time=259.369..277.671 rows=20 loops=1)\n  Group Key: t.category\n  Buffers: shared hit=15772 read=6343\n  ->  Gather Merge  (cost=31865.34..31868.32 rows=160 width=47) (actual time=259.359..277.620 rows=180 loops=1)\n        Workers Planned: 8\n        Workers Launched: 8\n        Buffers: shared hit=15772 read=6343\n        ->  Sort  (cost=31865.19..31865.24 rows=20 width=47) (actual time=246.766..246.769 rows=20 loops=9)\n              Sort Key: t.category\n              Sort Method: quicksort  Memory: 26kB\n              Buffers: shared hit=15772 read=6343\n              Worker 0:  Sort Method: quicksort  Memory: 26kB\n              Worker 1:  Sort Method: quicksort  Memory: 26kB\n              Worker 2:  Sort Method: quicksort  Memory: 26kB\n              Worker 3:  Sort Method: quicksort  Memory: 26kB\n              Worker 4:  Sort Method: quicksort  Memory: 26kB\n              Worker 5:  Sort Method: quicksort  Memory: 26kB\n              Worker 6:  Sort Method: quicksort  Memory: 26kB\n              Worker 7:  Sort Method: quicksort  Memory: 26kB\n              ->  Partial HashAggregate  (cost=31864.51..31864.76 rows=20 width=47) (actual time=246.718..246.724 rows=20 loops=9)\n                    Group Key: t.category\n                    Batches: 1  Memory Usage: 24kB\n                    Buffers: shared hit=15708 read=6343\n                    Worker 0:  Batches: 1  Memory Usage: 24kB\n                    Worker 1:  Batches: 1  Memory Usage: 24kB\n                    Worker 2:  Batches: 1  Memory Usage: 24kB\n                    Worker 3:  Batches: 1  Memory Usage: 24kB\n                    Worker 4:  Batches: 1  Memory Usage: 24kB\n                    Worker 5:  Batches: 1  Memory Usage: 24kB\n                    Worker 6:  Batches: 1  Memory Usage: 24kB\n                    Worker 7:  Batches: 1  Memory Usage: 24kB\n                    ->  Parallel Hash Join  (cost=11212.18..29520.76 rows=312500 width=15) (actual time=62.573..206.562 rows=277778 loops=9)\n                          Hash Cond: (ot.tag_id = t.id)\n                          Buffers: shared hit=15708 read=6343\n                          ->  Parallel Hash Join  (cost=11204.50..28685.81 rows=312500 width=16) (actual time=62.469..170.114 rows=277778 loops=9)\n                                Hash Cond: (ot.order_id = o.id)\n                                Buffers: shared hit=15585 read=6343\n                                ->  Parallel Seq Scan on order_tags ot  (cost=0.00..16661.00 rows=312500 width=16) (actual time=0.012..17.484 rows=277778 loops=9)\n                                      Buffers: shared hit=13536\n                                ->  Parallel Hash  (cost=9642.00..9642.00 rows=125000 width=16) (actual time=61.731..61.731 rows=111111 loops=9)\n                                      Buckets: 1048576  Batches: 1  Memory Usage: 55296kB\n                                      Buffers: shared hit=2049 read=6343\n                                      ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=16) (actual time=0.027..16.782 rows=111111 loops=9)\n                                            Buffers: shared hit=2049 read=6343\n                          ->  Parallel Hash  (cost=5.08..5.08 rows=208 width=15) (actual time=0.028..0.028 rows=56 loops=9)\n                                Buckets: 1024  Batches: 1  Memory Usage: 40kB\n                                Buffers: shared hit=3\n                                ->  Parallel Seq Scan on tags t  (cost=0.00..5.08 rows=208 width=15) (actual time=0.011..0.048 rows=500 loops=1)\n                                      Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=30\nPlanning Time: 0.183 ms\nExecution Time: 277.699 ms",
+      "pg_explain_plan": "Finalize GroupAggregate  (cost=31865.34..31870.17 rows=20 width=47) (actual time=259.759..277.969 rows=20 loops=1)\n  Group Key: t.category\n  Buffers: shared hit=15772 read=6343\n  ->  Gather Merge  (cost=31865.34..31868.32 rows=160 width=47) (actual time=259.749..277.918 rows=180 loops=1)\n        Workers Planned: 8\n        Workers Launched: 8\n        Buffers: shared hit=15772 read=6343\n        ->  Sort  (cost=31865.19..31865.24 rows=20 width=47) (actual time=248.524..248.528 rows=20 loops=9)\n              Sort Key: t.category\n              Sort Method: quicksort  Memory: 26kB\n              Buffers: shared hit=15772 read=6343\n              Worker 0:  Sort Method: quicksort  Memory: 26kB\n              Worker 1:  Sort Method: quicksort  Memory: 26kB\n              Worker 2:  Sort Method: quicksort  Memory: 26kB\n              Worker 3:  Sort Method: quicksort  Memory: 26kB\n              Worker 4:  Sort Method: quicksort  Memory: 26kB\n              Worker 5:  Sort Method: quicksort  Memory: 26kB\n              Worker 6:  Sort Method: quicksort  Memory: 26kB\n              Worker 7:  Sort Method: quicksort  Memory: 26kB\n              ->  Partial HashAggregate  (cost=31864.51..31864.76 rows=20 width=47) (actual time=248.475..248.482 rows=20 loops=9)\n                    Group Key: t.category\n                    Batches: 1  Memory Usage: 24kB\n                    Buffers: shared hit=15708 read=6343\n                    Worker 0:  Batches: 1  Memory Usage: 24kB\n                    Worker 1:  Batches: 1  Memory Usage: 24kB\n                    Worker 2:  Batches: 1  Memory Usage: 24kB\n                    Worker 3:  Batches: 1  Memory Usage: 24kB\n                    Worker 4:  Batches: 1  Memory Usage: 24kB\n                    Worker 5:  Batches: 1  Memory Usage: 24kB\n                    Worker 6:  Batches: 1  Memory Usage: 24kB\n                    Worker 7:  Batches: 1  Memory Usage: 24kB\n                    ->  Parallel Hash Join  (cost=11212.18..29520.76 rows=312500 width=15) (actual time=61.790..207.643 rows=277778 loops=9)\n                          Hash Cond: (ot.tag_id = t.id)\n                          Buffers: shared hit=15708 read=6343\n                          ->  Parallel Hash Join  (cost=11204.50..28685.81 rows=312500 width=16) (actual time=61.686..170.278 rows=277778 loops=9)\n                                Hash Cond: (ot.order_id = o.id)\n                                Buffers: shared hit=15585 read=6343\n                                ->  Parallel Seq Scan on order_tags ot  (cost=0.00..16661.00 rows=312500 width=16) (actual time=0.014..17.671 rows=277778 loops=9)\n                                      Buffers: shared hit=13536\n                                ->  Parallel Hash  (cost=9642.00..9642.00 rows=125000 width=16) (actual time=60.907..60.908 rows=111111 loops=9)\n                                      Buckets: 1048576  Batches: 1  Memory Usage: 55296kB\n                                      Buffers: shared hit=2049 read=6343\n                                      ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=16) (actual time=0.025..16.358 rows=111111 loops=9)\n                                            Buffers: shared hit=2049 read=6343\n                          ->  Parallel Hash  (cost=5.08..5.08 rows=208 width=15) (actual time=0.027..0.028 rows=56 loops=9)\n                                Buckets: 1024  Batches: 1  Memory Usage: 40kB\n                                Buffers: shared hit=3\n                                ->  Parallel Seq Scan on tags t  (cost=0.00..5.08 rows=208 width=15) (actual time=0.005..0.056 rows=500 loops=1)\n                                      Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=30\nPlanning Time: 0.180 ms\nExecution Time: 277.999 ms",
       "pg_row_count": 20,
       "bc_row_count": 20,
       "pg_sha256": "660beb074f227ec4e6e3c953acee714debe1fefcc201f2086cbb9c641903296c",
@@ -46,43 +46,43 @@
       "parity_exact": true,
       "pg_wire_ms": {
         "n": 50,
-        "p50": 228.3605,
-        "p95": 236.0649,
-        "p99": 238.4764,
+        "p50": 228.4219,
+        "p95": 236.6381,
+        "p99": 236.6876,
         "p99_9": null,
-        "max": 239.3437,
-        "min": 220.0208,
-        "mean": 228.7666
+        "max": 236.7017,
+        "min": 222.6109,
+        "mean": 228.7782
       },
       "bc_http_wire_ms": {
         "n": 50,
-        "p50": 8.4723,
-        "p95": 10.0174,
-        "p99": 12.0598,
+        "p50": 8.4815,
+        "p95": 9.4287,
+        "p99": 9.8272,
         "p99_9": null,
-        "max": 12.892,
-        "min": 7.7338,
-        "mean": 8.727
+        "max": 10.025,
+        "min": 7.8689,
+        "mean": 8.5662
       },
       "bc_server_ms": {
         "n": 50,
-        "p50": 8.1465,
-        "p95": 9.6889,
-        "p99": 11.6663,
+        "p50": 8.147,
+        "p95": 9.1192,
+        "p99": 9.4701,
         "p99_9": null,
-        "max": 12.538,
-        "min": 7.421,
-        "mean": 8.4024
+        "max": 9.646,
+        "min": 7.539,
+        "mean": 8.2422
       },
       "bc_query_cache_hits_max": 0,
-      "ratio_pg_over_bc_p50": 26.954,
-      "ratio_pg_over_bc_p99": 19.774
+      "ratio_pg_over_bc_p50": 26.932,
+      "ratio_pg_over_bc_p99": 24.085
     },
     {
       "name": "CORRELATED_EXISTS",
       "sql": "SELECT COUNT(*) FROM orders_1m o WHERE EXISTS (SELECT 1 FROM order_tags ot WHERE ot.order_id = o.id AND ot.tag_id < 50)",
       "n": 50,
-      "pg_explain_plan_only": "Finalize Aggregate  (cost=27382.21..27382.22 rows=1 width=8)\n  ->  Gather  (cost=27382.18..27382.19 rows=8 width=8)\n        Workers Planned: 8\n        ->  Partial Aggregate  (cost=27382.18..27382.19 rows=1 width=8)\n              ->  Parallel Hash Semi Join  (cost=16999.94..27306.56 rows=30247 width=0)\n                    Hash Cond: (o.id = ot.order_id)\n                    ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=8)\n                    ->  Parallel Hash  (cost=16621.85..16621.85 rows=30247 width=8)\n                          ->  Parallel Bitmap Heap Scan on order_tags ot  (cost=2707.76..16621.85 rows=30247 width=8)\n                                Recheck Cond: (tag_id < 50)\n                                ->  Bitmap Index Scan on idx_order_tags_tag_id  (cost=0.00..2647.26 rows=241978 width=0)\n                                      Index Cond: (tag_id < 50)",
+      "pg_explain_plan_only": "Finalize Aggregate  (cost=27452.55..27452.56 rows=1 width=8)\n  ->  Gather  (cost=27452.52..27452.53 rows=8 width=8)\n        Workers Planned: 8\n        ->  Partial Aggregate  (cost=27452.52..27452.53 rows=1 width=8)\n              ->  Parallel Hash Semi Join  (cost=17062.92..27375.55 rows=30787 width=0)\n                    Hash Cond: (o.id = ot.order_id)\n                    ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=8)\n                    ->  Parallel Hash  (cost=16678.08..16678.08 rows=30787 width=8)\n                          ->  Parallel Bitmap Heap Scan on order_tags ot  (cost=2757.24..16678.08 rows=30787 width=8)\n                                Recheck Cond: (tag_id < 50)\n                                ->  Bitmap Index Scan on idx_order_tags_tag_id  (cost=0.00..2695.66 rows=246298 width=0)\n                                      Index Cond: (tag_id < 50)",
       "pg_explain": {
         "workers_planned": 8,
         "workers_launched": 8,
@@ -92,10 +92,10 @@
         "all_workers_launched": [
           8
         ],
-        "execution_time_ms": 80.832,
-        "planning_time_ms": 0.092
+        "execution_time_ms": 75.673,
+        "planning_time_ms": 0.185
       },
-      "pg_explain_plan": "Finalize Aggregate  (cost=27382.21..27382.22 rows=1 width=8) (actual time=71.079..80.811 rows=1 loops=1)\n  Buffers: shared hit=22173 read=212\n  ->  Gather  (cost=27382.18..27382.19 rows=8 width=8) (actual time=70.053..80.807 rows=9 loops=1)\n        Workers Planned: 8\n        Workers Launched: 8\n        Buffers: shared hit=22173 read=212\n        ->  Partial Aggregate  (cost=27382.18..27382.19 rows=1 width=8) (actual time=65.533..65.535 rows=1 loops=9)\n              Buffers: shared hit=22173 read=212\n              ->  Parallel Hash Semi Join  (cost=16999.94..27306.56 rows=30247 width=0) (actual time=34.846..63.586 rows=24482 loops=9)\n                    Hash Cond: (o.id = ot.order_id)\n                    Buffers: shared hit=22173 read=212\n                    ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=8) (actual time=0.009..9.448 rows=111111 loops=9)\n                          Buffers: shared hit=8392\n                    ->  Parallel Hash  (cost=16621.85..16621.85 rows=30247 width=8) (actual time=34.523..34.524 rows=27672 loops=9)\n                          Buckets: 262144  Batches: 1  Memory Usage: 11936kB\n                          Buffers: shared hit=13517 read=212\n                          ->  Parallel Bitmap Heap Scan on order_tags ot  (cost=2707.76..16621.85 rows=30247 width=8) (actual time=10.729..25.554 rows=27672 loops=9)\n                                Recheck Cond: (tag_id < 50)\n                                Heap Blocks: exact=1805\n                                Buffers: shared hit=13517 read=212\n                                ->  Bitmap Index Scan on idx_order_tags_tag_id  (cost=0.00..2647.26 rows=241978 width=0) (actual time=11.733..11.733 rows=249046 loops=1)\n                                      Index Cond: (tag_id < 50)\n                                      Buffers: shared hit=3 read=212\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.092 ms\nExecution Time: 80.832 ms",
+      "pg_explain_plan": "Finalize Aggregate  (cost=27452.55..27452.56 rows=1 width=8) (actual time=65.911..75.648 rows=1 loops=1)\n  Buffers: shared hit=22173 read=212\n  ->  Gather  (cost=27452.52..27452.53 rows=8 width=8) (actual time=64.722..75.643 rows=9 loops=1)\n        Workers Planned: 8\n        Workers Launched: 8\n        Buffers: shared hit=22173 read=212\n        ->  Partial Aggregate  (cost=27452.52..27452.53 rows=1 width=8) (actual time=60.709..60.711 rows=1 loops=9)\n              Buffers: shared hit=22173 read=212\n              ->  Parallel Hash Semi Join  (cost=17062.92..27375.55 rows=30787 width=0) (actual time=32.301..58.639 rows=24482 loops=9)\n                    Hash Cond: (o.id = ot.order_id)\n                    Buffers: shared hit=22173 read=212\n                    ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=8) (actual time=0.008..8.788 rows=111111 loops=9)\n                          Buffers: shared hit=8392\n                    ->  Parallel Hash  (cost=16678.08..16678.08 rows=30787 width=8) (actual time=32.000..32.001 rows=27672 loops=9)\n                          Buckets: 262144  Batches: 1  Memory Usage: 11936kB\n                          Buffers: shared hit=13517 read=212\n                          ->  Parallel Bitmap Heap Scan on order_tags ot  (cost=2757.24..16678.08 rows=30787 width=8) (actual time=9.577..23.177 rows=27672 loops=9)\n                                Recheck Cond: (tag_id < 50)\n                                Heap Blocks: exact=1775\n                                Buffers: shared hit=13517 read=212\n                                ->  Bitmap Index Scan on idx_order_tags_tag_id  (cost=0.00..2695.66 rows=246298 width=0) (actual time=10.166..10.166 rows=249046 loops=1)\n                                      Index Cond: (tag_id < 50)\n                                      Buffers: shared hit=3 read=212\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.185 ms\nExecution Time: 75.673 ms",
       "pg_row_count": 1,
       "bc_row_count": 1,
       "pg_sha256": "8f096d1705fc592fc63405dee0d84ecb3a79ec56c6530e08d41b8701572879b6",
@@ -103,37 +103,37 @@
       "parity_exact": true,
       "pg_wire_ms": {
         "n": 50,
-        "p50": 69.2999,
-        "p95": 74.3952,
-        "p99": 76.6278,
+        "p50": 69.3434,
+        "p95": 74.2015,
+        "p99": 77.0531,
         "p99_9": null,
-        "max": 77.0019,
-        "min": 65.6848,
-        "mean": 69.9713
+        "max": 78.129,
+        "min": 65.6624,
+        "mean": 70.0014
       },
       "bc_http_wire_ms": {
         "n": 50,
-        "p50": 4.6936,
-        "p95": 8.4105,
-        "p99": 8.9806,
+        "p50": 4.57,
+        "p95": 5.2712,
+        "p99": 6.1995,
         "p99_9": null,
-        "max": 9.3217,
-        "min": 4.3153,
-        "mean": 5.2159
+        "max": 6.9483,
+        "min": 4.4315,
+        "mean": 4.7052
       },
       "bc_server_ms": {
         "n": 50,
-        "p50": 4.353,
-        "p95": 8.106,
-        "p99": 8.6141,
+        "p50": 4.2605,
+        "p95": 4.9542,
+        "p99": 5.892,
         "p99_9": null,
-        "max": 8.985,
-        "min": 4.04,
-        "mean": 4.89
+        "max": 6.625,
+        "min": 4.106,
+        "mean": 4.3828
       },
       "bc_query_cache_hits_max": 0,
-      "ratio_pg_over_bc_p50": 14.765,
-      "ratio_pg_over_bc_p99": 8.533
+      "ratio_pg_over_bc_p50": 15.174,
+      "ratio_pg_over_bc_p99": 12.429
     },
     {
       "name": "CORRELATED_SCALAR_AVG",
@@ -152,23 +152,23 @@
       ],
       "bc_http_wire_ms": {
         "n": 50,
-        "p50": 9.7588,
-        "p95": 10.579,
-        "p99": 10.988,
+        "p50": 10.0639,
+        "p95": 10.1718,
+        "p99": 10.2762,
         "p99_9": null,
-        "max": 11.1679,
-        "min": 9.3927,
-        "mean": 9.9116
+        "max": 10.3365,
+        "min": 9.9652,
+        "mean": 10.0673
       },
       "bc_server_ms": {
         "n": 50,
-        "p50": 9.5205,
-        "p95": 10.2579,
-        "p99": 10.4339,
+        "p50": 9.795,
+        "p95": 9.8925,
+        "p99": 9.9627,
         "p99_9": null,
-        "max": 10.501,
-        "min": 9.142,
-        "mean": 9.6105
+        "max": 10.019,
+        "min": 9.715,
+        "mean": 9.8019
       },
       "bc_query_cache_hits_max": 0
     },
@@ -186,10 +186,10 @@
         "all_workers_launched": [
           6
         ],
-        "execution_time_ms": 240.128,
-        "planning_time_ms": 0.071
+        "execution_time_ms": 240.984,
+        "planning_time_ms": 0.043
       },
-      "pg_explain_plan": "Limit  (cost=24006.89..24009.39 rows=1000 width=80) (actual time=239.777..240.031 rows=1000 loops=1)\n  Buffers: shared hit=1054\n  ->  Sort  (cost=24006.89..24256.89 rows=100000 width=80) (actual time=239.777..239.979 rows=1000 loops=1)\n        Sort Key: id\n        Sort Method: top-N heapsort  Memory: 181kB\n        Buffers: shared hit=1054\n        ->  WindowAgg  (cost=2757.90..18524.00 rows=100000 width=80) (actual time=50.426..226.197 rows=100000 loops=1)\n              Buffers: shared hit=1054\n              ->  WindowAgg  (cost=2757.90..16774.00 rows=100000 width=48) (actual time=50.419..173.226 rows=100000 loops=1)\n                    Buffers: shared hit=1054\n                    ->  Incremental Sort  (cost=2757.90..15024.00 rows=100000 width=40) (actual time=50.416..138.845 rows=100000 loops=1)\n                          Sort Key: region, id\n                          Presorted Key: region\n                          Full-sort Groups: 16  Sort Method: quicksort  Average Memory: 29kB  Peak Memory: 29kB\n                          Pre-sorted Groups: 16  Sort Method: quicksort  Average Memory: 589kB  Peak Memory: 591kB\n                          Buffers: shared hit=1054\n                          ->  WindowAgg  (cost=2023.51..7468.86 rows=100000 width=40) (actual time=45.001..117.462 rows=100000 loops=1)\n                                Buffers: shared hit=1054\n                                ->  WindowAgg  (cost=2023.51..5718.86 rows=100000 width=32) (actual time=44.997..81.516 rows=100000 loops=1)\n                                      Buffers: shared hit=1054\n                                      ->  Gather Merge  (cost=2023.51..3718.86 rows=100000 width=24) (actual time=44.990..60.727 rows=100000 loops=1)\n                                            Workers Planned: 6\n                                            Workers Launched: 6\n                                            Buffers: shared hit=1054\n                                            ->  Sort  (cost=2023.42..2065.08 rows=16667 width=24) (actual time=6.473..7.916 rows=14286 loops=7)\n                                                  Sort Key: region, amount DESC, id\n                                                  Sort Method: quicksort  Memory: 7760kB\n                                                  Buffers: shared hit=1054\n                                                  Worker 0:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 1:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 2:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 3:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 4:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 5:  Sort Method: quicksort  Memory: 25kB\n                                                  ->  Parallel Seq Scan on win_100k  (cost=0.00..854.67 rows=16667 width=24) (actual time=0.001..0.801 rows=14286 loops=7)\n                                                        Buffers: shared hit=688\nPlanning Time: 0.071 ms\nExecution Time: 240.128 ms",
+      "pg_explain_plan": "Limit  (cost=24006.89..24009.39 rows=1000 width=80) (actual time=240.667..240.897 rows=1000 loops=1)\n  Buffers: shared hit=1054\n  ->  Sort  (cost=24006.89..24256.89 rows=100000 width=80) (actual time=240.666..240.842 rows=1000 loops=1)\n        Sort Key: id\n        Sort Method: top-N heapsort  Memory: 181kB\n        Buffers: shared hit=1054\n        ->  WindowAgg  (cost=2757.90..18524.00 rows=100000 width=80) (actual time=47.227..226.514 rows=100000 loops=1)\n              Buffers: shared hit=1054\n              ->  WindowAgg  (cost=2757.90..16774.00 rows=100000 width=48) (actual time=47.221..170.406 rows=100000 loops=1)\n                    Buffers: shared hit=1054\n                    ->  Incremental Sort  (cost=2757.90..15024.00 rows=100000 width=40) (actual time=47.217..133.908 rows=100000 loops=1)\n                          Sort Key: region, id\n                          Presorted Key: region\n                          Full-sort Groups: 16  Sort Method: quicksort  Average Memory: 29kB  Peak Memory: 29kB\n                          Pre-sorted Groups: 16  Sort Method: quicksort  Average Memory: 589kB  Peak Memory: 591kB\n                          Buffers: shared hit=1054\n                          ->  WindowAgg  (cost=2023.51..7468.86 rows=100000 width=40) (actual time=40.151..111.838 rows=100000 loops=1)\n                                Buffers: shared hit=1054\n                                ->  WindowAgg  (cost=2023.51..5718.86 rows=100000 width=32) (actual time=40.149..73.432 rows=100000 loops=1)\n                                      Buffers: shared hit=1054\n                                      ->  Gather Merge  (cost=2023.51..3718.86 rows=100000 width=24) (actual time=40.144..50.576 rows=100000 loops=1)\n                                            Workers Planned: 6\n                                            Workers Launched: 6\n                                            Buffers: shared hit=1054\n                                            ->  Sort  (cost=2023.42..2065.08 rows=16667 width=24) (actual time=5.785..6.422 rows=14286 loops=7)\n                                                  Sort Key: region, amount DESC, id\n                                                  Sort Method: quicksort  Memory: 7760kB\n                                                  Buffers: shared hit=1054\n                                                  Worker 0:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 1:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 2:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 3:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 4:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 5:  Sort Method: quicksort  Memory: 25kB\n                                                  ->  Parallel Seq Scan on win_100k  (cost=0.00..854.67 rows=16667 width=24) (actual time=0.001..0.797 rows=14286 loops=7)\n                                                        Buffers: shared hit=688\nPlanning Time: 0.043 ms\nExecution Time: 240.984 ms",
       "pg_row_count": 1000,
       "bc_row_count": 1000,
       "pg_sha256": "7d4d1bcb47ea6bc23a041d4a3dad31564a5ace980ac019a93f6f3d8faef2b4b3",
@@ -197,52 +197,52 @@
       "parity_exact": true,
       "pg_wire_ms": {
         "n": 50,
-        "p50": 203.5097,
-        "p95": 238.4184,
-        "p99": 241.5319,
+        "p50": 200.3646,
+        "p95": 212.6347,
+        "p99": 247.9857,
         "p99_9": null,
-        "max": 243.1501,
-        "min": 193.0358,
-        "mean": 206.1915
+        "max": 271.1049,
+        "min": 192.9082,
+        "mean": 203.5583
       },
       "bc_http_wire_ms": {
         "n": 50,
-        "p50": 5.6774,
-        "p95": 6.4024,
-        "p99": 38.2425,
+        "p50": 5.9148,
+        "p95": 6.3773,
+        "p99": 36.4631,
         "p99_9": null,
-        "max": 68.7748,
-        "min": 5.4446,
-        "mean": 7.0373
+        "max": 64.9655,
+        "min": 5.3658,
+        "mean": 7.0578
       },
       "bc_server_ms": {
         "n": 50,
-        "p50": 4.881,
-        "p95": 5.417,
-        "p99": 5.4957,
+        "p50": 5.088,
+        "p95": 5.4126,
+        "p99": 5.6103,
         "p99_9": null,
-        "max": 5.532,
-        "min": 4.69,
-        "mean": 4.9616
+        "max": 5.75,
+        "min": 4.64,
+        "mean": 5.0628
       },
       "bc_query_cache_hits_max": 0,
-      "ratio_pg_over_bc_p50": 35.846,
-      "ratio_pg_over_bc_p99": 6.316
+      "ratio_pg_over_bc_p50": 33.875,
+      "ratio_pg_over_bc_p99": 6.801
     },
     {
       "name": "LARGE_RESULT_SET_100K",
       "sql": "SELECT id, customer_id, product_id, amount, region FROM orders_1m WHERE amount >= 500 ORDER BY id LIMIT 100000",
       "n": 50,
-      "pg_explain_plan_only": "Limit  (cost=0.42..3882.94 rows=100000 width=40)\n  ->  Index Scan using orders_1m_pkey on orders_1m  (cost=0.42..36875.43 rows=949771 width=40)\n        Filter: (amount >= 500)",
+      "pg_explain_plan_only": "Limit  (cost=0.42..3882.83 rows=100000 width=40)\n  ->  Index Scan using orders_1m_pkey on orders_1m  (cost=0.42..36875.43 rows=949798 width=40)\n        Filter: (amount >= 500)",
       "pg_explain": {
         "workers_planned": 0,
         "workers_launched": 0,
         "all_workers_planned": [],
         "all_workers_launched": [],
-        "execution_time_ms": 24.154,
-        "planning_time_ms": 0.024
+        "execution_time_ms": 22.833,
+        "planning_time_ms": 0.022
       },
-      "pg_explain_plan": "Limit  (cost=0.42..3882.94 rows=100000 width=40) (actual time=0.009..21.336 rows=100000 loops=1)\n  Buffers: shared hit=1170\n  ->  Index Scan using orders_1m_pkey on orders_1m  (cost=0.42..36875.43 rows=949771 width=40) (actual time=0.009..15.886 rows=100000 loops=1)\n        Filter: (amount >= 500)\n        Rows Removed by Filter: 5442\n        Buffers: shared hit=1170\nPlanning Time: 0.024 ms\nExecution Time: 24.154 ms",
+      "pg_explain_plan": "Limit  (cost=0.42..3882.83 rows=100000 width=40) (actual time=0.010..20.228 rows=100000 loops=1)\n  Buffers: shared hit=1170\n  ->  Index Scan using orders_1m_pkey on orders_1m  (cost=0.42..36875.43 rows=949798 width=40) (actual time=0.009..15.118 rows=100000 loops=1)\n        Filter: (amount >= 500)\n        Rows Removed by Filter: 5442\n        Buffers: shared hit=1170\nPlanning Time: 0.022 ms\nExecution Time: 22.833 ms",
       "pg_row_count": 100000,
       "bc_row_count": 100000,
       "pg_sha256": "229eeeb3736226bce18727a33e026bc262ce321a5ff1c948f96fef17f84da1fd",
@@ -250,37 +250,37 @@
       "parity_exact": true,
       "pg_wire_ms": {
         "n": 50,
-        "p50": 407.4803,
-        "p95": 484.9854,
-        "p99": 513.1883,
+        "p50": 404.4738,
+        "p95": 484.3879,
+        "p99": 507.4924,
         "p99_9": null,
-        "max": 519.4358,
-        "min": 381.4692,
-        "mean": 415.9941
+        "max": 515.0546,
+        "min": 387.1012,
+        "mean": 410.6524
       },
       "bc_http_wire_ms": {
         "n": 50,
-        "p50": 148.8776,
-        "p95": 245.1959,
-        "p99": 264.8265,
+        "p50": 145.5412,
+        "p95": 243.1312,
+        "p99": 246.0181,
         "p99_9": null,
-        "max": 265.5886,
-        "min": 52.2146,
-        "mean": 149.7917
+        "max": 246.9336,
+        "min": 51.3129,
+        "mean": 149.0083
       },
       "bc_server_ms": {
         "n": 50,
-        "p50": 12.073,
-        "p95": 14.8524,
-        "p99": 16.7985,
+        "p50": 12.0155,
+        "p95": 14.3445,
+        "p99": 15.674,
         "p99_9": null,
-        "max": 17.926,
-        "min": 11.264,
-        "mean": 12.5027
+        "max": 16.557,
+        "min": 11.654,
+        "mean": 12.4176
       },
       "bc_query_cache_hits_max": 0,
-      "ratio_pg_over_bc_p50": 2.737,
-      "ratio_pg_over_bc_p99": 1.938
+      "ratio_pg_over_bc_p50": 2.779,
+      "ratio_pg_over_bc_p99": 2.063
     },
     {
       "name": "1M_3WAY_JOIN_PARALLEL8",
@@ -296,10 +296,10 @@
         "all_workers_launched": [
           8
         ],
-        "execution_time_ms": 95.393,
-        "planning_time_ms": 0.131
+        "execution_time_ms": 95.695,
+        "planning_time_ms": 0.134
       },
-      "pg_explain_plan": "Finalize GroupAggregate  (cost=13202.73..13217.22 rows=48 width=72) (actual time=86.008..95.363 rows=48 loops=1)\n  Group Key: c.region, p.category\n  Buffers: shared hit=9076\n  ->  Gather Merge  (cost=13202.73..13209.90 rows=384 width=72) (actual time=85.999..95.249 rows=432 loops=1)\n        Workers Planned: 8\n        Workers Launched: 8\n        Buffers: shared hit=9076\n        ->  Sort  (cost=13202.59..13202.71 rows=48 width=72) (actual time=68.998..69.002 rows=48 loops=9)\n              Sort Key: c.region, p.category\n              Sort Method: quicksort  Memory: 29kB\n              Buffers: shared hit=9076\n              Worker 0:  Sort Method: quicksort  Memory: 29kB\n              Worker 1:  Sort Method: quicksort  Memory: 29kB\n              Worker 2:  Sort Method: quicksort  Memory: 29kB\n              Worker 3:  Sort Method: quicksort  Memory: 29kB\n              Worker 4:  Sort Method: quicksort  Memory: 29kB\n              Worker 5:  Sort Method: quicksort  Memory: 29kB\n              Worker 6:  Sort Method: quicksort  Memory: 29kB\n              Worker 7:  Sort Method: quicksort  Memory: 29kB\n              ->  Partial HashAggregate  (cost=13200.65..13201.25 rows=48 width=72) (actual time=68.950..68.962 rows=48 loops=9)\n                    Group Key: c.region, p.category\n                    Batches: 1  Memory Usage: 32kB\n                    Buffers: shared hit=9012\n                    Worker 0:  Batches: 1  Memory Usage: 32kB\n                    Worker 1:  Batches: 1  Memory Usage: 32kB\n                    Worker 2:  Batches: 1  Memory Usage: 32kB\n                    Worker 3:  Batches: 1  Memory Usage: 32kB\n                    Worker 4:  Batches: 1  Memory Usage: 32kB\n                    Worker 5:  Batches: 1  Memory Usage: 32kB\n                    Worker 6:  Batches: 1  Memory Usage: 32kB\n                    Worker 7:  Batches: 1  Memory Usage: 32kB\n                    ->  Parallel Hash Join  (cost=1027.25..11325.65 rows=125000 width=24) (actual time=4.512..51.557 rows=111111 loops=9)\n                          Hash Cond: (o.product_id = p.id)\n                          Buffers: shared hit=9012\n                          ->  Parallel Hash Join  (cost=916.00..10886.14 rows=125000 width=24) (actual time=4.216..35.053 rows=111111 loops=9)\n                                Hash Cond: (o.customer_id = c.id)\n                                Buffers: shared hit=8933\n                                ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=24) (actual time=0.008..7.678 rows=111111 loops=9)\n                                      Buffers: shared hit=8392\n                                ->  Parallel Hash  (cost=707.67..707.67 rows=16667 width=16) (actual time=4.039..4.040 rows=11111 loops=9)\n                                      Buckets: 131072  Batches: 1  Memory Usage: 5856kB\n                                      Buffers: shared hit=541\n                                      ->  Parallel Seq Scan on customers c  (cost=0.00..707.67 rows=16667 width=16) (actual time=0.011..0.944 rows=11111 loops=9)\n                                            Buffers: shared hit=541\n                          ->  Parallel Hash  (cost=80.00..80.00 rows=2500 width=16) (actual time=0.222..0.222 rows=1111 loops=9)\n                                Buckets: 16384  Batches: 1  Memory Usage: 608kB\n                                Buffers: shared hit=55\n                                ->  Parallel Seq Scan on products p  (cost=0.00..80.00 rows=2500 width=16) (actual time=0.004..0.788 rows=10000 loops=1)\n                                      Buffers: shared hit=55\nPlanning:\n  Buffers: shared hit=12\nPlanning Time: 0.131 ms\nExecution Time: 95.393 ms",
+      "pg_explain_plan": "Finalize GroupAggregate  (cost=13202.73..13217.22 rows=48 width=72) (actual time=86.436..95.663 rows=48 loops=1)\n  Group Key: c.region, p.category\n  Buffers: shared hit=9076\n  ->  Gather Merge  (cost=13202.73..13209.90 rows=384 width=72) (actual time=86.422..95.537 rows=432 loops=1)\n        Workers Planned: 8\n        Workers Launched: 8\n        Buffers: shared hit=9076\n        ->  Sort  (cost=13202.59..13202.71 rows=48 width=72) (actual time=67.585..67.590 rows=48 loops=9)\n              Sort Key: c.region, p.category\n              Sort Method: quicksort  Memory: 29kB\n              Buffers: shared hit=9076\n              Worker 0:  Sort Method: quicksort  Memory: 29kB\n              Worker 1:  Sort Method: quicksort  Memory: 29kB\n              Worker 2:  Sort Method: quicksort  Memory: 29kB\n              Worker 3:  Sort Method: quicksort  Memory: 29kB\n              Worker 4:  Sort Method: quicksort  Memory: 29kB\n              Worker 5:  Sort Method: quicksort  Memory: 29kB\n              Worker 6:  Sort Method: quicksort  Memory: 29kB\n              Worker 7:  Sort Method: quicksort  Memory: 29kB\n              ->  Partial HashAggregate  (cost=13200.65..13201.25 rows=48 width=72) (actual time=67.537..67.550 rows=48 loops=9)\n                    Group Key: c.region, p.category\n                    Batches: 1  Memory Usage: 32kB\n                    Buffers: shared hit=9012\n                    Worker 0:  Batches: 1  Memory Usage: 32kB\n                    Worker 1:  Batches: 1  Memory Usage: 32kB\n                    Worker 2:  Batches: 1  Memory Usage: 32kB\n                    Worker 3:  Batches: 1  Memory Usage: 32kB\n                    Worker 4:  Batches: 1  Memory Usage: 32kB\n                    Worker 5:  Batches: 1  Memory Usage: 32kB\n                    Worker 6:  Batches: 1  Memory Usage: 32kB\n                    Worker 7:  Batches: 1  Memory Usage: 32kB\n                    ->  Parallel Hash Join  (cost=1027.25..11325.65 rows=125000 width=24) (actual time=3.521..50.263 rows=111111 loops=9)\n                          Hash Cond: (o.product_id = p.id)\n                          Buffers: shared hit=9012\n                          ->  Parallel Hash Join  (cost=916.00..10886.14 rows=125000 width=24) (actual time=3.234..33.917 rows=111111 loops=9)\n                                Hash Cond: (o.customer_id = c.id)\n                                Buffers: shared hit=8933\n                                ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=24) (actual time=0.007..7.720 rows=111111 loops=9)\n                                      Buffers: shared hit=8392\n                                ->  Parallel Hash  (cost=707.67..707.67 rows=16667 width=16) (actual time=3.063..3.063 rows=11111 loops=9)\n                                      Buckets: 131072  Batches: 1  Memory Usage: 5856kB\n                                      Buffers: shared hit=541\n                                      ->  Parallel Seq Scan on customers c  (cost=0.00..707.67 rows=16667 width=16) (actual time=0.008..1.012 rows=12500 loops=8)\n                                            Buffers: shared hit=541\n                          ->  Parallel Hash  (cost=80.00..80.00 rows=2500 width=16) (actual time=0.218..0.219 rows=1111 loops=9)\n                                Buckets: 16384  Batches: 1  Memory Usage: 608kB\n                                Buffers: shared hit=55\n                                ->  Parallel Seq Scan on products p  (cost=0.00..80.00 rows=2500 width=16) (actual time=0.004..0.760 rows=10000 loops=1)\n                                      Buffers: shared hit=55\nPlanning:\n  Buffers: shared hit=12\nPlanning Time: 0.134 ms\nExecution Time: 95.695 ms",
       "pg_row_count": 48,
       "bc_row_count": 48,
       "pg_sha256": "e53589f2a5eede46c64a286eee12720b73ec2fd39c03d7076c0563ea8c253787",
@@ -307,37 +307,70 @@
       "parity_exact": true,
       "pg_wire_ms": {
         "n": 50,
-        "p50": 79.2006,
-        "p95": 86.317,
-        "p99": 88.2729,
+        "p50": 79.0391,
+        "p95": 83.0892,
+        "p99": 87.0508,
         "p99_9": null,
-        "max": 88.7626,
-        "min": 76.5595,
-        "mean": 79.8073
+        "max": 90.7043,
+        "min": 76.2005,
+        "mean": 79.5119
       },
       "bc_http_wire_ms": {
         "n": 50,
-        "p50": 2.5241,
-        "p95": 2.8378,
-        "p99": 3.4429,
+        "p50": 2.6621,
+        "p95": 2.8074,
+        "p99": 2.9831,
         "p99_9": null,
-        "max": 3.7845,
-        "min": 2.4235,
-        "mean": 2.5899
+        "max": 3.1444,
+        "min": 2.5892,
+        "mean": 2.6893
       },
       "bc_server_ms": {
         "n": 50,
-        "p50": 2.1835,
-        "p95": 2.4356,
-        "p99": 3.0423,
+        "p50": 2.3205,
+        "p95": 2.4604,
+        "p99": 2.6407,
         "p99_9": null,
-        "max": 3.353,
-        "min": 2.098,
-        "mean": 2.2423
+        "max": 2.799,
+        "min": 2.277,
+        "mean": 2.3498
       },
       "bc_query_cache_hits_max": 0,
-      "ratio_pg_over_bc_p50": 31.378,
-      "ratio_pg_over_bc_p99": 25.639
+      "ratio_pg_over_bc_p50": 29.691,
+      "ratio_pg_over_bc_p99": 29.181
+    },
+    {
+      "name": "LARGE_RESULT_SET_100K_TSV",
+      "sql": "SELECT id, customer_id, product_id, amount, region FROM orders_1m WHERE amount >= 500 ORDER BY id LIMIT 100000",
+      "n": 50,
+      "tsv_bytes": 2367090,
+      "pg_row_count": 100000,
+      "bc_row_count": 100000,
+      "pg_sha256": "229eeeb3736226bce18727a33e026bc262ce321a5ff1c948f96fef17f84da1fd",
+      "bc_sha256": "229eeeb3736226bce18727a33e026bc262ce321a5ff1c948f96fef17f84da1fd",
+      "parity_exact": true,
+      "pg_wire_ms": {
+        "n": 50,
+        "p50": 404.4738,
+        "p95": 484.3879,
+        "p99": 507.4924,
+        "p99_9": null,
+        "max": 515.0546,
+        "min": 387.1012,
+        "mean": 410.6524
+      },
+      "bc_http_tsv_ms": {
+        "n": 50,
+        "p50": 10.3364,
+        "p95": 11.2259,
+        "p99": 11.6185,
+        "p99_9": null,
+        "max": 11.7367,
+        "min": 10.1124,
+        "mean": 10.488
+      },
+      "ratio_pg_over_bc_tsv_p50": 39.131,
+      "ratio_pg_over_bc_tsv_p99": 43.68
     },
     {
       "name": "CORRELATED_SCALAR_AVG_DECORRELATED_REF",
@@ -355,22 +388,48 @@
           8,
           4
         ],
-        "execution_time_ms": 346.907,
-        "planning_time_ms": 0.05
+        "execution_time_ms": 414.219,
+        "planning_time_ms": 0.058
       },
-      "pg_explain_plan": "Aggregate  (cost=24041.45..24041.46 rows=1 width=8) (actual time=342.871..346.884 rows=1 loops=1)\n  Buffers: shared hit=16816\n  ->  Hash Join  (cost=10269.24..23208.12 rows=333333 width=0) (actual time=53.943..328.273 rows=499848 loops=1)\n        Hash Cond: (o.region = orders_1m.region)\n        Join Filter: ((o.amount)::numeric > (avg(orders_1m.amount)))\n        Rows Removed by Join Filter: 500152\n        Buffers: shared hit=16816\n        ->  Gather  (cost=0.00..9642.00 rows=1000000 width=16) (actual time=0.359..53.895 rows=1000000 loops=1)\n              Workers Planned: 8\n              Workers Launched: 8\n              Buffers: shared hit=8392\n              ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=16) (actual time=0.016..9.708 rows=111111 loops=9)\n                    Buffers: shared hit=8392\n        ->  Hash  (cost=10269.14..10269.14 rows=8 width=40) (actual time=53.578..53.712 rows=8 loops=1)\n              Buckets: 1024  Batches: 1  Memory Usage: 9kB\n              Buffers: shared hit=8424\n              ->  Finalize GroupAggregate  (cost=10267.36..10269.14 rows=8 width=40) (actual time=53.560..53.707 rows=8 loops=1)\n                    Group Key: orders_1m.region\n                    Buffers: shared hit=8424\n                    ->  Gather Merge  (cost=10267.36..10268.56 rows=64 width=40) (actual time=53.552..53.690 rows=40 loops=1)\n                          Workers Planned: 8\n                          Workers Launched: 4\n                          Buffers: shared hit=8424\n                          ->  Sort  (cost=10267.22..10267.24 rows=8 width=40) (actual time=38.258..38.259 rows=8 loops=5)\n                                Sort Key: orders_1m.region\n                                Sort Method: quicksort  Memory: 25kB\n                                Buffers: shared hit=8424\n                                Worker 0:  Sort Method: quicksort  Memory: 25kB\n                                Worker 1:  Sort Method: quicksort  Memory: 25kB\n                                Worker 2:  Sort Method: quicksort  Memory: 25kB\n                                Worker 3:  Sort Method: quicksort  Memory: 25kB\n                                ->  Partial HashAggregate  (cost=10267.00..10267.10 rows=8 width=40) (actual time=38.228..38.230 rows=8 loops=5)\n                                      Group Key: orders_1m.region\n                                      Batches: 1  Memory Usage: 24kB\n                                      Buffers: shared hit=8392\n                                      Worker 0:  Batches: 1  Memory Usage: 24kB\n                                      Worker 1:  Batches: 1  Memory Usage: 24kB\n                                      Worker 2:  Batches: 1  Memory Usage: 24kB\n                                      Worker 3:  Batches: 1  Memory Usage: 24kB\n                                      ->  Parallel Seq Scan on orders_1m  (cost=0.00..9642.00 rows=125000 width=16) (actual time=0.009..11.751 rows=200000 loops=5)\n                                            Buffers: shared hit=8392\nPlanning Time: 0.050 ms\nExecution Time: 346.907 ms",
-      "bc_error": "BC HTTP 400: {\"error\":\"FROM subqueries are not supported\"}\n",
-      "parity_exact": false,
+      "pg_explain_plan": "Aggregate  (cost=24041.45..24041.46 rows=1 width=8) (actual time=409.976..414.191 rows=1 loops=1)\n  Buffers: shared hit=16816\n  ->  Hash Join  (cost=10269.24..23208.12 rows=333333 width=0) (actual time=56.503..391.616 rows=499848 loops=1)\n        Hash Cond: (o.region = orders_1m.region)\n        Join Filter: ((o.amount)::numeric > (avg(orders_1m.amount)))\n        Rows Removed by Join Filter: 500152\n        Buffers: shared hit=16816\n        ->  Gather  (cost=0.00..9642.00 rows=1000000 width=16) (actual time=0.429..64.662 rows=1000000 loops=1)\n              Workers Planned: 8\n              Workers Launched: 8\n              Buffers: shared hit=8392\n              ->  Parallel Seq Scan on orders_1m o  (cost=0.00..9642.00 rows=125000 width=16) (actual time=0.016..9.573 rows=111111 loops=9)\n                    Buffers: shared hit=8392\n        ->  Hash  (cost=10269.14..10269.14 rows=8 width=40) (actual time=56.069..56.255 rows=8 loops=1)\n              Buckets: 1024  Batches: 1  Memory Usage: 9kB\n              Buffers: shared hit=8424\n              ->  Finalize GroupAggregate  (cost=10267.36..10269.14 rows=8 width=40) (actual time=56.033..56.251 rows=8 loops=1)\n                    Group Key: orders_1m.region\n                    Buffers: shared hit=8424\n                    ->  Gather Merge  (cost=10267.36..10268.56 rows=64 width=40) (actual time=56.024..56.226 rows=40 loops=1)\n                          Workers Planned: 8\n                          Workers Launched: 4\n                          Buffers: shared hit=8424\n                          ->  Sort  (cost=10267.22..10267.24 rows=8 width=40) (actual time=39.617..39.618 rows=8 loops=5)\n                                Sort Key: orders_1m.region\n                                Sort Method: quicksort  Memory: 25kB\n                                Buffers: shared hit=8424\n                                Worker 0:  Sort Method: quicksort  Memory: 25kB\n                                Worker 1:  Sort Method: quicksort  Memory: 25kB\n                                Worker 2:  Sort Method: quicksort  Memory: 25kB\n                                Worker 3:  Sort Method: quicksort  Memory: 25kB\n                                ->  Partial HashAggregate  (cost=10267.00..10267.10 rows=8 width=40) (actual time=39.588..39.590 rows=8 loops=5)\n                                      Group Key: orders_1m.region\n                                      Batches: 1  Memory Usage: 24kB\n                                      Buffers: shared hit=8392\n                                      Worker 0:  Batches: 1  Memory Usage: 24kB\n                                      Worker 1:  Batches: 1  Memory Usage: 24kB\n                                      Worker 2:  Batches: 1  Memory Usage: 24kB\n                                      Worker 3:  Batches: 1  Memory Usage: 24kB\n                                      ->  Parallel Seq Scan on orders_1m  (cost=0.00..9642.00 rows=125000 width=16) (actual time=0.010..12.050 rows=200000 loops=5)\n                                            Buffers: shared hit=8392\nPlanning Time: 0.058 ms\nExecution Time: 414.219 ms",
+      "pg_row_count": 1,
+      "bc_row_count": 1,
+      "pg_sha256": "a70de97da0fa46d58414df7a94d22389c88f7417c199cca63bbee841759ee374",
+      "bc_sha256": "a70de97da0fa46d58414df7a94d22389c88f7417c199cca63bbee841759ee374",
+      "parity_exact": true,
       "pg_wire_ms": {
         "n": 50,
-        "p50": 271.7081,
-        "p95": 276.7311,
-        "p99": 279.2927,
+        "p50": 271.3451,
+        "p95": 302.4874,
+        "p99": 321.1076,
         "p99_9": null,
-        "max": 281.0203,
-        "min": 267.0187,
-        "mean": 272.0193
-      }
+        "max": 321.9452,
+        "min": 266.7088,
+        "mean": 274.7833
+      },
+      "bc_http_wire_ms": {
+        "n": 50,
+        "p50": 322.2055,
+        "p95": 357.3451,
+        "p99": 402.6938,
+        "p99_9": null,
+        "max": 408.873,
+        "min": 306.6662,
+        "mean": 329.4733
+      },
+      "bc_server_ms": {
+        "n": 50,
+        "p50": 321.821,
+        "p95": 356.966,
+        "p99": 402.3389,
+        "p99_9": null,
+        "max": 408.534,
+        "min": 306.288,
+        "mean": 329.0978
+      },
+      "bc_query_cache_hits_max": 0,
+      "ratio_pg_over_bc_p50": 0.842,
+      "ratio_pg_over_bc_p99": 0.797
     }
   ],
   "suite1_dynamic_adhoc_1000": {
@@ -382,33 +441,33 @@
     "errors": 0,
     "pg_wire_ms": {
       "n": 1000,
-      "p50": 32.6642,
-      "p95": 34.3536,
-      "p99": 35.8227,
+      "p50": 32.4894,
+      "p95": 33.9776,
+      "p99": 35.4846,
       "p99_9": null,
-      "max": 37.1999,
-      "min": 30.1952,
-      "mean": 32.7161
+      "max": 36.4025,
+      "min": 30.3001,
+      "mean": 32.5012
     },
     "bc_http_wire_ms": {
       "n": 1000,
-      "p50": 1.7849,
-      "p95": 2.1953,
-      "p99": 2.6821,
+      "p50": 1.9661,
+      "p95": 2.1865,
+      "p99": 2.7664,
       "p99_9": null,
-      "max": 5.7265,
-      "min": 1.4974,
-      "mean": 1.8343
+      "max": 15.1763,
+      "min": 1.6421,
+      "mean": 1.9851
     },
     "bc_server_ms": {
       "n": 1000,
-      "p50": 1.4745,
-      "p95": 1.8563,
-      "p99": 2.385,
+      "p50": 1.655,
+      "p95": 1.847,
+      "p99": 2.3988,
       "p99_9": null,
-      "max": 5.355,
-      "min": 1.218,
-      "mean": 1.5261
+      "max": 14.843,
+      "min": 1.365,
+      "mean": 1.6786
     },
     "bc_query_cache_hits_max": 0
   },
@@ -418,42 +477,42 @@
     "parity_pg_vs_bc_http": true,
     "pg16_pgwire_ms": {
       "n": 10000,
-      "p50": 0.1233,
-      "p95": 0.1444,
-      "p99": 0.1734,
-      "p99_9": 0.198,
-      "max": 0.2464,
-      "min": 0.0937,
-      "mean": 0.1249
+      "p50": 0.1229,
+      "p95": 0.1516,
+      "p99": 0.1613,
+      "p99_9": 0.1889,
+      "max": 0.2804,
+      "min": 0.0913,
+      "mean": 0.125
     },
     "bc_native_pgwire_ms": {
       "n": 10000,
-      "p50": 0.0447,
-      "p95": 0.0591,
-      "p99": 0.0686,
-      "p99_9": 0.0791,
-      "max": 0.1083,
-      "min": 0.0374,
-      "mean": 0.0469
+      "p50": 0.049,
+      "p95": 0.0708,
+      "p99": 0.0759,
+      "p99_9": 0.0824,
+      "max": 0.1303,
+      "min": 0.0372,
+      "mean": 0.0514
     },
     "bc_http_json_ms": {
       "n": 10000,
-      "p50": 0.1523,
-      "p95": 0.1734,
-      "p99": 0.1928,
-      "p99_9": 0.2496,
-      "max": 1.2335,
-      "min": 0.1304,
-      "mean": 0.1536
+      "p50": 0.1483,
+      "p95": 0.1836,
+      "p99": 0.2017,
+      "p99_9": 0.2486,
+      "max": 0.3753,
+      "min": 0.1285,
+      "mean": 0.1516
     }
   },
   "suite3_cold_vs_warm": {
     "M2M_BRIDGE_JOIN": {
-      "pg_cold_first_ms": 238.8883,
+      "pg_cold_first_ms": 240.611,
       "pg_cold_error": null,
-      "pg_warm_p50_ms": 228.3605,
-      "bc_cold_first_ms": 316.7115,
-      "bc_warm_p50_ms": 8.4723,
+      "pg_warm_p50_ms": 228.4219,
+      "bc_cold_first_ms": 263.6299,
+      "bc_warm_p50_ms": 8.4815,
       "bc_cold_ok": true,
       "bc_cold_error": null,
       "cold_parity_exact": true,
@@ -463,45 +522,49 @@
       "pg_cold_first_ms": null,
       "pg_cold_error": "[{'S': 'ERROR', 'V': 'ERROR', 'C': '57014', 'M': 'canceling statement due to statement timeout', 'F': 'postgres.c', 'L': '3394', 'R': 'ProcessInterrupts'}]",
       "pg_warm_p50_ms": null,
-      "bc_cold_first_ms": 11.1167,
-      "bc_warm_p50_ms": 9.7588,
+      "bc_cold_first_ms": 9.7906,
+      "bc_warm_p50_ms": 10.0639,
       "bc_cold_ok": true,
       "bc_cold_error": null,
       "cold_parity_exact": null,
       "note": "PG shared_buffers and BlindCore in-RAM caches flushed via full restart; Linux OS page cache not dropped (no root)."
     },
     "CORRELATED_SCALAR_AVG_DECORRELATED_REF": {
-      "pg_cold_first_ms": 273.2735,
+      "pg_cold_first_ms": 267.6322,
       "pg_cold_error": null,
-      "pg_warm_p50_ms": 271.7081,
-      "bc_warm_p50_ms": null
+      "pg_warm_p50_ms": 271.3451,
+      "bc_warm_p50_ms": 322.2055
     }
   },
   "suite4_disk_encryption_audit": {
     "file_counts": {
-      "mslb": 103,
+      "slab": 109,
       "wal": 0,
       "apq": 3,
       "manifest": 3,
       "other": 14
     },
     "total_bytes_by_category": {
-      "mslb": 34275392,
+      "slab": 21685590,
       "wal": 0,
-      "apq": 31652488,
-      "manifest": 3102,
+      "apq": 7970306,
+      "manifest": 6472,
       "other": 2148587614
     },
-    "total_files": 123,
-    "total_bytes": 2214518596,
-    "mslb_BLINDCORE_SLAB_AEAD_V1_encrypted": 103,
+    "total_files": 129,
+    "total_bytes": 2178249982,
+    "slab_slab_aead_encrypted": 109,
+    "slab_magic_counts": {
+      "BLINDCORE_SLAB_COL_AEAD_V3": 29,
+      "BLINDCORE_SLAB_AEAD_V1": 80
+    },
     "canary_patterns": [
       "CANARY_SECRET_TAG_99X",
       "cat_07",
       "cat_13"
     ],
     "canary_hits_by_category": {
-      "mslb": 0,
+      "slab": 0,
       "wal": 0,
       "apq": 0,
       "manifest": 0,
@@ -509,11 +572,11 @@
     },
     "total_canary_hits": 0,
     "entropy_bits_by_category": {
-      "mslb": 7.9991,
+      "slab": 7.9997,
       "wal": 0.0,
-      "apq": 7.999,
-      "manifest": 5.4552,
-      "other": 1.4971
+      "apq": 7.9988,
+      "manifest": 5.5071,
+      "other": 1.4977
     },
     "files_sample": [
       {
@@ -522,7 +585,7 @@
         "bytes": 80,
         "magic_ascii": "BJNM0001",
         "canary_hits": 0,
-        "entropy_bits": 5.8418
+        "entropy_bits": 5.8168
       },
       {
         "rel_path": "blind_olap_meta.abld",
@@ -530,7 +593,7 @@
         "bytes": 80,
         "magic_ascii": "ABLD0001",
         "canary_hits": 0,
-        "entropy_bits": 5.6668
+        "entropy_bits": 5.7574
       },
       {
         "rel_path": "blind_opaque_meta.abom",
@@ -546,7 +609,7 @@
         "bytes": 268435456,
         "magic_ascii": "BLINDCORE_RING_WAL_V1",
         "canary_hits": 0,
-        "entropy_bits": 1.0006
+        "entropy_bits": 0.9996
       },
       {
         "rel_path": "lane_wal/lane_01.rwal",
@@ -607,18 +670,18 @@
       {
         "rel_path": "manifest/MANIFEST.A",
         "category": "manifest",
-        "bytes": 1606,
+        "bytes": 3291,
         "magic_ascii": "BLINDCORE_MANIFEST_V1",
         "canary_hits": 0,
-        "entropy_bits": 5.4546
+        "entropy_bits": 5.504
       },
       {
         "rel_path": "manifest/MANIFEST.B",
         "category": "manifest",
-        "bytes": 1496,
+        "bytes": 3181,
         "magic_ascii": "BLINDCORE_MANIFEST_V1",
         "canary_hits": 0,
-        "entropy_bits": 5.4427
+        "entropy_bits": 5.5075
       },
       {
         "rel_path": "manifest/MANIFEST.LOCK",
@@ -642,839 +705,911 @@
         "bytes": 392,
         "magic_ascii": "blindlab",
         "canary_hits": 0,
-        "entropy_bits": 4.7747
+        "entropy_bits": 4.7995
       },
       {
         "rel_path": "slabs/0s/parity.parity",
         "category": "apq",
-        "bytes": 1224644,
+        "bytes": 1075854,
         "magic_ascii": "BLINDCORE_PARITY_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9974
-      },
-      {
-        "rel_path": "slabs/0s/slab_1.slab",
-        "category": "mslb",
-        "bytes": 553984,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9972
-      },
-      {
-        "rel_path": "slabs/0s/slab_3.slab",
-        "category": "mslb",
-        "bytes": 59136,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9965
-      },
-      {
-        "rel_path": "slabs/0s/slab_70.slab",
-        "category": "mslb",
-        "bytes": 558320,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9972
-      },
-      {
-        "rel_path": "slabs/0s/slab_71.slab",
-        "category": "mslb",
-        "bytes": 86240,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
         "entropy_bits": 7.9971
       },
       {
-        "rel_path": "slabs/0s/slab_72.slab",
-        "category": "mslb",
-        "bytes": 4768,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9529
-      },
-      {
-        "rel_path": "slabs/0s/slab_73.slab",
-        "category": "mslb",
-        "bytes": 561120,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9969
-      },
-      {
-        "rel_path": "slabs/0s/slab_74.slab",
-        "category": "mslb",
-        "bytes": 612224,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9972
-      },
-      {
-        "rel_path": "slabs/0s/slab_75.slab",
-        "category": "mslb",
-        "bytes": 307320,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9972
-      },
-      {
-        "rel_path": "slabs/1d/parity.parity",
-        "category": "apq",
-        "bytes": 16616044,
-        "magic_ascii": "BLINDCORE_PARITY_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9973
-      },
-      {
-        "rel_path": "slabs/1d/slab_43.slab",
-        "category": "mslb",
-        "bytes": 8805616,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9973
-      },
-      {
-        "rel_path": "slabs/1d/slab_64.slab",
-        "category": "mslb",
-        "bytes": 8307952,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "rel_path": "slabs/0s/slab_1.slab",
+        "category": "slab",
+        "bytes": 195951,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
         "canary_hits": 0,
         "entropy_bits": 7.9974
+      },
+      {
+        "rel_path": "slabs/0s/slab_106.slab",
+        "category": "slab",
+        "bytes": 325172,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9972
+      },
+      {
+        "rel_path": "slabs/0s/slab_107.slab",
+        "category": "slab",
+        "bytes": 48452,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.996
+      },
+      {
+        "rel_path": "slabs/0s/slab_108.slab",
+        "category": "slab",
+        "bytes": 1947,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9007
+      },
+      {
+        "rel_path": "slabs/0s/slab_109.slab",
+        "category": "slab",
+        "bytes": 281451,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9974
+      },
+      {
+        "rel_path": "slabs/0s/slab_110.slab",
+        "category": "slab",
+        "bytes": 148510,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9974
+      },
+      {
+        "rel_path": "slabs/0s/slab_111.slab",
+        "category": "slab",
+        "bytes": 299954,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9976
+      },
+      {
+        "rel_path": "slabs/0s/slab_2.slab",
+        "category": "slab",
+        "bytes": 20272,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9925
+      },
+      {
+        "rel_path": "slabs/0s/slab_28.slab",
+        "category": "slab",
+        "bytes": 537796,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9978
+      },
+      {
+        "rel_path": "slabs/0s/slab_29.slab",
+        "category": "slab",
+        "bytes": 537817,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9968
+      },
+      {
+        "rel_path": "slabs/0s/slab_30.slab",
+        "category": "slab",
+        "bytes": 140126,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9972
       },
       {
         "rel_path": "slabs/1h/parity.parity",
         "category": "apq",
-        "bytes": 13811800,
+        "bytes": 2597756,
         "magic_ascii": "BLINDCORE_PARITY_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.9971
+        "entropy_bits": 7.9973
       },
       {
-        "rel_path": "slabs/1h/slab_14.slab",
-        "category": "mslb",
-        "bytes": 4725440,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.9965
-      },
-      {
-        "rel_path": "slabs/1h/slab_22.slab",
-        "category": "mslb",
-        "bytes": 4164944,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "rel_path": "slabs/1h/slab_104.slab",
+        "category": "slab",
+        "bytes": 1298804,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
         "canary_hits": 0,
         "entropy_bits": 7.9971
       },
       {
-        "rel_path": "slabs/1h/slab_69.slab",
-        "category": "mslb",
-        "bytes": 2180336,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "rel_path": "slabs/1h/slab_105.slab",
+        "category": "slab",
+        "bytes": 325172,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9975
+      },
+      {
+        "rel_path": "slabs/1w/parity.parity",
+        "category": "apq",
+        "bytes": 4296696,
+        "magic_ascii": "BLINDCORE_PARITY_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.9964
+      },
+      {
+        "rel_path": "slabs/1w/slab_24.slab",
+        "category": "slab",
+        "bytes": 2148155,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9974
+      },
+      {
+        "rel_path": "slabs/1w/slab_25.slab",
+        "category": "slab",
+        "bytes": 537828,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
         "canary_hits": 0,
         "entropy_bits": 7.9969
       },
       {
-        "rel_path": "slabs/1h/slab_7.slab",
-        "category": "mslb",
-        "bytes": 3200024,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "rel_path": "slabs/1w/slab_26.slab",
+        "category": "slab",
+        "bytes": 2148157,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9969
+      },
+      {
+        "rel_path": "slabs/1w/slab_27.slab",
+        "category": "slab",
+        "bytes": 2148218,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9973
+      },
+      {
+        "rel_path": "slabs/1w/slab_51.slab",
+        "category": "slab",
+        "bytes": 1298804,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9971
+      },
+      {
+        "rel_path": "slabs/1w/slab_52.slab",
+        "category": "slab",
+        "bytes": 974260,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9972
+      },
+      {
+        "rel_path": "slabs/1w/slab_53.slab",
+        "category": "slab",
+        "bytes": 1298804,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9963
+      },
+      {
+        "rel_path": "slabs/1w/slab_54.slab",
+        "category": "slab",
+        "bytes": 325172,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.997
+      },
+      {
+        "rel_path": "slabs/1w/slab_73.slab",
+        "category": "slab",
+        "bytes": 1298804,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9973
+      },
+      {
+        "rel_path": "slabs/1w/slab_74.slab",
+        "category": "slab",
+        "bytes": 325172,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9972
+      },
+      {
+        "rel_path": "slabs/1w/slab_75.slab",
+        "category": "slab",
+        "bytes": 1298804,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9972
+      },
+      {
+        "rel_path": "slabs/1w/slab_76.slab",
+        "category": "slab",
+        "bytes": 325172,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9967
+      },
+      {
+        "rel_path": "slabs/1w/slab_95.slab",
+        "category": "slab",
+        "bytes": 1298804,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.997
+      },
+      {
+        "rel_path": "slabs/1w/slab_96.slab",
+        "category": "slab",
+        "bytes": 325172,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9975
+      },
+      {
+        "rel_path": "slabs/1w/slab_97.slab",
+        "category": "slab",
+        "bytes": 1298804,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
+        "canary_hits": 0,
+        "entropy_bits": 7.9972
+      },
+      {
+        "rel_path": "slabs/1w/slab_98.slab",
+        "category": "slab",
+        "bytes": 325172,
+        "magic_ascii": "BLINDCORE_SLAB_COL_AEAD_V3",
         "canary_hits": 0,
         "entropy_bits": 7.9973
       },
       {
         "rel_path": "sys/_sys_lineage/slab_00000001.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8629
+        "entropy_bits": 7.8643
       },
       {
         "rel_path": "sys/_sys_lineage/slab_00000002.slab",
-        "category": "mslb",
+        "category": "slab",
         "bytes": 1640,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8819
+        "entropy_bits": 7.8567
       },
       {
         "rel_path": "sys/_sys_lineage/slab_00000003.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8515
+        "entropy_bits": 7.859
       },
       {
         "rel_path": "sys/_sys_lineage/slab_00000004.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8833
+        "entropy_bits": 7.8658
       },
       {
         "rel_path": "sys/_sys_lineage/slab_00000005.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.89
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000006.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8577
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000008.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8801
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000009.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8669
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000010.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8538
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000011.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8639
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000012.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8786
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000013.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8826
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000014.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8704
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000016.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8545
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000017.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8727
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000018.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8635
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000019.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.856
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000020.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8788
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000021.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8799
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000022.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8765
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000023.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8738
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000025.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8605
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000026.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8773
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000027.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8764
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000028.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8735
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000029.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.867
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000031.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8833
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000032.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8841
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000033.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8773
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000034.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8696
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000035.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8695
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000037.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8726
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000038.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8729
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000039.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8406
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000040.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8654
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000041.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8841
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000043.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8594
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000044.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8689
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000045.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8664
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000046.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8803
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000047.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
         "entropy_bits": 7.8565
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000049.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000006.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8524
+        "entropy_bits": 7.8773
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000051.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000007.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.879
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000009.slab",
+        "category": "slab",
+        "bytes": 2224,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.907
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000010.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8684
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000011.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
         "entropy_bits": 7.8643
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000052.slab",
-        "category": "mslb",
+        "rel_path": "sys/_sys_lineage/slab_00000012.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8678
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000013.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8572
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000015.slab",
+        "category": "slab",
         "bytes": 1640,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8859
+        "entropy_bits": 7.86
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000053.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000016.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8345
+        "entropy_bits": 7.865
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000054.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000017.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8499
+        "entropy_bits": 7.8654
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000055.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000018.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8665
+        "entropy_bits": 7.8679
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000057.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000019.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8789
+        "entropy_bits": 7.8613
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000058.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000021.slab",
+        "category": "slab",
+        "bytes": 3440,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8513
+        "entropy_bits": 7.946
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000059.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000022.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8599
+        "entropy_bits": 7.8761
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000060.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8824
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000061.slab",
-        "category": "mslb",
-        "bytes": 1640,
-        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
-        "canary_hits": 0,
-        "entropy_bits": 7.8589
-      },
-      {
-        "rel_path": "sys/_sys_lineage/slab_00000063.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000023.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
         "entropy_bits": 7.8723
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000064.slab",
-        "category": "mslb",
+        "rel_path": "sys/_sys_lineage/slab_00000024.slab",
+        "category": "slab",
         "bytes": 1640,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8726
+        "entropy_bits": 7.8485
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000065.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000025.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8737
+        "entropy_bits": 7.8822
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000066.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000026.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8586
+        "entropy_bits": 7.8653
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000067.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000027.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8824
+        "entropy_bits": 7.8682
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000069.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000028.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8802
+        "entropy_bits": 7.858
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000070.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000029.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8612
+        "entropy_bits": 7.8775
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000071.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000030.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8716
+        "entropy_bits": 7.8556
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000072.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000031.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.873
+        "entropy_bits": 7.8693
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000073.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000033.slab",
+        "category": "slab",
+        "bytes": 2224,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8816
+        "entropy_bits": 7.9027
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000075.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000034.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8699
+        "entropy_bits": 7.871
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000077.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000035.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8686
+        "entropy_bits": 7.8762
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000078.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000036.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8661
+        "entropy_bits": 7.8619
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000079.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000037.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8671
+        "entropy_bits": 7.871
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000080.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000038.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.875
+        "entropy_bits": 7.8768
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000081.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000040.slab",
+        "category": "slab",
+        "bytes": 3608,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8714
+        "entropy_bits": 7.9514
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000083.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000041.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8752
+        "entropy_bits": 7.8615
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000084.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000042.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8751
+        "entropy_bits": 7.8489
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000085.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000043.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8765
+        "entropy_bits": 7.8695
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000086.slab",
-        "category": "mslb",
-        "bytes": 1632,
+        "rel_path": "sys/_sys_lineage/slab_00000044.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8539
+        "entropy_bits": 7.8921
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000087.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000045.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8712
+        "entropy_bits": 7.8403
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000088.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000047.slab",
+        "category": "slab",
+        "bytes": 2224,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8643
+        "entropy_bits": 7.9052
       },
       {
-        "rel_path": "sys/_sys_lineage/slab_00000089.slab",
-        "category": "mslb",
-        "bytes": 1640,
+        "rel_path": "sys/_sys_lineage/slab_00000048.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8961
+        "entropy_bits": 7.8809
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000007.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000049.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8797
+        "entropy_bits": 7.8502
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000015.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000050.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8865
+        "entropy_bits": 7.8861
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000024.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000051.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8833
+        "entropy_bits": 7.8638
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000030.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000052.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8804
+        "entropy_bits": 7.8776
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000036.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000054.slab",
+        "category": "slab",
+        "bytes": 3576,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.893
+        "entropy_bits": 7.9466
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000042.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000055.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8877
+        "entropy_bits": 7.8569
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000048.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000056.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8747
+        "entropy_bits": 7.8788
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000050.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000057.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8691
+        "entropy_bits": 7.8696
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000056.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000058.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8689
+        "entropy_bits": 7.8811
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000062.slab",
-        "category": "mslb",
-        "bytes": 1784,
+        "rel_path": "sys/_sys_lineage/slab_00000059.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8733
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000061.slab",
+        "category": "slab",
+        "bytes": 2224,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.9159
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000062.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8655
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000063.slab",
+        "category": "slab",
+        "bytes": 1648,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
         "entropy_bits": 7.8819
       },
       {
-        "rel_path": "sys/_sys_metabolism/slab_00000068.slab",
-        "category": "mslb",
+        "rel_path": "sys/_sys_lineage/slab_00000064.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8575
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000065.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8558
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000066.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.869
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000068.slab",
+        "category": "slab",
+        "bytes": 3576,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.943
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000069.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8832
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000070.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8831
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000071.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8518
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000072.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8709
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000073.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8797
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000075.slab",
+        "category": "slab",
+        "bytes": 2224,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.912
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000076.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8735
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000077.slab",
+        "category": "slab",
+        "bytes": 2312,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.9018
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000078.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8605
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000079.slab",
+        "category": "slab",
+        "bytes": 1640,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8779
+      },
+      {
+        "rel_path": "sys/_sys_lineage/slab_00000080.slab",
+        "category": "slab",
+        "bytes": 1648,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8939
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000008.slab",
+        "category": "slab",
         "bytes": 1784,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8804
+        "entropy_bits": 7.8838
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000014.slab",
+        "category": "slab",
+        "bytes": 1784,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8778
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000020.slab",
+        "category": "slab",
+        "bytes": 3088,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.9334
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000032.slab",
+        "category": "slab",
+        "bytes": 1784,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8832
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000039.slab",
+        "category": "slab",
+        "bytes": 3024,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.933
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000046.slab",
+        "category": "slab",
+        "bytes": 1784,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.884
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000053.slab",
+        "category": "slab",
+        "bytes": 2784,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.9194
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000060.slab",
+        "category": "slab",
+        "bytes": 1784,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.8694
+      },
+      {
+        "rel_path": "sys/_sys_metabolism/slab_00000067.slab",
+        "category": "slab",
+        "bytes": 2784,
+        "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.9275
       },
       {
         "rel_path": "sys/_sys_metabolism/slab_00000074.slab",
-        "category": "mslb",
+        "category": "slab",
         "bytes": 1784,
         "magic_ascii": "BLINDCORE_SLAB_AEAD_V1",
         "canary_hits": 0,
-        "entropy_bits": 7.8906
+        "entropy_bits": 7.8806
+      },
+      {
+        "rel_path": "wal/seg_00000001.wal",
+        "category": "other",
+        "bytes": 1102974,
+        "magic_ascii": "BLINDCORE_WAL_V1",
+        "canary_hits": 0,
+        "entropy_bits": 7.9972
       }
     ]
   }
