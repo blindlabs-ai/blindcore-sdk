@@ -1,0 +1,3365 @@
+{
+  "meta": {
+    "wave": "6.2",
+    "wave6_2": true,
+    "bulk_bin": "<blindcore-release>/blindcore-bulk-load",
+    "bulk_sha256": "bcdbc4f7545b17a5b03723572dfa0628a503b4f4f1d09c72f72e6566fbabf566",
+    "api_bin": "<blindcore-release>/blindcore-api",
+    "api_sha256": "0adde4b34393a45b34b27ac1c89b301cfa1c301a73587c44cd7a9c7e6c3c72b7",
+    "max_threads": 24,
+    "ryzen_node_usd_per_hr": 0.14,
+    "epyc_ref_usd_per_hr": 0.2,
+    "seed": "0xB11DC0AE20260001",
+    "scrub_interval_secs": 3600,
+    "cgroup_flags": "MemoryMax=<M> MemorySwapMax=0 IOAccounting=yes CPUAccounting=yes drop_caches=3",
+    "updated_at_utc": "2026-12-22T16:58:00Z",
+    "post_1b_cleanup_disk": {
+      "total_gib": 915.82,
+      "used_gib": 211.91,
+      "free_gib": 703.89
+    },
+    "post_cleanup_disk": {
+      "total_gib": 915.82,
+      "used_gib": 212.01,
+      "free_gib": 703.79
+    },
+    "parity_summary": {
+      "passed": 15,
+      "total": 15,
+      "all_pass": true
+    }
+  },
+  "wave6_1_prior": {
+    "meta": {
+      "bulk_bin": "<blindcore-release>/blindcore-bulk-load",
+      "bulk_sha256": "af43b21db8ff6a517c65501c2e76cba5c09988ef217ed729c3bd7b1b36f23fa0",
+      "api_bin": "<blindcore-release>/blindcore-api",
+      "api_sha256": "8642d80e003970f5861777087e2d8447d9bf288cbddb05daa50c2d6f4031c5b1",
+      "max_threads": 24,
+      "ryzen_node_usd_per_hr": 0.14,
+      "epyc_ref_usd_per_hr": 0.2,
+      "seed": "0xB11DC0AE20260001",
+      "scrub_interval_secs": 3600,
+      "cgroup_flags": "MemoryMax=<M> MemorySwapMax=0 IOAccounting=yes CPUAccounting=yes drop_caches=3",
+      "updated_at_utc": "2026-12-22T16:32:47Z",
+      "prior_12gib_cap_finding": "First run without --disk-gb 0 / BLINDCORE_DISK_GB=0 triggered blindcore-api's compiled-in DEFAULT_ROTATING_DISK_BYTES = 12 GiB (blindcore-engine-default), evicting slabs 1..1772 and 3816..3820 (customers/products) down to 2043 slabs / 535,480,832 rows and rebuilding parity-file (13,938.69 MiB peak RAM on Q1 startup). Verified --disk-gb 0 preserves 100% of slabs unchanged (2043 == 2043). Re-running full Suite E cleanly with --disk-gb 0 and BLINDCORE_DISK_GB=0.",
+      "prior_seed_typo_finding": "Second Suite E run used decimal 12762571130363379713 instead of 0xB11DC0AE20260001 (12762568773134057473, diff = -2357229322240). Verified bit-exact splitmix64 match for every Q5 sample row (BC matched 12762571130363379713; CH matched 0xB11DC0AE20260001). Re-running Suite E with SEED_INT = 0xB11DC0AE20260001 for 10/10 exact SHA-256 parity.",
+      "post_cleanup_disk": {
+        "total_gib": 915.82,
+        "used_gib": 211.91,
+        "free_gib": 703.89
+      },
+      "parity_summary": {
+        "passed": 15,
+        "total": 15,
+        "all_pass": true
+      }
+    },
+    "suite_e_1b_100gb": {
+      "load": {
+        "dataset": "1b_100gb",
+        "seed": "0xB11DC0AE20260001",
+        "rows": 1000000000,
+        "payload_bytes": 36,
+        "rand_bytes": 10,
+        "raw_logical_bytes": 100000000000,
+        "raw_logical_gb": 100.0,
+        "raw_logical_gib": 93.132,
+        "skip_parity": false,
+        "wall_time_s": 249.31,
+        "loader_elapsed_ms": 248906,
+        "slabs_disk_bytes": 24060801566,
+        "slabs_disk_gib": 22.408,
+        "du_sb_bytes": 27076427463,
+        "du_sb_gib": 25.217,
+        "compression_ratio_vs_raw_slabs": 4.156,
+        "compression_ratio_vs_raw_total": 3.693,
+        "ingest_raw_gb_per_s": 0.401,
+        "ingest_cgroup": {
+          "memory_max_gib": 32.0,
+          "memory_swap_max_bytes": 0,
+          "memory_swap_current_bytes": 0,
+          "memory_swap_peak_bytes": 0,
+          "swap_strict_zero": true,
+          "peak_total_mib": 31067.67,
+          "peak_anon_mib": 4504.26,
+          "peak_file_mib": 25829.26,
+          "peak_kernel_mib": 731.48,
+          "io_read_mib": 0.75,
+          "io_write_mib": 25848.82,
+          "io_rios": 191,
+          "io_wios": 218925,
+          "cpu_s": 5028.9116,
+          "oom_events": 0,
+          "oom_kill_events": 0,
+          "max_events": 0
+        },
+        "peak_mnt_data_used_gib": 237.13,
+        "post_load_disk": {
+          "total_gib": 915.82,
+          "used_gib": 237.13,
+          "free_gib": 678.67
+        },
+        "encryption_audit": {
+          "encrypted_columnar_slab_count": 3820,
+          "encrypted_columnar_v3_count": 3820,
+          "non_encrypted_columnar_v3_count": 0,
+          "magic_counts": {
+            "BLINDCORE_SLAB_COL_AEAD_V3": 3820
+          },
+          "entropy_sampled_slabs": 128,
+          "entropy_min_bpb": 7.9991,
+          "entropy_mean_bpb": 7.9993,
+          "canary_sampled_slabs": 128,
+          "canary_leak_count": 0,
+          "canary_leaks": [],
+          "parity_apq_bytes": 3015038794,
+          "parity_file_gib": 2.808,
+          "entropy_pass": true
+        },
+        "aead_key_sha256_16": "393a480d2bfa0497"
+      },
+      "budgets": {
+        "16G": {
+          "Q1_COUNT_STAR": {
+            "query": "Q1_COUNT_STAR",
+            "sql": "SELECT COUNT(*) FROM events",
+            "memory_limit": "16G",
+            "cold_ms": 507.602,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "8bd5a23c3aef1243c78bac155b39b9d57a43d8c49665ccf6f42acf2992a94afa",
+            "parity_vs_ch": true,
+            "ch_sha256": "8bd5a23c3aef1243c78bac155b39b9d57a43d8c49665ccf6f42acf2992a94afa",
+            "row_count": 1,
+            "sample_rows": [
+              [
+                1000000000
+              ]
+            ],
+            "warm": {
+              "n_ok": 5,
+              "errors": 0,
+              "p50_ms": 1.597,
+              "p95_ms": 1.962,
+              "p99_ms": 1.962,
+              "min_ms": 1.454,
+              "max_ms": 1.962,
+              "mean_ms": 1.644,
+              "elapsed_s": 0.0084,
+              "qps": 592.3653,
+              "cost_usd_per_1m_queries": 0.06565
+            },
+            "warm_ms_list": [
+              1.962,
+              1.618,
+              1.589,
+              1.597,
+              1.454
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 99.06,
+              "peak_anon_mib": 19.94,
+              "peak_file_mib": 68.04,
+              "peak_kernel_mib": 8.22,
+              "io_read_mib": 60.9,
+              "io_write_mib": 0.0,
+              "io_rios": 4043,
+              "io_wios": 0,
+              "cpu_s": 0.2041,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 99.06,
+              "peak_anon_mib": 19.94,
+              "peak_file_mib": 68.04,
+              "peak_kernel_mib": 8.22,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 0.0075,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 6,
+              "cold_inclusive_total_s": 0.5158,
+              "cold_inclusive_qps": 11.6319,
+              "cold_inclusive_usd_per_1m": 3.343291,
+              "cold_inclusive_epyc_ref_usd_per_1m": 4.77613,
+              "steady_state_warm_n": 5,
+              "steady_state_warm_total_s": 0.0084,
+              "steady_state_warm_qps": 592.3653,
+              "steady_state_warm_usd_per_1m": 0.06565,
+              "steady_state_warm_epyc_ref_usd_per_1m": 0.093786
+            }
+          },
+          "Q2_FILTERED_AGG": {
+            "query": "Q2_FILTERED_AGG",
+            "sql": "SELECT region, COUNT(*), SUM(amount) FROM events WHERE amount > 500 GROUP BY region ORDER BY region",
+            "memory_limit": "16G",
+            "cold_ms": 9052.088,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "132180a0398aae2848f9dcbfd7384baa82a2d81dfa85b87dcce02365ee2fe30a",
+            "parity_vs_ch": true,
+            "ch_sha256": "132180a0398aae2848f9dcbfd7384baa82a2d81dfa85b87dcce02365ee2fe30a",
+            "row_count": 10,
+            "sample_rows": [
+              [
+                0,
+                49898572,
+                37424983092
+              ],
+              [
+                1,
+                49906517,
+                37431096382
+              ],
+              [
+                2,
+                49905487,
+                37427953464
+              ]
+            ],
+            "warm": {
+              "n_ok": 5,
+              "errors": 0,
+              "p50_ms": 5215.415,
+              "p95_ms": 5320.653,
+              "p99_ms": 5320.653,
+              "min_ms": 5190.476,
+              "max_ms": 5320.653,
+              "mean_ms": 5237.811,
+              "elapsed_s": 26.1895,
+              "qps": 0.1909,
+              "cost_usd_per_1m_queries": 203.695939
+            },
+            "warm_ms_list": [
+              5251.498,
+              5320.653,
+              5211.015,
+              5215.415,
+              5190.476
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 2735.75,
+              "peak_anon_mib": 51.91,
+              "peak_file_mib": 2661.88,
+              "peak_kernel_mib": 19.54,
+              "io_read_mib": 2654.46,
+              "io_write_mib": 0.0,
+              "io_rios": 26976,
+              "io_wios": 0,
+              "cpu_s": 32.4667,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 2745.06,
+              "peak_anon_mib": 61.06,
+              "peak_file_mib": 2661.88,
+              "peak_kernel_mib": 19.61,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 104.6042,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 6,
+              "cold_inclusive_total_s": 35.2411,
+              "cold_inclusive_qps": 0.1703,
+              "cold_inclusive_usd_per_1m": 228.414829,
+              "cold_inclusive_epyc_ref_usd_per_1m": 326.306898,
+              "steady_state_warm_n": 5,
+              "steady_state_warm_total_s": 26.1895,
+              "steady_state_warm_qps": 0.1909,
+              "steady_state_warm_usd_per_1m": 203.695939,
+              "steady_state_warm_epyc_ref_usd_per_1m": 290.994199
+            }
+          },
+          "Q3_3WAY_JOIN": {
+            "query": "Q3_3WAY_JOIN",
+            "sql": "SELECT c.tier, p.category, COUNT(*), SUM(e.amount) FROM events e JOIN customers c ON e.customer_id = c.id JOIN products p ON e.product_id = p.id WHERE e.region = 3 GROUP BY c.tier, p.category ORDER BY c.tier, p.category",
+            "memory_limit": "16G",
+            "cold_ms": 5666.118,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "96dc0e851865248ddff0f3723308046e6192f4005c9c6618fd0aa88654e1aed9",
+            "parity_vs_ch": true,
+            "ch_sha256": "96dc0e851865248ddff0f3723308046e6192f4005c9c6618fd0aa88654e1aed9",
+            "row_count": 250,
+            "sample_rows": [
+              [
+                0,
+                0,
+                410808,
+                205313370
+              ],
+              [
+                0,
+                1,
+                439658,
+                219503505
+              ],
+              [
+                0,
+                2,
+                370646,
+                185105233
+              ]
+            ],
+            "warm": {
+              "n_ok": 5,
+              "errors": 0,
+              "p50_ms": 4547.563,
+              "p95_ms": 4572.651,
+              "p99_ms": 4572.651,
+              "min_ms": 4521.861,
+              "max_ms": 4572.651,
+              "mean_ms": 4550.821,
+              "elapsed_s": 22.7562,
+              "qps": 0.2197,
+              "cost_usd_per_1m_queries": 176.992954
+            },
+            "warm_ms_list": [
+              4572.651,
+              4547.563,
+              4544.123,
+              4521.861,
+              4567.909
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 7464.98,
+              "peak_anon_mib": 326.52,
+              "peak_file_mib": 7106.43,
+              "peak_kernel_mib": 28.76,
+              "io_read_mib": 7098.86,
+              "io_write_mib": 0.0,
+              "io_rios": 61316,
+              "io_wios": 0,
+              "cpu_s": 106.3381,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 7466.91,
+              "peak_anon_mib": 327.74,
+              "peak_file_mib": 7106.43,
+              "peak_kernel_mib": 29.09,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 511.8708,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 6,
+              "cold_inclusive_total_s": 28.4202,
+              "cold_inclusive_qps": 0.2111,
+              "cold_inclusive_usd_per_1m": 184.205162,
+              "cold_inclusive_epyc_ref_usd_per_1m": 263.150231,
+              "steady_state_warm_n": 5,
+              "steady_state_warm_total_s": 22.7562,
+              "steady_state_warm_qps": 0.2197,
+              "steady_state_warm_usd_per_1m": 176.992954,
+              "steady_state_warm_epyc_ref_usd_per_1m": 252.847077
+            }
+          },
+          "Q4_1M_GROUPS_TOP50": {
+            "query": "Q4_1M_GROUPS_TOP50",
+            "sql": "SELECT customer_id, COUNT(*), SUM(amount) FROM events GROUP BY customer_id ORDER BY SUM(amount) DESC, customer_id ASC LIMIT 50",
+            "memory_limit": "16G",
+            "cold_ms": 13366.571,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "aff801df19903453873db33c8c8d7f7dddff3e1bf4c5f187fbd6ad2716446322",
+            "parity_vs_ch": true,
+            "ch_sha256": "aff801df19903453873db33c8c8d7f7dddff3e1bf4c5f187fbd6ad2716446322",
+            "row_count": 50,
+            "sample_rows": [
+              [
+                389063,
+                1145,
+                586914
+              ],
+              [
+                875910,
+                1128,
+                585960
+              ],
+              [
+                891730,
+                1105,
+                585621
+              ]
+            ],
+            "warm": {
+              "n_ok": 5,
+              "errors": 0,
+              "p50_ms": 11351.605,
+              "p95_ms": 11489.977,
+              "p99_ms": 11489.977,
+              "min_ms": 11311.231,
+              "max_ms": 11489.977,
+              "mean_ms": 11389.105,
+              "elapsed_s": 56.9462,
+              "qps": 0.0878,
+              "cost_usd_per_1m_queries": 442.914642
+            },
+            "warm_ms_list": [
+              11311.231,
+              11345.398,
+              11489.977,
+              11447.315,
+              11351.605
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 5380.75,
+              "peak_anon_mib": 125.55,
+              "peak_file_mib": 5210.24,
+              "peak_kernel_mib": 26.23,
+              "io_read_mib": 5202.68,
+              "io_write_mib": 0.0,
+              "io_rios": 49842,
+              "io_wios": 0,
+              "cpu_s": 46.6627,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 5390.87,
+              "peak_anon_mib": 149.26,
+              "peak_file_mib": 5210.24,
+              "peak_kernel_mib": 26.35,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 221.9928,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 6,
+              "cold_inclusive_total_s": 70.3121,
+              "cold_inclusive_qps": 0.0853,
+              "cold_inclusive_usd_per_1m": 455.726555,
+              "cold_inclusive_epyc_ref_usd_per_1m": 651.037935,
+              "steady_state_warm_n": 5,
+              "steady_state_warm_total_s": 56.9462,
+              "steady_state_warm_qps": 0.0878,
+              "steady_state_warm_usd_per_1m": 442.914642,
+              "steady_state_warm_epyc_ref_usd_per_1m": 632.735203
+            }
+          },
+          "Q5_PK_LOOKUP": {
+            "query": "Q5_PK_LOOKUP",
+            "n_keys": 100,
+            "first_5_keys": [
+              735654735,
+              803305121,
+              876795285,
+              287699600,
+              197798187
+            ],
+            "memory_limit": "16G",
+            "cold_first_ms": 606.435,
+            "cold_pass": {
+              "n_ok": 100,
+              "errors": 0,
+              "p50_ms": 73.543,
+              "p95_ms": 87.355,
+              "p99_ms": 90.661,
+              "min_ms": 71.003,
+              "max_ms": 606.435,
+              "mean_ms": 81.079,
+              "elapsed_s": 8.113,
+              "qps": 12.3259,
+              "cost_usd_per_1m_queries": 3.155052
+            },
+            "warm_pass": {
+              "n_ok": 100,
+              "errors": 0,
+              "p50_ms": 72.347,
+              "p95_ms": 78.965,
+              "p99_ms": 84.276,
+              "min_ms": 68.442,
+              "max_ms": 85.737,
+              "mean_ms": 72.55,
+              "elapsed_s": 7.2602,
+              "qps": 13.7737,
+              "cost_usd_per_1m_queries": 2.823416
+            },
+            "sha256": "4be69d61beb9fe16fde4c4fff85d2d5c015adccce1041a022f63b2f4f38cc8af",
+            "parity_vs_ch": true,
+            "ch_sha256": "4be69d61beb9fe16fde4c4fff85d2d5c015adccce1041a022f63b2f4f38cc8af",
+            "row_count": 100,
+            "sample_rows": [
+              [
+                735654735,
+                745000,
+                3338,
+                3,
+                558
+              ],
+              [
+                803305121,
+                139162,
+                3078,
+                0,
+                942
+              ],
+              [
+                876795285,
+                350188,
+                2625,
+                6,
+                15
+              ]
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 1021.96,
+              "peak_anon_mib": 380.67,
+              "peak_file_mib": 629.16,
+              "peak_kernel_mib": 10.4,
+              "io_read_mib": 621.61,
+              "io_write_mib": 0.0,
+              "io_rios": 8654,
+              "io_wios": 0,
+              "cpu_s": 7.5987,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 16.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 1021.96,
+              "peak_anon_mib": 380.67,
+              "peak_file_mib": 629.16,
+              "peak_kernel_mib": 10.4,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 7.23,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 200,
+              "cold_inclusive_total_s": 15.363,
+              "cold_inclusive_qps": 13.0183,
+              "cold_inclusive_usd_per_1m": 2.987248,
+              "cold_inclusive_epyc_ref_usd_per_1m": 4.267497,
+              "steady_state_warm_n": 100,
+              "steady_state_warm_total_s": 7.2602,
+              "steady_state_warm_qps": 13.7737,
+              "steady_state_warm_usd_per_1m": 2.823416,
+              "steady_state_warm_epyc_ref_usd_per_1m": 4.033451
+            }
+          }
+        },
+        "32G": {
+          "Q1_COUNT_STAR": {
+            "query": "Q1_COUNT_STAR",
+            "sql": "SELECT COUNT(*) FROM events",
+            "memory_limit": "32G",
+            "cold_ms": 505.007,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "8bd5a23c3aef1243c78bac155b39b9d57a43d8c49665ccf6f42acf2992a94afa",
+            "parity_vs_ch": true,
+            "ch_sha256": "8bd5a23c3aef1243c78bac155b39b9d57a43d8c49665ccf6f42acf2992a94afa",
+            "row_count": 1,
+            "sample_rows": [
+              [
+                1000000000
+              ]
+            ],
+            "warm": {
+              "n_ok": 5,
+              "errors": 0,
+              "p50_ms": 1.267,
+              "p95_ms": 1.489,
+              "p99_ms": 1.489,
+              "min_ms": 1.23,
+              "max_ms": 1.489,
+              "mean_ms": 1.307,
+              "elapsed_s": 0.0067,
+              "qps": 742.4272,
+              "cost_usd_per_1m_queries": 0.052381
+            },
+            "warm_ms_list": [
+              1.489,
+              1.281,
+              1.267,
+              1.267,
+              1.23
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 98.83,
+              "peak_anon_mib": 20.02,
+              "peak_file_mib": 68.28,
+              "peak_kernel_mib": 8.24,
+              "io_read_mib": 60.87,
+              "io_write_mib": 0.0,
+              "io_rios": 4044,
+              "io_wios": 0,
+              "cpu_s": 0.2018,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 99.07,
+              "peak_anon_mib": 20.02,
+              "peak_file_mib": 68.28,
+              "peak_kernel_mib": 8.24,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 0.0059,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 6,
+              "cold_inclusive_total_s": 0.5115,
+              "cold_inclusive_qps": 11.7293,
+              "cold_inclusive_usd_per_1m": 3.315544,
+              "cold_inclusive_epyc_ref_usd_per_1m": 4.736491,
+              "steady_state_warm_n": 5,
+              "steady_state_warm_total_s": 0.0067,
+              "steady_state_warm_qps": 742.4272,
+              "steady_state_warm_usd_per_1m": 0.052381,
+              "steady_state_warm_epyc_ref_usd_per_1m": 0.07483
+            }
+          },
+          "Q2_FILTERED_AGG": {
+            "query": "Q2_FILTERED_AGG",
+            "sql": "SELECT region, COUNT(*), SUM(amount) FROM events WHERE amount > 500 GROUP BY region ORDER BY region",
+            "memory_limit": "32G",
+            "cold_ms": 8885.035,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "132180a0398aae2848f9dcbfd7384baa82a2d81dfa85b87dcce02365ee2fe30a",
+            "parity_vs_ch": true,
+            "ch_sha256": "132180a0398aae2848f9dcbfd7384baa82a2d81dfa85b87dcce02365ee2fe30a",
+            "row_count": 10,
+            "sample_rows": [
+              [
+                0,
+                49898572,
+                37424983092
+              ],
+              [
+                1,
+                49906517,
+                37431096382
+              ],
+              [
+                2,
+                49905487,
+                37427953464
+              ]
+            ],
+            "warm": {
+              "n_ok": 5,
+              "errors": 0,
+              "p50_ms": 5210.271,
+              "p95_ms": 5221.209,
+              "p99_ms": 5221.209,
+              "min_ms": 5207.577,
+              "max_ms": 5221.209,
+              "mean_ms": 5212.796,
+              "elapsed_s": 26.0644,
+              "qps": 0.1918,
+              "cost_usd_per_1m_queries": 202.722945
+            },
+            "warm_ms_list": [
+              5210.271,
+              5207.577,
+              5215.317,
+              5209.605,
+              5221.209
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 2735.4,
+              "peak_anon_mib": 52.16,
+              "peak_file_mib": 2661.91,
+              "peak_kernel_mib": 19.54,
+              "io_read_mib": 2654.35,
+              "io_write_mib": 0.0,
+              "io_rios": 26946,
+              "io_wios": 0,
+              "cpu_s": 31.8155,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 2746.17,
+              "peak_anon_mib": 61.25,
+              "peak_file_mib": 2661.91,
+              "peak_kernel_mib": 19.66,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 104.1132,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 6,
+              "cold_inclusive_total_s": 34.949,
+              "cold_inclusive_qps": 0.1717,
+              "cold_inclusive_usd_per_1m": 226.521387,
+              "cold_inclusive_epyc_ref_usd_per_1m": 323.601981,
+              "steady_state_warm_n": 5,
+              "steady_state_warm_total_s": 26.0644,
+              "steady_state_warm_qps": 0.1918,
+              "steady_state_warm_usd_per_1m": 202.722945,
+              "steady_state_warm_epyc_ref_usd_per_1m": 289.604207
+            }
+          },
+          "Q3_3WAY_JOIN": {
+            "query": "Q3_3WAY_JOIN",
+            "sql": "SELECT c.tier, p.category, COUNT(*), SUM(e.amount) FROM events e JOIN customers c ON e.customer_id = c.id JOIN products p ON e.product_id = p.id WHERE e.region = 3 GROUP BY c.tier, p.category ORDER BY c.tier, p.category",
+            "memory_limit": "32G",
+            "cold_ms": 5675.696,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "96dc0e851865248ddff0f3723308046e6192f4005c9c6618fd0aa88654e1aed9",
+            "parity_vs_ch": true,
+            "ch_sha256": "96dc0e851865248ddff0f3723308046e6192f4005c9c6618fd0aa88654e1aed9",
+            "row_count": 250,
+            "sample_rows": [
+              [
+                0,
+                0,
+                410808,
+                205313370
+              ],
+              [
+                0,
+                1,
+                439658,
+                219503505
+              ],
+              [
+                0,
+                2,
+                370646,
+                185105233
+              ]
+            ],
+            "warm": {
+              "n_ok": 5,
+              "errors": 0,
+              "p50_ms": 4618.72,
+              "p95_ms": 4743.508,
+              "p99_ms": 4743.508,
+              "min_ms": 4556.589,
+              "max_ms": 4743.508,
+              "mean_ms": 4624.785,
+              "elapsed_s": 23.1266,
+              "qps": 0.2162,
+              "cost_usd_per_1m_queries": 179.873764
+            },
+            "warm_ms_list": [
+              4556.589,
+              4618.72,
+              4562.768,
+              4642.341,
+              4743.508
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 7464.34,
+              "peak_anon_mib": 326.28,
+              "peak_file_mib": 7106.43,
+              "peak_kernel_mib": 28.74,
+              "io_read_mib": 7098.86,
+              "io_write_mib": 0.0,
+              "io_rios": 61316,
+              "io_wios": 0,
+              "cpu_s": 106.3002,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 7466.89,
+              "peak_anon_mib": 327.73,
+              "peak_file_mib": 7106.43,
+              "peak_kernel_mib": 29.09,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 509.7866,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 6,
+              "cold_inclusive_total_s": 28.7996,
+              "cold_inclusive_qps": 0.2083,
+              "cold_inclusive_usd_per_1m": 186.664217,
+              "cold_inclusive_epyc_ref_usd_per_1m": 266.663167,
+              "steady_state_warm_n": 5,
+              "steady_state_warm_total_s": 23.1266,
+              "steady_state_warm_qps": 0.2162,
+              "steady_state_warm_usd_per_1m": 179.873764,
+              "steady_state_warm_epyc_ref_usd_per_1m": 256.962519
+            }
+          },
+          "Q4_1M_GROUPS_TOP50": {
+            "query": "Q4_1M_GROUPS_TOP50",
+            "sql": "SELECT customer_id, COUNT(*), SUM(amount) FROM events GROUP BY customer_id ORDER BY SUM(amount) DESC, customer_id ASC LIMIT 50",
+            "memory_limit": "32G",
+            "cold_ms": 13667.199,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "aff801df19903453873db33c8c8d7f7dddff3e1bf4c5f187fbd6ad2716446322",
+            "parity_vs_ch": true,
+            "ch_sha256": "aff801df19903453873db33c8c8d7f7dddff3e1bf4c5f187fbd6ad2716446322",
+            "row_count": 50,
+            "sample_rows": [
+              [
+                389063,
+                1145,
+                586914
+              ],
+              [
+                875910,
+                1128,
+                585960
+              ],
+              [
+                891730,
+                1105,
+                585621
+              ]
+            ],
+            "warm": {
+              "n_ok": 5,
+              "errors": 0,
+              "p50_ms": 11447.542,
+              "p95_ms": 11768.707,
+              "p99_ms": 11768.707,
+              "min_ms": 11333.145,
+              "max_ms": 11768.707,
+              "mean_ms": 11517.458,
+              "elapsed_s": 57.5879,
+              "qps": 0.0868,
+              "cost_usd_per_1m_queries": 447.905968
+            },
+            "warm_ms_list": [
+              11595.391,
+              11768.707,
+              11442.503,
+              11333.145,
+              11447.542
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 5381.84,
+              "peak_anon_mib": 126.68,
+              "peak_file_mib": 5210.16,
+              "peak_kernel_mib": 26.21,
+              "io_read_mib": 5202.68,
+              "io_write_mib": 0.0,
+              "io_rios": 49842,
+              "io_wios": 0,
+              "cpu_s": 47.9571,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 5387.51,
+              "peak_anon_mib": 145.34,
+              "peak_file_mib": 5210.16,
+              "peak_kernel_mib": 26.43,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 224.1173,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 6,
+              "cold_inclusive_total_s": 71.2545,
+              "cold_inclusive_qps": 0.0842,
+              "cold_inclusive_usd_per_1m": 461.834638,
+              "cold_inclusive_epyc_ref_usd_per_1m": 659.763769,
+              "steady_state_warm_n": 5,
+              "steady_state_warm_total_s": 57.5879,
+              "steady_state_warm_qps": 0.0868,
+              "steady_state_warm_usd_per_1m": 447.905968,
+              "steady_state_warm_epyc_ref_usd_per_1m": 639.865669
+            }
+          },
+          "Q5_PK_LOOKUP": {
+            "query": "Q5_PK_LOOKUP",
+            "n_keys": 100,
+            "first_5_keys": [
+              735654735,
+              803305121,
+              876795285,
+              287699600,
+              197798187
+            ],
+            "memory_limit": "32G",
+            "cold_first_ms": 593.373,
+            "cold_pass": {
+              "n_ok": 100,
+              "errors": 0,
+              "p50_ms": 75.117,
+              "p95_ms": 86.656,
+              "p99_ms": 88.526,
+              "min_ms": 71.094,
+              "max_ms": 593.373,
+              "mean_ms": 81.432,
+              "elapsed_s": 8.1484,
+              "qps": 12.2723,
+              "cost_usd_per_1m_queries": 3.168829
+            },
+            "warm_pass": {
+              "n_ok": 100,
+              "errors": 0,
+              "p50_ms": 72.955,
+              "p95_ms": 77.872,
+              "p99_ms": 82.104,
+              "min_ms": 68.22,
+              "max_ms": 83.906,
+              "mean_ms": 73.298,
+              "elapsed_s": 7.335,
+              "qps": 13.6334,
+              "cost_usd_per_1m_queries": 2.852482
+            },
+            "sha256": "4be69d61beb9fe16fde4c4fff85d2d5c015adccce1041a022f63b2f4f38cc8af",
+            "parity_vs_ch": true,
+            "ch_sha256": "4be69d61beb9fe16fde4c4fff85d2d5c015adccce1041a022f63b2f4f38cc8af",
+            "row_count": 100,
+            "sample_rows": [
+              [
+                735654735,
+                745000,
+                3338,
+                3,
+                558
+              ],
+              [
+                803305121,
+                139162,
+                3078,
+                0,
+                942
+              ],
+              [
+                876795285,
+                350188,
+                2625,
+                6,
+                15
+              ]
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 1022.14,
+              "peak_anon_mib": 380.68,
+              "peak_file_mib": 629.18,
+              "peak_kernel_mib": 10.38,
+              "io_read_mib": 621.61,
+              "io_write_mib": 0.0,
+              "io_rios": 8654,
+              "io_wios": 0,
+              "cpu_s": 7.635,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 1022.38,
+              "peak_anon_mib": 380.68,
+              "peak_file_mib": 629.18,
+              "peak_kernel_mib": 10.38,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 7.3057,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 200,
+              "cold_inclusive_total_s": 15.473,
+              "cold_inclusive_qps": 12.9257,
+              "cold_inclusive_usd_per_1m": 3.008641,
+              "cold_inclusive_epyc_ref_usd_per_1m": 4.298058,
+              "steady_state_warm_n": 100,
+              "steady_state_warm_total_s": 7.335,
+              "steady_state_warm_qps": 13.6334,
+              "steady_state_warm_usd_per_1m": 2.852482,
+              "steady_state_warm_epyc_ref_usd_per_1m": 4.074974
+            }
+          }
+        }
+      }
+    },
+    "suite_f_1tb_32gb": {
+      "load": {
+        "dataset": "1tb_32gb",
+        "seed": "0xB11DC0AE20260001",
+        "rows": 2000000000,
+        "payload_bytes": 448,
+        "rand_bytes": 192,
+        "raw_logical_bytes": 1024000000000,
+        "raw_logical_gb": 1024.0,
+        "raw_logical_gib": 953.674,
+        "skip_parity": true,
+        "parity_finding": "blindcore-bulk-load finished writing all 7,635 BLINDCORE_SLAB_COL_AEAD_V3 slabs (274.053 GiB) and sealed MANIFEST.A in 2044.78s (~34.1 min) inside 32G cgroup v2, then streamed 35 GiB to .parity-file.tmp.3490962, and hit OOM-kill (peak_anon=31,827.42 MiB, oom_kill=1, swap_strict_zero=True) ONLY at the final HMAC seal in blindcore_bulk_load.rs:720 (Vec::with_capacity(body_len) instead of streaming HMAC-SHA256). Removed incomplete 35 GiB temp file; all 7,635 slabs + MANIFEST.A verified 100% intact (7,635/7,635 BLINDCORE_SLAB_COL_AEAD_V3, ent_min=7.9991, 0 leaks) and benchmarked directly without parity-file.",
+        "slabs_plus_manifest_wall_s": 2044.78,
+        "total_run_before_parity_oom_s": 2368.0,
+        "slabs_count": 7635,
+        "du_sb_bytes": 294261741102,
+        "du_sb_gib": 274.053,
+        "compression_ratio_vs_raw_total": 3.48,
+        "ingest_raw_gb_per_s_slabs": 0.501,
+        "ingest_cgroup_at_parity_oom": {
+          "memory_max_gib": 32.0,
+          "memory_swap_max_bytes": 0,
+          "swap_strict_zero": true,
+          "peak_total_mib": 32768.0,
+          "peak_anon_mib": 31827.42,
+          "peak_file_mib": 28044.93,
+          "peak_kernel_mib": 774.77,
+          "io_read_mib": 308218.71,
+          "io_write_mib": 315835.55,
+          "cpu_s": 46584.9741,
+          "oom_events": 1,
+          "oom_kill_events": 1,
+          "max_events": 119128
+        },
+        "post_load_disk": {
+          "total_gib": 915.82,
+          "used_gib": 485.98,
+          "free_gib": 429.82
+        },
+        "encryption_audit": {
+          "encrypted_columnar_slab_count": 7635,
+          "encrypted_columnar_v3_count": 7635,
+          "non_encrypted_columnar_v3_count": 0,
+          "magic_counts": {
+            "BLINDCORE_SLAB_COL_AEAD_V3": 7635
+          },
+          "entropy_sampled_slabs": 128,
+          "entropy_min_bpb": 7.9991,
+          "entropy_mean_bpb": 7.9993,
+          "canary_sampled_slabs": 128,
+          "canary_leak_count": 0,
+          "canary_leaks": [],
+          "parity_apq_bytes": 0,
+          "parity_file_gib": 0.0,
+          "entropy_pass": true
+        },
+        "aead_key_sha256_16": "7804bb15d9dc02bf"
+      },
+      "budgets": {
+        "32G": {
+          "Q1_COUNT_STAR": {
+            "query": "Q1_COUNT_STAR",
+            "sql": "SELECT COUNT(*) FROM events",
+            "memory_limit": "32G",
+            "cold_ms": 1091.694,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "6f2264250160ee91b20af64f30128e3787fcf641f1c504f7ac752597e7d2cc09",
+            "parity_vs_ch": true,
+            "ch_sha256": "6f2264250160ee91b20af64f30128e3787fcf641f1c504f7ac752597e7d2cc09",
+            "row_count": 1,
+            "sample_rows": [
+              [
+                2000000000
+              ]
+            ],
+            "warm": {
+              "n_ok": 3,
+              "errors": 0,
+              "p50_ms": 3.415,
+              "p95_ms": 4.006,
+              "p99_ms": 4.006,
+              "min_ms": 3.374,
+              "max_ms": 4.006,
+              "mean_ms": 3.598,
+              "elapsed_s": 0.011,
+              "qps": 273.3958,
+              "cost_usd_per_1m_queries": 0.142244
+            },
+            "warm_ms_list": [
+              4.006,
+              3.415,
+              3.374
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 233.14,
+              "peak_anon_mib": 37.47,
+              "peak_file_mib": 177.48,
+              "peak_kernel_mib": 16.35,
+              "io_read_mib": 122.71,
+              "io_write_mib": 0.0,
+              "io_rios": 8425,
+              "io_wios": 0,
+              "cpu_s": 0.4157,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 233.14,
+              "peak_anon_mib": 37.47,
+              "peak_file_mib": 177.48,
+              "peak_kernel_mib": 16.35,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 0.0103,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 4,
+              "cold_inclusive_total_s": 1.1025,
+              "cold_inclusive_qps": 3.6282,
+              "cold_inclusive_usd_per_1m": 10.718643,
+              "cold_inclusive_epyc_ref_usd_per_1m": 15.312347,
+              "steady_state_warm_n": 3,
+              "steady_state_warm_total_s": 0.011,
+              "steady_state_warm_qps": 273.3958,
+              "steady_state_warm_usd_per_1m": 0.142244,
+              "steady_state_warm_epyc_ref_usd_per_1m": 0.203206
+            }
+          },
+          "Q2_FILTERED_AGG": {
+            "query": "Q2_FILTERED_AGG",
+            "sql": "SELECT region, COUNT(*), SUM(amount) FROM events WHERE amount > 500 GROUP BY region ORDER BY region",
+            "memory_limit": "32G",
+            "cold_ms": 17900.115,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "9552f55df60a8ef8913df12dc50e3f02694ebc30ce2aa9205527aa25bb4688ec",
+            "parity_vs_ch": true,
+            "ch_sha256": "9552f55df60a8ef8913df12dc50e3f02694ebc30ce2aa9205527aa25bb4688ec",
+            "row_count": 10,
+            "sample_rows": [
+              [
+                0,
+                99793051,
+                74845447647
+              ],
+              [
+                1,
+                99809938,
+                74858556588
+              ],
+              [
+                2,
+                99813211,
+                74859646093
+              ]
+            ],
+            "warm": {
+              "n_ok": 3,
+              "errors": 0,
+              "p50_ms": 10397.593,
+              "p95_ms": 10399.938,
+              "p99_ms": 10399.938,
+              "min_ms": 10391.771,
+              "max_ms": 10399.938,
+              "mean_ms": 10396.434,
+              "elapsed_s": 31.1895,
+              "qps": 0.0962,
+              "cost_usd_per_1m_queries": 404.308698
+            },
+            "warm_ms_list": [
+              10399.938,
+              10391.771,
+              10397.593
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 5423.38,
+              "peak_anon_mib": 69.38,
+              "peak_file_mib": 5316.95,
+              "peak_kernel_mib": 37.43,
+              "io_read_mib": 5309.15,
+              "io_write_mib": 0.0,
+              "io_rios": 54376,
+              "io_wios": 1,
+              "cpu_s": 63.599,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 5436.16,
+              "peak_anon_mib": 78.22,
+              "peak_file_mib": 5316.95,
+              "peak_kernel_mib": 37.5,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 124.6146,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 4,
+              "cold_inclusive_total_s": 49.0894,
+              "cold_inclusive_qps": 0.0815,
+              "cold_inclusive_usd_per_1m": 477.258221,
+              "cold_inclusive_epyc_ref_usd_per_1m": 681.797458,
+              "steady_state_warm_n": 3,
+              "steady_state_warm_total_s": 31.1895,
+              "steady_state_warm_qps": 0.0962,
+              "steady_state_warm_usd_per_1m": 404.308698,
+              "steady_state_warm_epyc_ref_usd_per_1m": 577.583854
+            }
+          },
+          "Q3_3WAY_JOIN": {
+            "query": "Q3_3WAY_JOIN",
+            "sql": "SELECT c.tier, p.category, COUNT(*), SUM(e.amount) FROM events e JOIN customers c ON e.customer_id = c.id JOIN products p ON e.product_id = p.id WHERE e.region = 3 GROUP BY c.tier, p.category ORDER BY c.tier, p.category",
+            "memory_limit": "32G",
+            "cold_ms": 12503.054,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "470f16fe55b5a6f2808f2659728109b711662d4b42e5a1cf472598d76a6729ae",
+            "parity_vs_ch": true,
+            "ch_sha256": "470f16fe55b5a6f2808f2659728109b711662d4b42e5a1cf472598d76a6729ae",
+            "row_count": 250,
+            "sample_rows": [
+              [
+                0,
+                0,
+                819899,
+                409943380
+              ],
+              [
+                0,
+                1,
+                880481,
+                439671112
+              ],
+              [
+                0,
+                2,
+                742375,
+                370704804
+              ]
+            ],
+            "warm": {
+              "n_ok": 3,
+              "errors": 0,
+              "p50_ms": 10466.761,
+              "p95_ms": 10573.161,
+              "p99_ms": 10573.161,
+              "min_ms": 10452.038,
+              "max_ms": 10573.161,
+              "mean_ms": 10497.32,
+              "elapsed_s": 31.4933,
+              "qps": 0.0953,
+              "cost_usd_per_1m_queries": 408.246335
+            },
+            "warm_ms_list": [
+              10452.038,
+              10466.761,
+              10573.161
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 14528.38,
+              "peak_anon_mib": 301.7,
+              "peak_file_mib": 14202.22,
+              "peak_kernel_mib": 55.56,
+              "io_read_mib": 14194.28,
+              "io_write_mib": 0.0,
+              "io_rios": 122957,
+              "io_wios": 0,
+              "cpu_s": 240.5786,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 14600.04,
+              "peak_anon_mib": 321.07,
+              "peak_file_mib": 14202.22,
+              "peak_kernel_mib": 55.79,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 1,
+              "cpu_s": 711.2816,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 4,
+              "cold_inclusive_total_s": 43.995,
+              "cold_inclusive_qps": 0.0909,
+              "cold_inclusive_usd_per_1m": 427.729303,
+              "cold_inclusive_epyc_ref_usd_per_1m": 611.041861,
+              "steady_state_warm_n": 3,
+              "steady_state_warm_total_s": 31.4933,
+              "steady_state_warm_qps": 0.0953,
+              "steady_state_warm_usd_per_1m": 408.246335,
+              "steady_state_warm_epyc_ref_usd_per_1m": 583.209049
+            }
+          },
+          "Q4_1M_GROUPS_TOP50": {
+            "query": "Q4_1M_GROUPS_TOP50",
+            "sql": "SELECT customer_id, COUNT(*), SUM(amount) FROM events GROUP BY customer_id ORDER BY SUM(amount) DESC, customer_id ASC LIMIT 50",
+            "memory_limit": "32G",
+            "cold_ms": 27999.412,
+            "cold_ok": true,
+            "cold_error": null,
+            "sha256": "fe386de2fbeb106d51b46c35a29e81bb5267db504a6cd90fb23f2396d8841e49",
+            "parity_vs_ch": true,
+            "ch_sha256": "fe386de2fbeb106d51b46c35a29e81bb5267db504a6cd90fb23f2396d8841e49",
+            "row_count": 50,
+            "sample_rows": [
+              [
+                478375,
+                2196,
+                1133946
+              ],
+              [
+                825949,
+                2214,
+                1122605
+              ],
+              [
+                564811,
+                2162,
+                1120756
+              ]
+            ],
+            "warm": {
+              "n_ok": 3,
+              "errors": 0,
+              "p50_ms": 23140.972,
+              "p95_ms": 23154.502,
+              "p99_ms": 23154.502,
+              "min_ms": 22966.815,
+              "max_ms": 23154.502,
+              "mean_ms": 23087.43,
+              "elapsed_s": 69.2627,
+              "qps": 0.0433,
+              "cost_usd_per_1m_queries": 897.849797
+            },
+            "warm_ms_list": [
+              23154.502,
+              22966.815,
+              23140.972
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 10628.19,
+              "peak_anon_mib": 145.33,
+              "peak_file_mib": 10413.58,
+              "peak_kernel_mib": 50.62,
+              "io_read_mib": 10405.5,
+              "io_write_mib": 0.0,
+              "io_rios": 100127,
+              "io_wios": 1,
+              "cpu_s": 97.55,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 10637.57,
+              "peak_anon_mib": 166.64,
+              "peak_file_mib": 10413.58,
+              "peak_kernel_mib": 50.73,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 269.9013,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 4,
+              "cold_inclusive_total_s": 97.2617,
+              "cold_inclusive_qps": 0.0411,
+              "cold_inclusive_usd_per_1m": 945.599871,
+              "cold_inclusive_epyc_ref_usd_per_1m": 1350.856958,
+              "steady_state_warm_n": 3,
+              "steady_state_warm_total_s": 69.2627,
+              "steady_state_warm_qps": 0.0433,
+              "steady_state_warm_usd_per_1m": 897.849797,
+              "steady_state_warm_epyc_ref_usd_per_1m": 1282.642567
+            }
+          },
+          "Q5_PK_LOOKUP": {
+            "query": "Q5_PK_LOOKUP",
+            "n_keys": 100,
+            "first_5_keys": [
+              1735654735,
+              1803305121,
+              1876795285,
+              1287699600,
+              197798187
+            ],
+            "memory_limit": "32G",
+            "cold_first_ms": 1847.373,
+            "cold_pass": {
+              "n_ok": 100,
+              "errors": 0,
+              "p50_ms": 694.019,
+              "p95_ms": 771.154,
+              "p99_ms": 785.198,
+              "min_ms": 650.272,
+              "max_ms": 1847.373,
+              "mean_ms": 713.806,
+              "elapsed_s": 71.3859,
+              "qps": 1.4008,
+              "cost_usd_per_1m_queries": 27.761182
+            },
+            "warm_pass": {
+              "n_ok": 100,
+              "errors": 0,
+              "p50_ms": 646.937,
+              "p95_ms": 725.609,
+              "p99_ms": 745.661,
+              "min_ms": 629.361,
+              "max_ms": 747.376,
+              "mean_ms": 657.547,
+              "elapsed_s": 65.7601,
+              "qps": 1.5207,
+              "cost_usd_per_1m_queries": 25.573368
+            },
+            "sha256": "625740a78763358e107577fbbe57267b8dcf50503efbe1d639f31859ab0fe9fd",
+            "parity_vs_ch": true,
+            "ch_sha256": "625740a78763358e107577fbbe57267b8dcf50503efbe1d639f31859ab0fe9fd",
+            "row_count": 100,
+            "sample_rows": [
+              [
+                1735654735,
+                812443,
+                920,
+                7,
+                554
+              ],
+              [
+                1803305121,
+                732500,
+                1873,
+                8,
+                560
+              ],
+              [
+                1876795285,
+                294141,
+                4762,
+                3,
+                636
+              ]
+            ],
+            "cold_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 4255.52,
+              "peak_anon_mib": 496.22,
+              "peak_file_mib": 3732.12,
+              "peak_kernel_mib": 24.75,
+              "io_read_mib": 3724.06,
+              "io_write_mib": 0.0,
+              "io_rios": 37354,
+              "io_wios": 1,
+              "cpu_s": 68.482,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "warm_cgroup": {
+              "memory_max_gib": 32.0,
+              "memory_swap_max_bytes": 0,
+              "memory_swap_current_bytes": 0,
+              "memory_swap_peak_bytes": 0,
+              "swap_strict_zero": true,
+              "peak_total_mib": 4255.71,
+              "peak_anon_mib": 496.29,
+              "peak_file_mib": 3732.12,
+              "peak_kernel_mib": 24.79,
+              "io_read_mib": 0.0,
+              "io_write_mib": 0.0,
+              "io_rios": 0,
+              "io_wios": 0,
+              "cpu_s": 65.7017,
+              "oom_events": 0,
+              "oom_kill_events": 0,
+              "max_events": 0
+            },
+            "oom": false,
+            "dual_denom": {
+              "cold_inclusive_n": 200,
+              "cold_inclusive_total_s": 137.1353,
+              "cold_inclusive_qps": 1.4584,
+              "cold_inclusive_usd_per_1m": 26.665192,
+              "cold_inclusive_epyc_ref_usd_per_1m": 38.093131,
+              "steady_state_warm_n": 100,
+              "steady_state_warm_total_s": 65.7601,
+              "steady_state_warm_qps": 1.5207,
+              "steady_state_warm_usd_per_1m": 25.573368,
+              "steady_state_warm_epyc_ref_usd_per_1m": 36.533383
+            }
+          }
+        }
+      }
+    }
+  },
+  "suite_e_1b_100gb": {
+    "load": {
+      "dataset": "1b_100gb",
+      "seed": "0xB11DC0AE20260001",
+      "rows": 1000000000,
+      "payload_bytes": 36,
+      "rand_bytes": 10,
+      "raw_logical_bytes": 100000000000,
+      "raw_logical_gb": 100.0,
+      "raw_logical_gib": 93.132,
+      "skip_parity": false,
+      "wall_time_s": 273.43,
+      "loader_elapsed_ms": 271878,
+      "slabs_disk_bytes": 24060801566,
+      "slabs_disk_gib": 22.408,
+      "du_sb_bytes": 27076427463,
+      "du_sb_gib": 25.217,
+      "compression_ratio_vs_raw_slabs": 4.156,
+      "compression_ratio_vs_raw_total": 3.693,
+      "ingest_raw_gb_per_s": 0.366,
+      "ingest_cgroup": {
+        "memory_max_gib": 32.0,
+        "memory_swap_max_bytes": 0,
+        "memory_swap_current_bytes": 0,
+        "memory_swap_peak_bytes": 0,
+        "swap_strict_zero": true,
+        "peak_total_mib": 28181.26,
+        "peak_anon_mib": 2127.98,
+        "peak_file_mib": 25831.57,
+        "peak_kernel_mib": 725.88,
+        "io_read_mib": 1.52,
+        "io_write_mib": 25842.43,
+        "io_rios": 389,
+        "io_wios": 216555,
+        "cpu_s": 5079.3259,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "max_events": 0
+      },
+      "peak_mnt_data_used_gib": 237.13,
+      "post_load_disk": {
+        "total_gib": 915.82,
+        "used_gib": 237.13,
+        "free_gib": 678.67
+      },
+      "encryption_audit": {
+        "encrypted_columnar_slab_count": 3820,
+        "encrypted_columnar_v3_count": 3820,
+        "non_encrypted_columnar_v3_count": 0,
+        "magic_counts": {
+          "BLINDCORE_SLAB_COL_AEAD_V3": 3820
+        },
+        "entropy_sampled_slabs": 128,
+        "entropy_min_bpb": 7.9991,
+        "entropy_mean_bpb": 7.9993,
+        "canary_sampled_slabs": 128,
+        "canary_leak_count": 0,
+        "canary_leaks": [],
+        "parity_apq_bytes": 3015038794,
+        "parity_file_gib": 2.808,
+        "entropy_pass": true
+      },
+      "aead_key_sha256_16": "49cb8e47e10c7146"
+    },
+    "budgets": {
+      "16G": {
+        "Q1_COUNT_STAR": {
+          "query": "Q1_COUNT_STAR",
+          "sql": "SELECT COUNT(*) FROM events",
+          "memory_limit": "16G",
+          "cold_ms": 46.912,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "8bd5a23c3aef1243c78bac155b39b9d57a43d8c49665ccf6f42acf2992a94afa",
+          "parity_vs_ch": true,
+          "ch_sha256": "8bd5a23c3aef1243c78bac155b39b9d57a43d8c49665ccf6f42acf2992a94afa",
+          "row_count": 1,
+          "sample_rows": [
+            [
+              1000000000
+            ]
+          ],
+          "warm": {
+            "n_ok": 5,
+            "errors": 0,
+            "p50_ms": 2.142,
+            "p95_ms": 2.175,
+            "p99_ms": 2.175,
+            "min_ms": 1.95,
+            "max_ms": 2.175,
+            "mean_ms": 2.11,
+            "elapsed_s": 0.0109,
+            "qps": 459.088,
+            "cost_usd_per_1m_queries": 0.084709
+          },
+          "warm_ms_list": [
+            2.175,
+            2.142,
+            2.121,
+            2.161,
+            1.95
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 100.32,
+            "peak_anon_mib": 20.94,
+            "peak_file_mib": 67.75,
+            "peak_kernel_mib": 8.66,
+            "io_read_mib": 60.11,
+            "io_write_mib": 0.0,
+            "io_rios": 3857,
+            "io_wios": 0,
+            "cpu_s": 0.2879,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 100.32,
+            "peak_anon_mib": 20.94,
+            "peak_file_mib": 67.75,
+            "peak_kernel_mib": 8.66,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 0.0094,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 6,
+            "cold_inclusive_total_s": 0.0575,
+            "cold_inclusive_qps": 104.4186,
+            "cold_inclusive_usd_per_1m": 0.372432,
+            "cold_inclusive_epyc_ref_usd_per_1m": 0.532046,
+            "steady_state_warm_n": 5,
+            "steady_state_warm_total_s": 0.0109,
+            "steady_state_warm_qps": 459.088,
+            "steady_state_warm_usd_per_1m": 0.084709,
+            "steady_state_warm_epyc_ref_usd_per_1m": 0.121013
+          }
+        },
+        "Q2_FILTERED_AGG": {
+          "query": "Q2_FILTERED_AGG",
+          "sql": "SELECT region, COUNT(*), SUM(amount) FROM events WHERE amount > 500 GROUP BY region ORDER BY region",
+          "memory_limit": "16G",
+          "cold_ms": 2337.405,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "132180a0398aae2848f9dcbfd7384baa82a2d81dfa85b87dcce02365ee2fe30a",
+          "parity_vs_ch": true,
+          "ch_sha256": "132180a0398aae2848f9dcbfd7384baa82a2d81dfa85b87dcce02365ee2fe30a",
+          "row_count": 10,
+          "sample_rows": [
+            [
+              0,
+              49898572,
+              37424983092
+            ],
+            [
+              1,
+              49906517,
+              37431096382
+            ],
+            [
+              2,
+              49905487,
+              37427953464
+            ]
+          ],
+          "warm": {
+            "n_ok": 5,
+            "errors": 0,
+            "p50_ms": 2191.3,
+            "p95_ms": 2225.586,
+            "p99_ms": 2225.586,
+            "min_ms": 2171.135,
+            "max_ms": 2225.586,
+            "mean_ms": 2194.731,
+            "elapsed_s": 10.9741,
+            "qps": 0.4556,
+            "cost_usd_per_1m_queries": 85.354185
+          },
+          "warm_ms_list": [
+            2171.135,
+            2225.586,
+            2212.037,
+            2191.3,
+            2173.599
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 2786.55,
+            "peak_anon_mib": 117.05,
+            "peak_file_mib": 2662.12,
+            "peak_kernel_mib": 20.15,
+            "io_read_mib": 2654.49,
+            "io_write_mib": 0.0,
+            "io_rios": 26980,
+            "io_wios": 0,
+            "cpu_s": 48.0022,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 2829.3,
+            "peak_anon_mib": 115.59,
+            "peak_file_mib": 2662.12,
+            "peak_kernel_mib": 20.36,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 236.2627,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 6,
+            "cold_inclusive_total_s": 13.3111,
+            "cold_inclusive_qps": 0.4508,
+            "cold_inclusive_usd_per_1m": 86.275402,
+            "cold_inclusive_epyc_ref_usd_per_1m": 123.250574,
+            "steady_state_warm_n": 5,
+            "steady_state_warm_total_s": 10.9741,
+            "steady_state_warm_qps": 0.4556,
+            "steady_state_warm_usd_per_1m": 85.354185,
+            "steady_state_warm_epyc_ref_usd_per_1m": 121.93455
+          }
+        },
+        "Q3_3WAY_JOIN": {
+          "query": "Q3_3WAY_JOIN",
+          "sql": "SELECT c.tier, p.category, COUNT(*), SUM(e.amount) FROM events e JOIN customers c ON e.customer_id = c.id JOIN products p ON e.product_id = p.id WHERE e.region = 3 GROUP BY c.tier, p.category ORDER BY c.tier, p.category",
+          "memory_limit": "16G",
+          "cold_ms": 5378.488,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "96dc0e851865248ddff0f3723308046e6192f4005c9c6618fd0aa88654e1aed9",
+          "parity_vs_ch": true,
+          "ch_sha256": "96dc0e851865248ddff0f3723308046e6192f4005c9c6618fd0aa88654e1aed9",
+          "row_count": 250,
+          "sample_rows": [
+            [
+              0,
+              0,
+              410808,
+              205313370
+            ],
+            [
+              0,
+              1,
+              439658,
+              219503505
+            ],
+            [
+              0,
+              2,
+              370646,
+              185105233
+            ]
+          ],
+          "warm": {
+            "n_ok": 5,
+            "errors": 0,
+            "p50_ms": 4791.266,
+            "p95_ms": 4900.52,
+            "p99_ms": 4900.52,
+            "min_ms": 4677.55,
+            "max_ms": 4900.52,
+            "mean_ms": 4780.007,
+            "elapsed_s": 23.9025,
+            "qps": 0.2092,
+            "cost_usd_per_1m_queries": 185.908498
+          },
+          "warm_ms_list": [
+            4677.55,
+            4791.266,
+            4795.926,
+            4734.772,
+            4900.52
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 7463.21,
+            "peak_anon_mib": 325.3,
+            "peak_file_mib": 7106.35,
+            "peak_kernel_mib": 28.75,
+            "io_read_mib": 7098.55,
+            "io_write_mib": 0.0,
+            "io_rios": 61339,
+            "io_wios": 0,
+            "cpu_s": 103.7821,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 7469.02,
+            "peak_anon_mib": 327.93,
+            "peak_file_mib": 7106.35,
+            "peak_kernel_mib": 29.04,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 492.4854,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 6,
+            "cold_inclusive_total_s": 29.2785,
+            "cold_inclusive_qps": 0.2049,
+            "cold_inclusive_usd_per_1m": 189.768198,
+            "cold_inclusive_epyc_ref_usd_per_1m": 271.097426,
+            "steady_state_warm_n": 5,
+            "steady_state_warm_total_s": 23.9025,
+            "steady_state_warm_qps": 0.2092,
+            "steady_state_warm_usd_per_1m": 185.908498,
+            "steady_state_warm_epyc_ref_usd_per_1m": 265.583569
+          }
+        },
+        "Q4_1M_GROUPS_TOP50": {
+          "query": "Q4_1M_GROUPS_TOP50",
+          "sql": "SELECT customer_id, COUNT(*), SUM(amount) FROM events GROUP BY customer_id ORDER BY SUM(amount) DESC, customer_id ASC LIMIT 50",
+          "memory_limit": "16G",
+          "cold_ms": 7379.279,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "aff801df19903453873db33c8c8d7f7dddff3e1bf4c5f187fbd6ad2716446322",
+          "parity_vs_ch": true,
+          "ch_sha256": "aff801df19903453873db33c8c8d7f7dddff3e1bf4c5f187fbd6ad2716446322",
+          "row_count": 50,
+          "sample_rows": [
+            [
+              389063,
+              1145,
+              586914
+            ],
+            [
+              875910,
+              1128,
+              585960
+            ],
+            [
+              891730,
+              1105,
+              585621
+            ]
+          ],
+          "warm": {
+            "n_ok": 5,
+            "errors": 0,
+            "p50_ms": 6784.716,
+            "p95_ms": 7270.714,
+            "p99_ms": 7270.714,
+            "min_ms": 6475.068,
+            "max_ms": 7270.714,
+            "mean_ms": 6797.774,
+            "elapsed_s": 33.9895,
+            "qps": 0.1471,
+            "cost_usd_per_1m_queries": 264.362771
+          },
+          "warm_ms_list": [
+            7270.714,
+            6941.277,
+            6517.096,
+            6475.068,
+            6784.716
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 5656.29,
+            "peak_anon_mib": 430.98,
+            "peak_file_mib": 5210.59,
+            "peak_kernel_mib": 27.04,
+            "io_read_mib": 5202.69,
+            "io_write_mib": 0.0,
+            "io_rios": 49841,
+            "io_wios": 0,
+            "cpu_s": 135.6036,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 5696.73,
+            "peak_anon_mib": 454.92,
+            "peak_file_mib": 5210.59,
+            "peak_kernel_mib": 27.43,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 628.0041,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 6,
+            "cold_inclusive_total_s": 41.3681,
+            "cold_inclusive_qps": 0.145,
+            "cold_inclusive_usd_per_1m": 268.126898,
+            "cold_inclusive_epyc_ref_usd_per_1m": 383.038426,
+            "steady_state_warm_n": 5,
+            "steady_state_warm_total_s": 33.9895,
+            "steady_state_warm_qps": 0.1471,
+            "steady_state_warm_usd_per_1m": 264.362771,
+            "steady_state_warm_epyc_ref_usd_per_1m": 377.661101
+          }
+        },
+        "Q5_PK_LOOKUP": {
+          "query": "Q5_PK_LOOKUP",
+          "n_keys": 100,
+          "first_5_keys": [
+            735654735,
+            803305121,
+            876795285,
+            287699600,
+            197798187
+          ],
+          "memory_limit": "16G",
+          "cold_first_ms": 70.448,
+          "cold_pass": {
+            "n_ok": 100,
+            "errors": 0,
+            "p50_ms": 20.248,
+            "p95_ms": 23.057,
+            "p99_ms": 24.403,
+            "min_ms": 19.577,
+            "max_ms": 70.448,
+            "mean_ms": 21.166,
+            "elapsed_s": 2.1221,
+            "qps": 47.1236,
+            "cost_usd_per_1m_queries": 0.825253
+          },
+          "warm_pass": {
+            "n_ok": 100,
+            "errors": 0,
+            "p50_ms": 0.239,
+            "p95_ms": 0.251,
+            "p99_ms": 0.268,
+            "min_ms": 0.233,
+            "max_ms": 0.39,
+            "mean_ms": 0.242,
+            "elapsed_s": 0.0266,
+            "qps": 3765.5023,
+            "cost_usd_per_1m_queries": 0.010328
+          },
+          "sha256": "4be69d61beb9fe16fde4c4fff85d2d5c015adccce1041a022f63b2f4f38cc8af",
+          "parity_vs_ch": true,
+          "ch_sha256": "4be69d61beb9fe16fde4c4fff85d2d5c015adccce1041a022f63b2f4f38cc8af",
+          "row_count": 100,
+          "sample_rows": [
+            [
+              735654735,
+              745000,
+              3338,
+              3,
+              558
+            ],
+            [
+              803305121,
+              139162,
+              3078,
+              0,
+              942
+            ],
+            [
+              876795285,
+              350188,
+              2625,
+              6,
+              15
+            ]
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 1305.78,
+            "peak_anon_mib": 1023.93,
+            "peak_file_mib": 265.24,
+            "peak_kernel_mib": 10.96,
+            "io_read_mib": 257.34,
+            "io_write_mib": 0.0,
+            "io_rios": 5685,
+            "io_wios": 0,
+            "cpu_s": 2.221,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 16.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 1305.78,
+            "peak_anon_mib": 1023.93,
+            "peak_file_mib": 265.24,
+            "peak_kernel_mib": 10.96,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 0.0147,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 200,
+            "cold_inclusive_total_s": 2.1408,
+            "cold_inclusive_qps": 93.4225,
+            "cold_inclusive_usd_per_1m": 0.416269,
+            "cold_inclusive_epyc_ref_usd_per_1m": 0.59467,
+            "steady_state_warm_n": 100,
+            "steady_state_warm_total_s": 0.0266,
+            "steady_state_warm_qps": 3765.5023,
+            "steady_state_warm_usd_per_1m": 0.010328,
+            "steady_state_warm_epyc_ref_usd_per_1m": 0.014754
+          }
+        }
+      },
+      "32G": {
+        "Q1_COUNT_STAR": {
+          "query": "Q1_COUNT_STAR",
+          "sql": "SELECT COUNT(*) FROM events",
+          "memory_limit": "32G",
+          "cold_ms": 48.374,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "8bd5a23c3aef1243c78bac155b39b9d57a43d8c49665ccf6f42acf2992a94afa",
+          "parity_vs_ch": true,
+          "ch_sha256": "8bd5a23c3aef1243c78bac155b39b9d57a43d8c49665ccf6f42acf2992a94afa",
+          "row_count": 1,
+          "sample_rows": [
+            [
+              1000000000
+            ]
+          ],
+          "warm": {
+            "n_ok": 5,
+            "errors": 0,
+            "p50_ms": 1.759,
+            "p95_ms": 2.27,
+            "p99_ms": 2.27,
+            "min_ms": 1.63,
+            "max_ms": 2.27,
+            "mean_ms": 1.831,
+            "elapsed_s": 0.0094,
+            "qps": 531.5534,
+            "cost_usd_per_1m_queries": 0.073161
+          },
+          "warm_ms_list": [
+            1.759,
+            2.27,
+            1.852,
+            1.63,
+            1.644
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 101.82,
+            "peak_anon_mib": 20.93,
+            "peak_file_mib": 68.78,
+            "peak_kernel_mib": 8.69,
+            "io_read_mib": 60.96,
+            "io_write_mib": 0.0,
+            "io_rios": 4078,
+            "io_wios": 0,
+            "cpu_s": 0.287,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 101.82,
+            "peak_anon_mib": 20.93,
+            "peak_file_mib": 68.78,
+            "peak_kernel_mib": 8.69,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 0.0084,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 6,
+            "cold_inclusive_total_s": 0.0575,
+            "cold_inclusive_qps": 104.2952,
+            "cold_inclusive_usd_per_1m": 0.372873,
+            "cold_inclusive_epyc_ref_usd_per_1m": 0.532676,
+            "steady_state_warm_n": 5,
+            "steady_state_warm_total_s": 0.0094,
+            "steady_state_warm_qps": 531.5534,
+            "steady_state_warm_usd_per_1m": 0.073161,
+            "steady_state_warm_epyc_ref_usd_per_1m": 0.104515
+          }
+        },
+        "Q2_FILTERED_AGG": {
+          "query": "Q2_FILTERED_AGG",
+          "sql": "SELECT region, COUNT(*), SUM(amount) FROM events WHERE amount > 500 GROUP BY region ORDER BY region",
+          "memory_limit": "32G",
+          "cold_ms": 2368.925,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "132180a0398aae2848f9dcbfd7384baa82a2d81dfa85b87dcce02365ee2fe30a",
+          "parity_vs_ch": true,
+          "ch_sha256": "132180a0398aae2848f9dcbfd7384baa82a2d81dfa85b87dcce02365ee2fe30a",
+          "row_count": 10,
+          "sample_rows": [
+            [
+              0,
+              49898572,
+              37424983092
+            ],
+            [
+              1,
+              49906517,
+              37431096382
+            ],
+            [
+              2,
+              49905487,
+              37427953464
+            ]
+          ],
+          "warm": {
+            "n_ok": 5,
+            "errors": 0,
+            "p50_ms": 2189.774,
+            "p95_ms": 2213.059,
+            "p99_ms": 2213.059,
+            "min_ms": 2135.572,
+            "max_ms": 2213.059,
+            "mean_ms": 2179.161,
+            "elapsed_s": 10.8962,
+            "qps": 0.4589,
+            "cost_usd_per_1m_queries": 84.748231
+          },
+          "warm_ms_list": [
+            2166.64,
+            2135.572,
+            2189.774,
+            2190.758,
+            2213.059
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 2793.59,
+            "peak_anon_mib": 107.54,
+            "peak_file_mib": 2662.39,
+            "peak_kernel_mib": 20.1,
+            "io_read_mib": 2654.49,
+            "io_write_mib": 0.0,
+            "io_rios": 26979,
+            "io_wios": 0,
+            "cpu_s": 47.8086,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 2829.39,
+            "peak_anon_mib": 113.52,
+            "peak_file_mib": 2662.39,
+            "peak_kernel_mib": 20.37,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 236.5082,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 6,
+            "cold_inclusive_total_s": 13.2647,
+            "cold_inclusive_qps": 0.4523,
+            "cold_inclusive_usd_per_1m": 85.975089,
+            "cold_inclusive_epyc_ref_usd_per_1m": 122.821556,
+            "steady_state_warm_n": 5,
+            "steady_state_warm_total_s": 10.8962,
+            "steady_state_warm_qps": 0.4589,
+            "steady_state_warm_usd_per_1m": 84.748231,
+            "steady_state_warm_epyc_ref_usd_per_1m": 121.068902
+          }
+        },
+        "Q3_3WAY_JOIN": {
+          "query": "Q3_3WAY_JOIN",
+          "sql": "SELECT c.tier, p.category, COUNT(*), SUM(e.amount) FROM events e JOIN customers c ON e.customer_id = c.id JOIN products p ON e.product_id = p.id WHERE e.region = 3 GROUP BY c.tier, p.category ORDER BY c.tier, p.category",
+          "memory_limit": "32G",
+          "cold_ms": 5385.709,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "96dc0e851865248ddff0f3723308046e6192f4005c9c6618fd0aa88654e1aed9",
+          "parity_vs_ch": true,
+          "ch_sha256": "96dc0e851865248ddff0f3723308046e6192f4005c9c6618fd0aa88654e1aed9",
+          "row_count": 250,
+          "sample_rows": [
+            [
+              0,
+              0,
+              410808,
+              205313370
+            ],
+            [
+              0,
+              1,
+              439658,
+              219503505
+            ],
+            [
+              0,
+              2,
+              370646,
+              185105233
+            ]
+          ],
+          "warm": {
+            "n_ok": 5,
+            "errors": 0,
+            "p50_ms": 4694.019,
+            "p95_ms": 4706.151,
+            "p99_ms": 4706.151,
+            "min_ms": 4631.09,
+            "max_ms": 4706.151,
+            "mean_ms": 4680.745,
+            "elapsed_s": 23.4064,
+            "qps": 0.2136,
+            "cost_usd_per_1m_queries": 182.049435
+          },
+          "warm_ms_list": [
+            4699.44,
+            4673.025,
+            4694.019,
+            4706.151,
+            4631.09
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 7464.04,
+            "peak_anon_mib": 325.09,
+            "peak_file_mib": 7106.45,
+            "peak_kernel_mib": 28.98,
+            "io_read_mib": 7098.56,
+            "io_write_mib": 0.0,
+            "io_rios": 61340,
+            "io_wios": 0,
+            "cpu_s": 103.5758,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 7467.58,
+            "peak_anon_mib": 327.92,
+            "peak_file_mib": 7106.45,
+            "peak_kernel_mib": 29.06,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 494.0373,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 6,
+            "cold_inclusive_total_s": 28.7894,
+            "cold_inclusive_qps": 0.2084,
+            "cold_inclusive_usd_per_1m": 186.598183,
+            "cold_inclusive_epyc_ref_usd_per_1m": 266.568833,
+            "steady_state_warm_n": 5,
+            "steady_state_warm_total_s": 23.4064,
+            "steady_state_warm_qps": 0.2136,
+            "steady_state_warm_usd_per_1m": 182.049435,
+            "steady_state_warm_epyc_ref_usd_per_1m": 260.070621
+          }
+        },
+        "Q4_1M_GROUPS_TOP50": {
+          "query": "Q4_1M_GROUPS_TOP50",
+          "sql": "SELECT customer_id, COUNT(*), SUM(amount) FROM events GROUP BY customer_id ORDER BY SUM(amount) DESC, customer_id ASC LIMIT 50",
+          "memory_limit": "32G",
+          "cold_ms": 6813.36,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "aff801df19903453873db33c8c8d7f7dddff3e1bf4c5f187fbd6ad2716446322",
+          "parity_vs_ch": true,
+          "ch_sha256": "aff801df19903453873db33c8c8d7f7dddff3e1bf4c5f187fbd6ad2716446322",
+          "row_count": 50,
+          "sample_rows": [
+            [
+              389063,
+              1145,
+              586914
+            ],
+            [
+              875910,
+              1128,
+              585960
+            ],
+            [
+              891730,
+              1105,
+              585621
+            ]
+          ],
+          "warm": {
+            "n_ok": 5,
+            "errors": 0,
+            "p50_ms": 6290.404,
+            "p95_ms": 6536.999,
+            "p99_ms": 6536.999,
+            "min_ms": 6189.043,
+            "max_ms": 6536.999,
+            "mean_ms": 6313.726,
+            "elapsed_s": 31.5693,
+            "qps": 0.1584,
+            "cost_usd_per_1m_queries": 245.538697
+          },
+          "warm_ms_list": [
+            6209.579,
+            6189.043,
+            6536.999,
+            6342.605,
+            6290.404
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 5648.55,
+            "peak_anon_mib": 431.81,
+            "peak_file_mib": 5210.52,
+            "peak_kernel_mib": 27.01,
+            "io_read_mib": 5202.69,
+            "io_write_mib": 0.0,
+            "io_rios": 49841,
+            "io_wios": 0,
+            "cpu_s": 134.3366,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 5700.23,
+            "peak_anon_mib": 458.51,
+            "peak_file_mib": 5210.52,
+            "peak_kernel_mib": 27.34,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 646.9752,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 6,
+            "cold_inclusive_total_s": 38.382,
+            "cold_inclusive_qps": 0.1563,
+            "cold_inclusive_usd_per_1m": 248.772157,
+            "cold_inclusive_epyc_ref_usd_per_1m": 355.388796,
+            "steady_state_warm_n": 5,
+            "steady_state_warm_total_s": 31.5693,
+            "steady_state_warm_qps": 0.1584,
+            "steady_state_warm_usd_per_1m": 245.538697,
+            "steady_state_warm_epyc_ref_usd_per_1m": 350.769567
+          }
+        },
+        "Q5_PK_LOOKUP": {
+          "query": "Q5_PK_LOOKUP",
+          "n_keys": 100,
+          "first_5_keys": [
+            735654735,
+            803305121,
+            876795285,
+            287699600,
+            197798187
+          ],
+          "memory_limit": "32G",
+          "cold_first_ms": 68.927,
+          "cold_pass": {
+            "n_ok": 100,
+            "errors": 0,
+            "p50_ms": 19.895,
+            "p95_ms": 22.213,
+            "p99_ms": 24.564,
+            "min_ms": 18.719,
+            "max_ms": 68.927,
+            "mean_ms": 20.723,
+            "elapsed_s": 2.0773,
+            "qps": 48.1398,
+            "cost_usd_per_1m_queries": 0.807832
+          },
+          "warm_pass": {
+            "n_ok": 100,
+            "errors": 0,
+            "p50_ms": 0.201,
+            "p95_ms": 0.237,
+            "p99_ms": 0.253,
+            "min_ms": 0.197,
+            "max_ms": 0.443,
+            "mean_ms": 0.208,
+            "elapsed_s": 0.0232,
+            "qps": 4308.1376,
+            "cost_usd_per_1m_queries": 0.009027
+          },
+          "sha256": "4be69d61beb9fe16fde4c4fff85d2d5c015adccce1041a022f63b2f4f38cc8af",
+          "parity_vs_ch": true,
+          "ch_sha256": "4be69d61beb9fe16fde4c4fff85d2d5c015adccce1041a022f63b2f4f38cc8af",
+          "row_count": 100,
+          "sample_rows": [
+            [
+              735654735,
+              745000,
+              3338,
+              3,
+              558
+            ],
+            [
+              803305121,
+              139162,
+              3078,
+              0,
+              942
+            ],
+            [
+              876795285,
+              350188,
+              2625,
+              6,
+              15
+            ]
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 1304.93,
+            "peak_anon_mib": 1023.93,
+            "peak_file_mib": 265.25,
+            "peak_kernel_mib": 10.95,
+            "io_read_mib": 257.22,
+            "io_write_mib": 0.0,
+            "io_rios": 5654,
+            "io_wios": 0,
+            "cpu_s": 2.1806,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 1304.93,
+            "peak_anon_mib": 1023.93,
+            "peak_file_mib": 265.25,
+            "peak_kernel_mib": 10.95,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 0.0126,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 200,
+            "cold_inclusive_total_s": 2.0931,
+            "cold_inclusive_qps": 95.5515,
+            "cold_inclusive_usd_per_1m": 0.406994,
+            "cold_inclusive_epyc_ref_usd_per_1m": 0.58142,
+            "steady_state_warm_n": 100,
+            "steady_state_warm_total_s": 0.0232,
+            "steady_state_warm_qps": 4308.1376,
+            "steady_state_warm_usd_per_1m": 0.009027,
+            "steady_state_warm_epyc_ref_usd_per_1m": 0.012895
+          }
+        }
+      }
+    }
+  },
+  "suite_f_1tb_32gb": {
+    "load": {
+      "dataset": "1tb_32gb",
+      "seed": "0xB11DC0AE20260001",
+      "rows": 2000000000,
+      "payload_bytes": 448,
+      "rand_bytes": 192,
+      "raw_logical_bytes": 1024000000000,
+      "raw_logical_gb": 1024.0,
+      "raw_logical_gib": 953.674,
+      "skip_parity": false,
+      "wall_time_s": 2603.19,
+      "loader_elapsed_ms": 2601642,
+      "slabs_disk_bytes": 294260603277,
+      "slabs_disk_gib": 274.052,
+      "du_sb_bytes": 331063896296,
+      "du_sb_gib": 308.327,
+      "compression_ratio_vs_raw_slabs": 3.48,
+      "compression_ratio_vs_raw_total": 3.093,
+      "ingest_raw_gb_per_s": 0.393,
+      "ingest_cgroup": {
+        "memory_max_gib": 32.0,
+        "memory_swap_max_bytes": 0,
+        "memory_swap_current_bytes": 0,
+        "memory_swap_peak_bytes": 0,
+        "swap_strict_zero": true,
+        "peak_total_mib": 32768.0,
+        "peak_anon_mib": 10715.44,
+        "peak_file_mib": 27997.25,
+        "peak_kernel_mib": 774.73,
+        "io_read_mib": 315750.35,
+        "io_write_mib": 315835.81,
+        "io_rios": 2540028,
+        "io_wios": 2579959,
+        "cpu_s": 48474.1694,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "max_events": 92049
+      },
+      "peak_mnt_data_used_gib": 520.35,
+      "post_load_disk": {
+        "total_gib": 915.82,
+        "used_gib": 520.35,
+        "free_gib": 395.45
+      },
+      "encryption_audit": {
+        "encrypted_columnar_slab_count": 7635,
+        "encrypted_columnar_v3_count": 7635,
+        "non_encrypted_columnar_v3_count": 0,
+        "magic_counts": {
+          "BLINDCORE_SLAB_COL_AEAD_V3": 7635
+        },
+        "entropy_sampled_slabs": 128,
+        "entropy_min_bpb": 7.9992,
+        "entropy_mean_bpb": 7.9993,
+        "canary_sampled_slabs": 128,
+        "canary_leak_count": 0,
+        "canary_leaks": [],
+        "parity_apq_bytes": 36802155194,
+        "parity_file_gib": 34.275,
+        "entropy_pass": true
+      },
+      "aead_key_sha256_16": "860db6b818fae4a4"
+    },
+    "budgets": {
+      "32G": {
+        "Q1_COUNT_STAR": {
+          "query": "Q1_COUNT_STAR",
+          "sql": "SELECT COUNT(*) FROM events",
+          "memory_limit": "32G",
+          "cold_ms": 103.314,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "6f2264250160ee91b20af64f30128e3787fcf641f1c504f7ac752597e7d2cc09",
+          "parity_vs_ch": true,
+          "ch_sha256": "6f2264250160ee91b20af64f30128e3787fcf641f1c504f7ac752597e7d2cc09",
+          "row_count": 1,
+          "sample_rows": [
+            [
+              2000000000
+            ]
+          ],
+          "warm": {
+            "n_ok": 3,
+            "errors": 0,
+            "p50_ms": 3.854,
+            "p95_ms": 4.093,
+            "p99_ms": 4.093,
+            "min_ms": 3.723,
+            "max_ms": 4.093,
+            "mean_ms": 3.89,
+            "elapsed_s": 0.0119,
+            "qps": 251.181,
+            "cost_usd_per_1m_queries": 0.154824
+          },
+          "warm_ms_list": [
+            4.093,
+            3.723,
+            3.854
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 187.96,
+            "peak_anon_mib": 38.36,
+            "peak_file_mib": 130.5,
+            "peak_kernel_mib": 15.81,
+            "io_read_mib": 122.4,
+            "io_write_mib": 0.0,
+            "io_rios": 8359,
+            "io_wios": 0,
+            "cpu_s": 0.5771,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 188.15,
+            "peak_anon_mib": 38.36,
+            "peak_file_mib": 130.5,
+            "peak_kernel_mib": 15.81,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 0.0111,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 4,
+            "cold_inclusive_total_s": 0.115,
+            "cold_inclusive_qps": 34.7874,
+            "cold_inclusive_usd_per_1m": 1.1179,
+            "cold_inclusive_epyc_ref_usd_per_1m": 1.597,
+            "steady_state_warm_n": 3,
+            "steady_state_warm_total_s": 0.0119,
+            "steady_state_warm_qps": 251.181,
+            "steady_state_warm_usd_per_1m": 0.154824,
+            "steady_state_warm_epyc_ref_usd_per_1m": 0.221177
+          }
+        },
+        "Q2_FILTERED_AGG": {
+          "query": "Q2_FILTERED_AGG",
+          "sql": "SELECT region, COUNT(*), SUM(amount) FROM events WHERE amount > 500 GROUP BY region ORDER BY region",
+          "memory_limit": "32G",
+          "cold_ms": 4682.059,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "9552f55df60a8ef8913df12dc50e3f02694ebc30ce2aa9205527aa25bb4688ec",
+          "parity_vs_ch": true,
+          "ch_sha256": "9552f55df60a8ef8913df12dc50e3f02694ebc30ce2aa9205527aa25bb4688ec",
+          "row_count": 10,
+          "sample_rows": [
+            [
+              0,
+              99793051,
+              74845447647
+            ],
+            [
+              1,
+              99809938,
+              74858556588
+            ],
+            [
+              2,
+              99813211,
+              74859646093
+            ]
+          ],
+          "warm": {
+            "n_ok": 3,
+            "errors": 0,
+            "p50_ms": 4242.615,
+            "p95_ms": 4264.996,
+            "p99_ms": 4264.996,
+            "min_ms": 4221.932,
+            "max_ms": 4264.996,
+            "mean_ms": 4243.181,
+            "elapsed_s": 12.7298,
+            "qps": 0.2357,
+            "cost_usd_per_1m_queries": 165.015569
+          },
+          "warm_ms_list": [
+            4221.932,
+            4264.996,
+            4242.615
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 5479.04,
+            "peak_anon_mib": 125.76,
+            "peak_file_mib": 5316.76,
+            "peak_kernel_mib": 38.02,
+            "io_read_mib": 5308.62,
+            "io_write_mib": 0.0,
+            "io_rios": 54190,
+            "io_wios": 0,
+            "cpu_s": 96.0718,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 5519.8,
+            "peak_anon_mib": 134.98,
+            "peak_file_mib": 5316.76,
+            "peak_kernel_mib": 38.43,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 285.0756,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 4,
+            "cold_inclusive_total_s": 17.4116,
+            "cold_inclusive_qps": 0.2297,
+            "cold_inclusive_usd_per_1m": 169.279464,
+            "cold_inclusive_epyc_ref_usd_per_1m": 241.827806,
+            "steady_state_warm_n": 3,
+            "steady_state_warm_total_s": 12.7298,
+            "steady_state_warm_qps": 0.2357,
+            "steady_state_warm_usd_per_1m": 165.015569,
+            "steady_state_warm_epyc_ref_usd_per_1m": 235.736527
+          }
+        },
+        "Q3_3WAY_JOIN": {
+          "query": "Q3_3WAY_JOIN",
+          "sql": "SELECT c.tier, p.category, COUNT(*), SUM(e.amount) FROM events e JOIN customers c ON e.customer_id = c.id JOIN products p ON e.product_id = p.id WHERE e.region = 3 GROUP BY c.tier, p.category ORDER BY c.tier, p.category",
+          "memory_limit": "32G",
+          "cold_ms": 11770.43,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "470f16fe55b5a6f2808f2659728109b711662d4b42e5a1cf472598d76a6729ae",
+          "parity_vs_ch": true,
+          "ch_sha256": "470f16fe55b5a6f2808f2659728109b711662d4b42e5a1cf472598d76a6729ae",
+          "row_count": 250,
+          "sample_rows": [
+            [
+              0,
+              0,
+              819899,
+              409943380
+            ],
+            [
+              0,
+              1,
+              880481,
+              439671112
+            ],
+            [
+              0,
+              2,
+              742375,
+              370704804
+            ]
+          ],
+          "warm": {
+            "n_ok": 3,
+            "errors": 0,
+            "p50_ms": 10902.127,
+            "p95_ms": 11080.727,
+            "p99_ms": 11080.727,
+            "min_ms": 10690.888,
+            "max_ms": 11080.727,
+            "mean_ms": 10891.247,
+            "elapsed_s": 32.6751,
+            "qps": 0.0918,
+            "cost_usd_per_1m_queries": 423.566535
+          },
+          "warm_ms_list": [
+            10690.888,
+            10902.127,
+            11080.727
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 14538.25,
+            "peak_anon_mib": 304.18,
+            "peak_file_mib": 14201.44,
+            "peak_kernel_mib": 55.52,
+            "io_read_mib": 14193.43,
+            "io_write_mib": 0.0,
+            "io_rios": 122841,
+            "io_wios": 0,
+            "cpu_s": 235.7047,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 14608.59,
+            "peak_anon_mib": 337.94,
+            "peak_file_mib": 14201.44,
+            "peak_kernel_mib": 56.19,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 683.6997,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 4,
+            "cold_inclusive_total_s": 44.4442,
+            "cold_inclusive_qps": 0.09,
+            "cold_inclusive_usd_per_1m": 432.096117,
+            "cold_inclusive_epyc_ref_usd_per_1m": 617.280167,
+            "steady_state_warm_n": 3,
+            "steady_state_warm_total_s": 32.6751,
+            "steady_state_warm_qps": 0.0918,
+            "steady_state_warm_usd_per_1m": 423.566535,
+            "steady_state_warm_epyc_ref_usd_per_1m": 605.095051
+          }
+        },
+        "Q4_1M_GROUPS_TOP50": {
+          "query": "Q4_1M_GROUPS_TOP50",
+          "sql": "SELECT customer_id, COUNT(*), SUM(amount) FROM events GROUP BY customer_id ORDER BY SUM(amount) DESC, customer_id ASC LIMIT 50",
+          "memory_limit": "32G",
+          "cold_ms": 15714.141,
+          "cold_ok": true,
+          "cold_error": null,
+          "sha256": "fe386de2fbeb106d51b46c35a29e81bb5267db504a6cd90fb23f2396d8841e49",
+          "parity_vs_ch": true,
+          "ch_sha256": "fe386de2fbeb106d51b46c35a29e81bb5267db504a6cd90fb23f2396d8841e49",
+          "row_count": 50,
+          "sample_rows": [
+            [
+              478375,
+              2196,
+              1133946
+            ],
+            [
+              825949,
+              2214,
+              1122605
+            ],
+            [
+              564811,
+              2162,
+              1120756
+            ]
+          ],
+          "warm": {
+            "n_ok": 3,
+            "errors": 0,
+            "p50_ms": 12739.689,
+            "p95_ms": 13028.669,
+            "p99_ms": 13028.669,
+            "min_ms": 12704.967,
+            "max_ms": 13028.669,
+            "mean_ms": 12824.442,
+            "elapsed_s": 38.4738,
+            "qps": 0.078,
+            "cost_usd_per_1m_queries": 498.734096
+          },
+          "warm_ms_list": [
+            12704.967,
+            12739.689,
+            13028.669
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 10905.96,
+            "peak_anon_mib": 451.75,
+            "peak_file_mib": 10413.23,
+            "peak_kernel_mib": 51.29,
+            "io_read_mib": 10405.09,
+            "io_write_mib": 0.0,
+            "io_rios": 99976,
+            "io_wios": 0,
+            "cpu_s": 268.3065,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 10945.39,
+            "peak_anon_mib": 476.13,
+            "peak_file_mib": 10413.23,
+            "peak_kernel_mib": 51.68,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 769.1924,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 4,
+            "cold_inclusive_total_s": 54.1875,
+            "cold_inclusive_qps": 0.0738,
+            "cold_inclusive_usd_per_1m": 526.822586,
+            "cold_inclusive_epyc_ref_usd_per_1m": 752.603694,
+            "steady_state_warm_n": 3,
+            "steady_state_warm_total_s": 38.4738,
+            "steady_state_warm_qps": 0.078,
+            "steady_state_warm_usd_per_1m": 498.734096,
+            "steady_state_warm_epyc_ref_usd_per_1m": 712.477279
+          }
+        },
+        "Q5_PK_LOOKUP": {
+          "query": "Q5_PK_LOOKUP",
+          "n_keys": 100,
+          "first_5_keys": [
+            1735654735,
+            1803305121,
+            1876795285,
+            1287699600,
+            197798187
+          ],
+          "memory_limit": "32G",
+          "cold_first_ms": 211.438,
+          "cold_pass": {
+            "n_ok": 100,
+            "errors": 0,
+            "p50_ms": 18.063,
+            "p95_ms": 21.055,
+            "p99_ms": 24.0,
+            "min_ms": 0.404,
+            "max_ms": 211.438,
+            "mean_ms": 20.195,
+            "elapsed_s": 2.0247,
+            "qps": 49.389,
+            "cost_usd_per_1m_queries": 0.7874
+          },
+          "warm_pass": {
+            "n_ok": 100,
+            "errors": 0,
+            "p50_ms": 0.241,
+            "p95_ms": 0.255,
+            "p99_ms": 0.29,
+            "min_ms": 0.237,
+            "max_ms": 0.408,
+            "mean_ms": 0.245,
+            "elapsed_s": 0.0269,
+            "qps": 3719.7348,
+            "cost_usd_per_1m_queries": 0.010455
+          },
+          "sha256": "625740a78763358e107577fbbe57267b8dcf50503efbe1d639f31859ab0fe9fd",
+          "parity_vs_ch": true,
+          "ch_sha256": "625740a78763358e107577fbbe57267b8dcf50503efbe1d639f31859ab0fe9fd",
+          "row_count": 100,
+          "sample_rows": [
+            [
+              1735654735,
+              812443,
+              920,
+              7,
+              554
+            ],
+            [
+              1803305121,
+              732500,
+              1873,
+              8,
+              560
+            ],
+            [
+              1876795285,
+              294141,
+              4762,
+              3,
+              636
+            ]
+          ],
+          "cold_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 1380.24,
+            "peak_anon_mib": 1033.71,
+            "peak_file_mib": 324.91,
+            "peak_kernel_mib": 18.03,
+            "io_read_mib": 316.69,
+            "io_write_mib": 0.0,
+            "io_rios": 9917,
+            "io_wios": 0,
+            "cpu_s": 2.3334,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "warm_cgroup": {
+            "memory_max_gib": 32.0,
+            "memory_swap_max_bytes": 0,
+            "memory_swap_current_bytes": 0,
+            "memory_swap_peak_bytes": 0,
+            "swap_strict_zero": true,
+            "peak_total_mib": 1380.34,
+            "peak_anon_mib": 1033.71,
+            "peak_file_mib": 324.91,
+            "peak_kernel_mib": 18.03,
+            "io_read_mib": 0.0,
+            "io_write_mib": 0.0,
+            "io_rios": 0,
+            "io_wios": 0,
+            "cpu_s": 0.0152,
+            "oom_events": 0,
+            "oom_kill_events": 0,
+            "max_events": 0
+          },
+          "oom": false,
+          "dual_denom": {
+            "cold_inclusive_n": 200,
+            "cold_inclusive_total_s": 2.0441,
+            "cold_inclusive_qps": 97.8449,
+            "cold_inclusive_usd_per_1m": 0.397454,
+            "cold_inclusive_epyc_ref_usd_per_1m": 0.567792,
+            "steady_state_warm_n": 100,
+            "steady_state_warm_total_s": 0.0269,
+            "steady_state_warm_qps": 3719.7348,
+            "steady_state_warm_usd_per_1m": 0.010455,
+            "steady_state_warm_epyc_ref_usd_per_1m": 0.014935
+          }
+        }
+      }
+    }
+  }
+}

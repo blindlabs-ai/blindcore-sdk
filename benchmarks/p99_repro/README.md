@@ -13,11 +13,12 @@ in this directory is publicly inspectable and directly runnable against PostgreS
 - **Mode 1 (Encrypted At-Rest Storage + Full SQL):** Every persisted WAL frame and storage slab
   is sealed with AES-256-GCM (per-frame CSPRNG salt + HKDF; `0` plaintext canary hits across WAL,
   slabs, and parity stripes even on pre-compaction `SIGKILL` at 80 ms). Full SQL joins, windows,
-  and subqueries execute in trusted server / enclave RAM. All SQL tables below run in Mode 1.
+  and subqueries execute in trusted server / enclave RAM. Sections 1, 2, 4, and 5 below run in Mode 1.
 - **Mode 2 (Zero-Server-Key Homomorphic Analytics, `--zero-key-server`):** The server holds `0`
-  customer decryption keys (`0` wire key/plaintext leaks across `21 MB` captured HTTP payloads, `0`
-  disk leaks) and executes exact encrypted `COUNT` and additive `SUM` decrypted client-side.
-  General multi-table SQL joins do NOT execute in Mode 2.
+  customer decryption keys (`enclave_required = false`, `0` wire/disk plaintext canary hits) and
+  executes exact encrypted `COUNT`, additive/weighted `SUM`/`AVG`, `GROUP BY`, `BRC` range-filtered
+  aggregates, blinded `HMAC-SHA256` trigram `LIKE`, blinded 3-way equi-join, and client-side Top-K
+  over packed Ring-LWE (`N = 8192`) ciphertexts. See Section 6 for the explicit L1/L2 leakage profile.
 
 ## 1. Same-Host EPYC 9645: Encrypted BlindCore vs. ClickHouse 27.1 (Heavy-Tail Hard SQL)
 
@@ -60,30 +61,149 @@ Sources: `results_2026-12-21_pg16_heavy_tail.json` (true `ALTER TABLE ... SET (p
 | `1M_ZIPF_JOIN` | 100 | 2.35 / 2.51 | 167.42 / 175.19 | 71.24x | 69.71x |
 | `1M_DISTINCT_GROUP_BY` | 50 | 77.04 / 88.62 | 685.83 / 740.29 | 8.90x | 8.35x |
 
-## 3. Crash Durability, Hermitage MVCC Matrix, 3-Node Failover & Mode 2 Wire Forensics
+## 3. Crash Durability, Hermitage MVCC Matrix, 3-Node Failover & Baseline Mode 2 Wire Forensics
 
 Source: `results_2026-12-21_crash_mvcc_ha.json`.
 
 - **10-Cycle `SIGKILL` Crash Recovery + Pre-Compaction WAL Encryption:** `10/10` cycles conserved `SUM(balance) == 200000`, `0` lost acknowledged writes, **`0` plaintext hits** in uncompacted WAL, **`0` plaintext hits** post-10-cycle across ALL disk files; wrong-key (`refused=True`), missing-key (`refused=True`), and 1-bit WAL flip (`refused=True`) all fail closed.
 - **Hermitage MVCC Matrix (Live TCP PGWire `SCRAM-SHA-256`):** `G0=PREVENTED`, `G1a=PREVENTED`, `G1b=PREVENTED`, `G1c=PREVENTED`, `P4=PREVENTED`, `G2-item (same table)=PREVENTED`, `G2-item (disjoint tables)=ALLOWED_UNDER_SI` (honest Snapshot Isolation boundary).
 - **3-Node Failover (`SIGKILL` + `SIGSTOP` + `SIGCONT` behind Cutover LB, `C=32`):** `19492 / 19492` OK, `0` errors, `0` SHA-256 corruptions.
-- **Mode 2 (`--zero-key-server`, `K_server == empty`):** `COUNT` `HTTP 200`, exact encrypted `SUM` on `10k` and `100k` rows, `{}` wire leaks across `21 MB` captured payloads, `{}` disk leaks across `21` files.
+- **Baseline Mode 2 (`--zero-key-server`, `K_server == empty`):** `COUNT` `HTTP 200`, exact encrypted `SUM` on `10k` and `100k` rows, `{}` wire leaks across `21 MB` captured payloads, `{}` disk leaks across `21` files.
 
-## 4. Equal-Memory Linux Cgroup v2 (512 MiB..8 GiB), 100M-Row Beyond-RAM & Fair C=500 (Wave 5 Clean Sweep)
+## 4. EPYC 9645 Equal-Memory Cgroup v2 (`512M..8G`): Wave 6.1 `37/37` Clean Sweep
 
-Source: `results_2026-12-21_cgroup_equal_ram.json` (`systemd-run --scope -p MemoryMax=M -p MemorySwapMax=0`,
-`0` OOM kills, `0` plaintext leaks, `100%` SHA-256 parity vs fairly configured ClickHouse 27.1).
+Source: `epyc_cgroup_equal_ram_results.json` (`systemd-run --scope -p MemoryMax=M -p MemorySwapMax=0`,
+`BLINDCORE_MAX_THREADS=8`, `drop_caches=3`, `0` OOM kills, `0` swap, `0` plaintext leaks, `100%` SHA-256 parity
+vs ClickHouse `27.1.1.1549`; pricing `$0.20/hr` EPYC 8-vCPU NVMe bare-metal reference).
 
-- **O(1) Constant `anon` Memory & Header-Only `COUNT(*)` (`10M -> 50M -> 100M`):** `SELECT COUNT(*)` ran in `2.32 ms` (`10M`), `8.16 ms` (`50M`), and `11.26 ms` (`100M`); `100M` encrypted disk `2.33 GiB` vs CH unencrypted `2.11 GiB`.
-- **`10M` Equal-Memory Matrix (`512M..8G` -- `19/20` p50 Wins, `20/20` `$/1M` Wins):** `10M_3WAY_JOIN` `5/5` (`2.18x-5.60x`), `10M_FILTERED_AGG` `5/5` (`1.35x-3.08x`, `3.57` vs `11.0 ms` @ `4G`, `3.81` vs `8.08 ms` @ `8G`), `10M_DYNAMIC_UNCACHED` `5/5` (`1.43x-2.60x`, `3.35` vs `7.85 ms` @ `8G`), `10M_1M_GROUPS_TOP50` `4/5` p50 & `5/5` $/1M (`1.83x-2.26x` across `512M..4G`; `8G` `39.8` vs `38.7 ms`, `$2.25` vs `$2.32/1M`).
-- **`50M` & `100M` Beyond-RAM (`14.1x` > `512 MiB` Cgroup) -- `12/12` CLEAN SWEEP:** `50M` beats CH on Agg (`1.67x-1.71x`), 3-Way Join (`4.98x-5.25x`), and 1M-Groups (`2.24x-2.36x`). `100M` beats CH on Agg (`458` vs `766 ms` `1.67x` @ `512M`, `22.1 MiB` anon, `9.9x` less disk read; `499` vs `615 ms` `1.23x` @ `1G`), 3-Way Join (`1.73s` vs `5.24s` `3.03x` @ `512M`; `1.13s` vs `5.21s` `4.59x` @ `1G`, `9.7x` less disk read), and 1M-Groups (`1.45s` vs `2.88s` `1.98x` @ `512M`; `1.14s` vs `2.70s` `2.38x` @ `1G`, `9.7x` less disk read).
-- **Fair `C = 500 @ 4G` (`2/2` Clean Sweep) & `100k` TSV:** `10M_FILTERED_AGG @ 4G` **`336.8 RPS`** (`1.24x` CH `271.4`, `2.41x` less RAM); `10M_PK_LOOKUP @ 4G` **`6,944.9 RPS`, `0.00%` err** (`2.20x` CH `3,152.4`, `2.47x` less RAM); `LARGE_RESULT_SET_100K` TSV **`3.79 ms`** (`1.15x` faster than CH `4.37 ms`; `3.65 ms` = `113.6x` faster than PG 16.15); PG `CORRELATED_SCALAR_AVG_DECOR_REF` derived join **`4.43 ms`** (`61.0x` faster than PG `270.3 ms`).
+- **Sweep Scorecard:** **Suite A `20/20`** (`10M`, warm p50 + warm `$/1M` + cold-inclusive `$/1M`), **Suite B `12/12`** (`50M` & `100M` beyond-RAM), **Suite C `4/4`** (fair `C=500` @ `2G` & `4G`), **Suite D `1/1`** (`TSV_100K`) = **`37/37` clean sweep**.
+
+### Suite A: `10M` Equal-Memory Matrix (`20/20` Wins on p50, Warm `$/1M`, & Cold-Incl `$/1M`)
+
+| Query | Budget | BC Cold (ms) | BC Warm p50 | CH Warm p50 | Speedup | BC/CH Warm $/1M | BC/CH Cold-Incl $/1M | Peak / Anon (MiB) | Parity |
+| :--- | :--- | ---: | ---: | ---: | ---: | :---: | :---: | :---: | :---: |
+| `10M_3WAY_JOIN` | `512M` | 227.35 | 98.14 | 499.53 | 5.09x | $5.475 / $27.966 | $5.705 / $28.160 | 187.3 / 97.9 | True |
+| `10M_3WAY_JOIN` | `1G` | 234.81 | 87.60 | 489.13 | 5.58x | $4.871 / $27.346 | $5.134 / $27.488 | 185.2 / 98.3 | True |
+| `10M_3WAY_JOIN` | `2G` | 216.56 | 17.79 | 510.12 | 28.67x | $1.010 / $28.495 | $1.366 / $28.591 | 373.4 / 288.3 | True |
+| `10M_3WAY_JOIN` | `4G` | 202.94 | 16.30 | 132.74 | 8.14x | $0.948 / $7.316 | $1.281 / $7.327 | 373.4 / 288.3 | True |
+| `10M_3WAY_JOIN` | `8G` | 206.41 | 20.27 | 55.44 | 2.74x | $1.075 / $3.179 | $1.410 / $3.320 | 373.6 / 288.3 | True |
+| `10M_FILTERED_AGG` | `512M` | 77.41 | 46.37 | 65.99 | 1.42x | $2.618 / $3.733 | $2.651 / $3.777 | 67.2 / 18.3 | True |
+| `10M_FILTERED_AGG` | `1G` | 86.30 | 4.53 | 65.64 | 14.49x | $0.262 / $3.702 | $0.351 / $3.716 | 208.1 / 160.3 | True |
+| `10M_FILTERED_AGG` | `2G` | 89.93 | 4.35 | 65.86 | 15.15x | $0.258 / $3.732 | $0.351 / $3.755 | 208.0 / 160.0 | True |
+| `10M_FILTERED_AGG` | `4G` | 93.70 | 4.27 | 11.00 | 2.57x | $0.253 / $0.655 | $0.350 / $0.671 | 208.2 / 160.3 | True |
+| `10M_FILTERED_AGG` | `8G` | 84.64 | 5.75 | 8.08 | 1.40x | $0.318 / $0.503 | $0.404 / $0.534 | 208.1 / 160.3 | True |
+| `10M_1M_GROUPS_TOP50` | `512M` | 195.03 | 140.02 | 282.85 | 2.02x | $7.809 / $16.158 | $7.953 / $18.061 | 173.7 / 119.5 | True |
+| `10M_1M_GROUPS_TOP50` | `1G` | 121.85 | 27.18 | 279.94 | 10.30x | $1.544 / $15.706 | $1.793 / $16.056 | 298.2 / 244.7 | True |
+| `10M_1M_GROUPS_TOP50` | `2G` | 123.23 | 33.41 | 288.37 | 8.63x | $1.855 / $16.363 | $2.093 / $16.642 | 297.1 / 243.5 | True |
+| `10M_1M_GROUPS_TOP50` | `4G` | 143.85 | 35.10 | 80.79 | 2.30x | $2.044 / $4.649 | $2.327 / $4.672 | 296.7 / 243.0 | True |
+| `10M_1M_GROUPS_TOP50` | `8G` | 124.90 | 33.06 | 38.74 | 1.17x | $1.821 / $2.316 | $2.065 / $2.519 | 297.9 / 244.3 | True |
+| `10M_DYNAMIC_UNCACHED` | `512M` | 82.93 | 48.11 | 67.53 | 1.40x | $2.745 / $3.823 | $2.764 / $3.847 | 67.8 / 19.6 | True |
+| `10M_DYNAMIC_UNCACHED` | `1G` | 91.07 | 4.23 | 66.64 | 15.74x | $0.254 / $3.724 | $0.302 / $3.733 | 208.2 / 160.3 | True |
+| `10M_DYNAMIC_UNCACHED` | `2G` | 91.16 | 4.47 | 64.95 | 14.54x | $0.261 / $3.653 | $0.309 / $3.664 | 208.1 / 160.0 | True |
+| `10M_DYNAMIC_UNCACHED` | `4G` | 93.17 | 4.04 | 10.57 | 2.62x | $0.225 / $0.619 | $0.274 / $0.628 | 208.4 / 160.3 | True |
+| `10M_DYNAMIC_UNCACHED` | `8G` | 95.69 | 5.26 | 7.85 | 1.49x | $0.271 / $0.469 | $0.322 / $0.484 | 208.1 / 160.3 | True |
+
+### Suite B (`50M` & `100M` Beyond-RAM, `12/12`), Suite C (`C=500`, `4/4`) & Suite D (`TSV_100K`, `1/1`)
+
+| Suite / Workload | Budget | BlindCore | ClickHouse 27.1 | Win | BC Peak / Anon (MiB) | CH Peak (MiB) | Notes |
+| :--- | :--- | ---: | ---: | :---: | :---: | :---: | :--- |
+| `B: 50M FILTERED_AGG` | `512M` / `1G` | 184.64 / 183.82 ms | 309.09 / 314.10 ms | 1.67x / 1.71x | 237.2 / 50.1 | 512.0 / 880.5 | Parity True, 0 OOM |
+| `B: 50M 3WAY_JOIN` | `512M` / `1G` | 510.35 / 528.45 ms | 2680.58 / 2630.33 ms | 5.25x / 4.98x | 502.9 / 136.8 | 512.0 / 1024.0 | Parity True, 0 OOM |
+| `B: 50M 1M_GROUPS_TOP50` | `512M` / `1G` | 608.91 / 614.78 ms | 1434.61 / 1375.47 ms | 2.36x / 2.24x | 377.4 / 162.4 | 512.0 / 1024.0 | Parity True, 0 OOM |
+| `B: 100M FILTERED_AGG` | `512M` / `1G` | 458.37 / 499.41 ms | 765.89 / 615.16 ms | 1.67x / 1.23x | 389.4 / 22.1 | 512.0 / 988.1 | Parity True, 0 OOM |
+| `B: 100M 3WAY_JOIN` | `512M` / `1G` | 1730.55 / 1133.79 ms | 5239.79 / 5207.64 ms | 3.03x / 4.59x | 512.0 / 101.4 | 512.0 / 1024.0 | Parity True, 0 OOM |
+| `B: 100M 1M_GROUPS_TOP50` | `512M` / `1G` | 1449.60 / 1136.37 ms | 2876.31 / 2704.88 ms | 1.98x / 2.38x | 512.0 / 125.2 | 512.0 / 1024.0 | Parity True, 0 OOM |
+| `C: 10M_FILTERED_AGG (C=500)` | `2G` | 337.65 RPS (0.14% err) | 51.13 RPS (96.66% err) | 6.60x | 263.09 / 199.33 | 2048.21 | 0 OOM, 0 swap |
+| `C: 10M_FILTERED_AGG (C=500)` | `4G` | 319.36 RPS (0.11% err) | 271.36 RPS (0.00% err) | 1.18x | 263.89 / 200.07 | 4002.59 | 0 OOM, 0 swap |
+| `C: 10M_PK_LOOKUP (C=500)` | `2G` | 7140.04 RPS (0.00% err) | 1134.46 RPS (81.93% err) | 6.29x | 63.10 / 31.66 | 2048.24 | 0 OOM, 0 swap |
+| `C: 10M_PK_LOOKUP (C=500)` | `4G` | 6874.89 RPS (0.00% err) | 3152.42 RPS (0.01% err) | 2.18x | 1664.75 / 1399.28 | 4095.96 | 0 OOM, 0 swap |
+| `D: TSV_100K (orders_1m)` | `4G` | 3.79 ms (263.01 QPS) | 4.37 ms (CH ref) | 1.15x | - | - | 100,001 lines, 2,422,269 B |
+
+## 5. Ryzen 9 3900X (`16G`/`32G`): `1B (100 GB)` & `1.00 TiB (32G)` Head-to-Head vs. ClickHouse `27.1.1.1636`
+
+Sources: `ryzen_1b_1tb_ch_results.json`, `ryzen_1b_1tb_bc_results.json`, generator `gen_1tb.rs`,
+and harnesses `bench_ch_1tb.py` / `bench_bc_1tb.py` (seed `0xB11DC0AE20260001`, `MemorySwapMax=0`,
+`drop_caches=3`, `max_threads=24`, bare-metal pricing `$0.14/hr`).
+Result: **`15/15` exact SHA-256 parity**, **`0` OOM kills**, **`0` swap** across both loads and all 15 query cells,
+`0` canary leaks, min entropy `7.9991 bits/B`.
+
+| Dataset | Engine | Rows / Raw Logical | Load Wall (s) | Ingest Cap | Total Disk GiB | Parity File | Security | Swap=0 / OOM |
+| :--- | :--- | :--- | ---: | :--- | ---: | :--- | :--- | :---: |
+| `1b_100gb` | BlindCore W6.2 | 1B / 100.0 GB | 273.43 (1.63x faster) | `32G` | 25.217 | 2.808 GiB | AES-256-GCM, 3820/3820, min 7.9991 bpb, 0 leaks | True / 0 |
+| `1b_100gb` | ClickHouse 27.1.1 | 1B / 100.0 GB | 446.26 | `64G` | 63.488 | none | Unencrypted `ZSTD(3)` | True / 0 |
+| `1tb_32gb` | BlindCore W6.2 | 2B / 1,024.0 GB | 2603.19 | `32G` | 308.327 (9.64x RAM) | 34.275 GiB | AES-256-GCM, 7635/7635, min 7.9992 bpb, 0 leaks | True / 0 |
+| `1tb_32gb` | ClickHouse 27.1.1 | 2B / 1,024.0 GB | 1999.52 | `64G` | 290.741 | none | Unencrypted `ZSTD(3)` | True / 0 |
+
+### `1.00 TiB` (`1tb_32gb`, `32G` cgroup v2, `4/5` Warm p50 Wins, `5/5` Exact SHA-256 Parity)
+
+| Query | BC Cold (ms) | BC Warm p50 / p99 (ms) | CH Warm p50 / p99 (ms) | Warm p50 Winner | BC/CH Warm $/1M | BC Peak / Anon (MiB) | IO R (MiB) | Parity |
+| :--- | ---: | :---: | :---: | :---: | :---: | :---: | ---: | :---: |
+| `Q1_COUNT_STAR` | 103.314 | 3.854 / 4.093 | 4.177 / 6.884 | **1.08x BC** | $0.1548 / $0.1978 | 187.96 / 38.36 | 122.40 | True |
+| `Q2_FILTERED_AGG` | 4682.059 | 4242.615 / 4264.996 | 2884.306 / 3579.335 | 1.47x CH* | $165.0156 / $109.4371 | 5479.04 / 125.76 | 5308.62 | True |
+| `Q3_3WAY_JOIN` | 11770.430 | 10902.127 / 11080.727 | 11762.768 / 12437.295 | **1.08x BC** | $423.5665 / $428.7224 | 14538.25 / 304.18 | 14193.43 | True |
+| `Q4_1M_GROUPS_TOP50` | 15714.141 | 12739.689 / 13028.669 | 33933.112 / 53648.687 | **2.66x BC** | $498.7341 / $1702.9899 | 10905.96 / 451.75 | 10405.09 | True |
+| `Q5_PK_LOOKUP` | 211.438 | 0.241 / 0.290 | 28.154 / 32.787 | **116.82x BC** | $0.0105 / $1.1070 | 1380.24 / 1033.71 | 316.69 | True |
+
+\*Honest disclosure: on `Q2_FILTERED_AGG`, unencrypted ClickHouse `ZSTD(3)` (no AEAD, no P+Q parity)
+is faster on warm p50 (`1.47x` at `1 TB @ 32G`, `3.10x` at `1B @ 16G`, `2.25x` at `1B @ 32G`), while
+BlindCore cold `Q2` at `1 TB` is `4682.1 ms` vs `4437.1 ms` (`1.06x`). Full `1B @ 16G` and `1B @ 32G`
+cells (including `Q4_1M_GROUPS_TOP50` `2.26x`/`2.31x` and `Q5_PK_LOOKUP` `19.49x`/`29.92x` wins) are
+recorded in `ryzen_1b_1tb_ch_results.json` and `ryzen_1b_1tb_bc_results.json`.
+
+## 6. Mode 2 (`--zero-key-server`): Hosted Zero-Key Ring-LWE (`N=8192`) & Narrow-Waist SQL
+
+Sources: `mode2_zero_key_results.json` and `mode2_narrow_waist_results.json` (AMD Ryzen 9 3900X,
+`RLWE-BGV-ADD-V1-P50`, `N = 8192`, `q0 = 1125899906826241`, `t_mod = 1073741824`, `CBD21` `sigma = 3.2404`,
+`max_l1_weight_sum = 24966`, zero-waste 50-bit packing, `server_secret_keys = 0`, `enclave_required = false`).
+
+### 6.1 Hosted Zero-Key Ring-LWE (`100k` / `1M` / `10M` Rows, `100%` Exact Parity, `0` Canary Hits)
+
+- Footprint: `100k` -> `10.25 B/row` (`25.20 MiB` RSS, entropy `7.9946 bpb`), `1M` -> `6.66 B/row` (`86.10 MiB` RSS, `7.9993 bpb`), `10M` -> `6.30 B/row` (`429.08 MiB` RSS, `7.9993 bpb`, `60.91 MiB` on disk).
+- Fail-closed guards: `seal_values` returns `HTTP 403`; weight above noise bound returns `HTTP 422`.
+
+| Operation (`10M` rows) | HTTP p50 (ms) | HTTP p99 (ms) | Client Dec (ms) | E2E p50 (ms) | QPS (HTTP p50) | Resp (B) | Exact |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| `COUNT` | 0.0544 | 0.1347 | 0.0000 | 0.0544 | 18382.02 | 48 | True |
+| `SUM_AVG_ROLLUP` | 1.0731 | 5.0131 | 1.7736 | 2.8467 | 931.88 | 102496 | True |
+| `SUM_AVG_SCAN` | 58.7323 | 519.3563 | 1.9234 | 60.6557 | 17.03 | 102496 | True |
+| `WHERE_EQ_ROLLUP` | 0.3591 | 3.5154 | 1.7295 | 2.0886 | 2785.07 | 102496 | True |
+| `GROUP_BY_REGION_ROLLUP` | 3.4136 | 143.4592 | 19.7664 | 23.1799 | 292.95 | 1024528 | True |
+| `GROUP_BY_CUSTOMER_ROLLUP` | 0.2548 | 4.1008 | 1.4472 | 1.7020 | 3924.55 | 102496 | True |
+| `PK_LOOKUP_ENCRYPTED_BLOB_V1` | 0.0462 | 0.0612 | 0.0158 | 0.0621 | 21635.19 | 156 | True |
+
+### 6.2 Unified Zero-Key Narrow-Waist SQL (Peak RSS `413.91 MiB`, `0` Canary Hits)
+
+| Workload | Rows | Server p50 / p99 (ms) | Client p50 / p99 (ms) | E2E p50 / p99 (ms) | Resp (B) | Exact |
+| :--- | ---: | :---: | :---: | :---: | ---: | :---: |
+| `BRC_RANGE_FILTERED_AGG` | 100,000 | 0.394 / 0.694 | 4.155 / 6.866 | 4.555 / 7.029 | 204800 | True |
+| `BRC_RANGE_FILTERED_AGG` | 1,000,000 | 0.285 / 0.588 | 3.673 / 6.851 | 3.986 / 7.088 | 204800 | True |
+| `BRC_RANGE_FILTERED_AGG` | 10,000,000 | 0.427 / 0.665 | 4.415 / 6.280 | 4.842 / 6.531 | 204800 | True |
+| `BLIND_TRIGRAM_LIKE_REFRIGERATED` | 100,000 | 0.193 / 0.285 | 13.114 / 432.877 | 13.308 / 433.130 | 396736 | True |
+| `BLIND_TRIGRAM_LIKE_FRIGER` | 100,000 | 0.153 / 1.157 | 9.609 / 86.303 | 9.723 / 86.395 | 396736 | True |
+| `BLIND_TRIGRAM_LIKE_REFRIGERATED` | 1,000,000 | 2.282 / 7.279 | 203.588 / 695.458 | 205.388 / 698.626 | 3995264 | True |
+| `BLIND_3WAY_JOIN` | 100,000 | 3.836 / 11.514 | 1.645 / 3.954 | 5.779 / 12.999 | 102616 | True |
+| `BLIND_3WAY_JOIN` | 1,000,000 | 5.722 / 331.294 | 1.615 / 2.648 | 7.283 / 332.909 | 102616 | True |
+| `BLIND_3WAY_JOIN` | 10,000,000 | 15.603 / 153.953 | 1.571 / 1.768 | 17.173 / 155.474 | 102616 | True |
+| `BLIND_GROUPBY_CLIENT_TOPK` | 100,000 | 0.038 / 0.094 | 4.601 / 5.798 | 4.628 / 5.832 | 134400 | True |
+| `BLIND_GROUPBY_CLIENT_TOPK` | 1,000,000 | 0.032 / 0.078 | 1.621 / 1.866 | 1.655 / 1.899 | 134400 | True |
+| `BLIND_GROUPBY_CLIENT_TOPK` | 10,000,000 | 0.020 / 0.060 | 1.723 / 2.165 | 1.746 / 2.191 | 134400 | True |
+
+### Explicit Mode 2 Leakage Profile (Structured Encryption, Non-ORAM)
+
+- **Server never learns:** `rlwe_secret_s`, `k_brc`, `k_trgm`, `k_join`, `k_grp`, `k_doc`, plaintext `amounts`, leaf range endpoints, document plaintext, entity IDs, or group sum ordering (`server_order_leakage = false`).
+- **Server learns (L1/L2):** `brc_dyadic_bucket_membership`, `brc_query_node_count`, `trigram_posting_lengths`, `trigram_cooccurrence`, `blinded_join_equality_pattern`, `blinded_group_membership_and_counts`, `row_counts_and_volume`, and `encrypted_blob_pad2_bucket_sizes`.
+- **Flags:** `oram = false`, `ope_used = false`, `plaintext_stored = false`, `external_crypto_audit = false`, `fips_cmvp = false`.
+- **Join partition disclosure:** Full row-level blinded HMAC 3-way equi-join executes for `COUNT(*)`; `SUM(amount)` uses packed Ring-LWE ciphertexts partitioned by blinded `(region_tok, tier_tok, cat_tok)` tokens.
 
 ## Quick Start
 
 ```bash
-# Verify README tables match raw JSON receipts with zero drift
-python3 render_readme.py --check
+# Build the standalone SplitMix64 1B/1TB data generator (zero engine code)
+rustc -O --edition 2021 gen_1tb.rs -o gen_1tb
+
+# Run 1B/1TB cgroup v2 ClickHouse baseline and BlindCore head-to-head
+BENCH_WORK_ROOT=/tmp/bench_1tb CLICKHOUSE_BIN=/path/to/clickhouse GEN_1TB_BIN=./gen_1tb python3 bench_ch_1tb.py --help
+BENCH_WORK_ROOT=/tmp/bench_1tb BLINDCORE_BULK_BIN=/path/to/blindcore-bulk-load BLINDCORE_API_BIN=/path/to/blindcore-api python3 bench_bc_1tb.py --help
 
 # Run PostgreSQL 16.15 pg_trgm + hard-shapes parity suite
 python3 run_pg16_parity.py --blindcore-bin /path/to/blindcore-api
