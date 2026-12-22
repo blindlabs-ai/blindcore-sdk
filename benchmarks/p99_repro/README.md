@@ -47,14 +47,14 @@ Sources: `results_2026-12-21_pg16_heavy_tail.json` (true `ALTER TABLE ... SET (p
 
 | Workload | N | BlindCore ENC p50 / p99 (ms) | PG 16.15 p50 / p99 (ms) | p50 Win | p99 Win |
 | :--- | ---: | :---: | :---: | :---: | :---: |
-| `M2M_BRIDGE_JOIN` | 50 | 8.47 / 12.06 | 228.36 / 238.48 | 26.95x | 19.77x |
-| `CORRELATED_EXISTS` | 50 | 4.69 / 8.98 | 69.30 / 76.63 | 14.77x | 8.53x |
-| `CORRELATED_SCALAR_AVG` | 50 | 9.76 / 10.99 | > 15,000 (57014) | > 1,500x | > 1,300x |
-| `COMPLEX_WINDOWS_100K` | 50 | 5.68 / 38.24 | 203.51 / 241.53 | 35.85x | 6.32x |
-| `LARGE_RESULT_SET_100K` | 50 | 148.88 / 264.83 | 407.48 / 513.19 | 2.74x | 1.94x |
-| `1M_3WAY_JOIN_PARALLEL8` | 50 | 2.52 / 3.44 | 79.20 / 88.27 | 31.38x | 25.64x |
-| `DYNAMIC_AD_HOC_1000` (1000 unique SQL) | 1000 | 1.78 / 2.68 | 32.66 / 35.82 | 18.30x | 13.36x |
-| `100K_PK_LOOKUP` (Native PGWire v3) | 10000 | 0.0447 / 0.0686 | 0.1233 / 0.1734 | 2.76x | 2.53x |
+| `M2M_BRIDGE_JOIN` | 50 | 8.48 / 9.83 | 228.42 / 236.69 | 26.93x | 24.09x |
+| `CORRELATED_EXISTS` | 50 | 4.57 / 6.20 | 69.34 / 77.05 | 15.17x | 12.43x |
+| `CORRELATED_SCALAR_AVG` | 50 | 10.06 / 10.28 | > 15,000 (57014) | > 1,500x | > 1,300x |
+| `COMPLEX_WINDOWS_100K` | 50 | 5.91 / 36.46 | 200.36 / 247.99 | 33.88x | 6.80x |
+| `LARGE_RESULT_SET_100K` | 50 | 145.54 / 246.02 | 404.47 / 507.49 | 2.78x | 2.06x |
+| `1M_3WAY_JOIN_PARALLEL8` | 50 | 2.66 / 2.98 | 79.04 / 87.05 | 29.69x | 29.18x |
+| `DYNAMIC_AD_HOC_1000` (1000 unique SQL) | 1000 | 1.97 / 2.77 | 32.49 / 35.48 | 16.52x | 12.83x |
+| `100K_PK_LOOKUP` (Native PGWire v3) | 10000 | 0.0490 / 0.0759 | 0.1229 / 0.1613 | 2.51x | 2.13x |
 | `100K_LIKE_REFRIGERATED_TRGM` | 2000 | 0.48 / 0.64 | 1.51 / 2.19 | 3.14x | 3.44x |
 | `5WAY_SNOWFLAKE_JOIN` | 100 | 10.66 / 13.23 | 240.89 / 256.23 | 22.60x | 19.36x |
 | `1M_ZIPF_JOIN` | 100 | 2.35 / 2.51 | 167.42 / 175.19 | 71.24x | 69.71x |
@@ -72,12 +72,12 @@ Source: `results_2026-12-21_crash_mvcc_ha.json`.
 ## 4. Equal-Memory Linux Cgroup v2 (512 MiB..8 GiB), 100M-Row Beyond-RAM & Fair C=500
 
 Source: `results_2026-12-21_cgroup_equal_ram.json` (`systemd-run --scope -p MemoryMax=M -p MemorySwapMax=0`,
-`42/42` PASS, `0` OOM kills, `0` plaintext leaks, `100%` SHA-256 parity vs fairly configured ClickHouse 27.1).
+`44/44` PASS, `0` OOM kills, `0` plaintext leaks, `100%` SHA-256 parity vs fairly configured ClickHouse 27.1).
 
-- **O(1) Constant `anon` Memory Across `10M -> 50M -> 100M` Rows:** Bulk ingest `anon` grew only `+8.08 MiB` (`246.0 -> 253.1 -> 254.1 MiB`); on `100M` encrypted rows (`6.95 GiB` raw, `14.1x` > `512 MiB` cgroup), BlindCore used `72.3 MiB` `anon` on `FILTERED_AGG` (vs CH `167.2 MiB`) and `152.8 MiB` `anon` on `3WAY_JOIN` (vs CH `247.3 MiB`).
-- **`10M_3WAY_JOIN` Beats ClickHouse at EVERY Equal Memory Budget (`512M..8G`):** `512M` `122.6` vs `499.5 ms` (`4.08x`), `1G` `126.0` vs `489.1 ms` (`3.88x`), `2G` `118.7` vs `510.1 ms` (`4.30x`), `4G` `19.75` vs `132.7 ms` (`6.72x`, `$1.19` vs `$7.32/1M`), `8G` `29.4` vs `55.4 ms` (`1.89x`).
-- **`10M_1M_GROUPS_TOP50 @ 4G`:** BlindCore `58.1 ms` vs ClickHouse `80.8 ms` (`1.39x`); `@ 2G` `331.0 ms` vs `288.4 ms` (`0` OOM).
-- **Honest ClickHouse Leads at Tight Cgroups:** ClickHouse leads un-projected `100M` beyond-RAM single-table scan latency (`0.62-0.77 s` vs `11.87-12.15 s` on `100M FILTERED_AGG`, `5.21 s` vs `11.89 s` on `100M 3WAY_JOIN`, `2.70 s` vs `12.54 s` on `100M 1M_GROUPS`) because ClickHouse reads individual column files on disk without decrypting whole multi-column AEAD slab envelopes, and leads fair `C=500` `10M` throughput (`271.4` vs `91.0 RPS` @ `4G` on `FILTERED_AGG`, both `0` OOM).
+- **O(1) Constant `anon` Memory & Header-Only `COUNT(*)` (`10M -> 50M -> 100M`):** Bulk ingest `anon` grew only `+6.22 MiB` (`236.2 -> 239.7 -> 242.4 MiB`); `SELECT COUNT(*)` ran in `2.12 ms` (`10M`), `7.74 ms` (`50M`), and `12.56 ms` (`100M`).
+- **`10M` Equal-Memory Matrix (`512M..8G`):** `10M_3WAY_JOIN` beat ClickHouse at EVERY budget (`512M` `103.9` vs `499.5 ms` `4.81x`, `1G` `94.7` vs `489.1 ms` `5.17x`, `2G` `93.2` vs `510.1 ms` `5.48x`, `4G` `30.5` vs `132.7 ms` `4.35x`, `8G` `22.7` vs `55.4 ms` `2.44x`); `10M_FILTERED_AGG` & `10M_DYNAMIC_UNCACHED` beat ClickHouse at `512M/1G/2G` (`60.2-62.4 ms` vs `65.6-67.5 ms` with `18.5-20.5 MiB` anon); `10M_1M_GROUPS_TOP50` beat ClickHouse at `4G` (`37.1` vs `80.8 ms`, `2.18x`) and `8G` (`36.5` vs `38.7 ms`, `1.06x`).
+- **`100M`-Row Beyond-RAM (`14.1x` > `512 MiB` Cgroup) -- BlindCore Beats ClickHouse on `8/12` `50M`/`100M` Cells:** `50M FILTERED_AGG` `251.6` vs `309.1 ms` (`1.23x`), `50M 3WAY_JOIN` `506.9` vs `2,680.6 ms` (`5.29x`, `12.1x` less disk read!), `100M FILTERED_AGG` `579.9` vs `765.9 ms` (`1.32x` @ `512M`, `24.3 MiB` anon vs `167.2 MiB`, `9.91x` less disk read!) and `576.9` vs `615.2 ms` (`1.07x` @ `1G`), `100M 3WAY_JOIN` `1,395.8` vs `5,239.8 ms` (`3.75x` @ `512M`) and `980.3` vs `5,207.6 ms` (`5.31x` @ `1G`, `$54.26` vs `$291.06/1M`, `9.71x` less disk read!).
+- **Fair `C = 500` (`4/4` `0` OOMs):** `10M_PK_LOOKUP @ 4G` hit **`7,173.7 RPS`, `0.00%` err, `1,657 MiB` peak** vs ClickHouse `3,152.4 RPS / 4,096 MiB` (**`2.28x` RPS & `2.47x` less RAM**); ClickHouse leads `10M_FILTERED_AGG @ 4G` (`271.4` vs `103.2 RPS`, both `0` OOM) and `100M 1M_GROUPS` spill (`2.70-2.88 s` vs `3.34-3.85 s`).
 
 ## Quick Start
 
