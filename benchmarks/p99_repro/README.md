@@ -275,6 +275,63 @@ Notes:
 - **Memory overhead:** `841.28 KiB` over `8,192 KiB` raw `i64` column (`10.3%`); 4D variant is `520.25 KiB` over `32,768 KiB` raw 4D tuples (`1.6%`).
 - **Baseline semantics:** In W7, the Skip-1D column measures a pre-computed `x0 - x1` linear scan (1D axis-aligned envelopes cannot prune oblique predicates). In W8-W10, the 1D pyramid lacks 2nd-order moments and `H4` envelopes and falls back to full scan.
 
+## 9. Wave 8: Unified Binary Ring 6-in-1 + Hitbox + AI SRE: 1,688,214 ops/s in 980.8 MiB RAM
+
+Source: `multimodal_100x_results.json` (same single encrypted `blindcore-api` process,
+`api_sha256 = 4e7015bf7fa9406d47b5e8dba47f2816eabb6ed6eadd4d32813b9a1ae545e19e`, inside a strict
+Linux cgroup v2 `MemoryMax=4G`, `MemorySwapMax=0`, `swap_strict_zero = True`, `overall_pass = True`).
+
+- **Co-resident data loaded on one node (`139.57 MiB` total disk across `32` files):**
+  `1,000,000` typed `Int64` `encrypted-columnar-slab-v3` OLAP rows (`9` slabs, `19,613,289 B`, `0.76 s`, load peak `324.48 MiB`),
+  `25,000` OLTP rows (`0.94 s`), `100,020` encrypted Blind JSONB docs (`65,919,864 B`, `16.07 s`),
+  `32,768 x 64` `i16` Q12 `encrypted-vector-index` vectors (`38 B/rec`, `1,295,116 B`, `1.82 s`),
+  `2,400` `sec_alerts` baseline rows, and `1,048,576` initialized 4D hitbox entities (`range_plan_id = 16`, `pk_plan_id = 17`).
+
+### Side-by-Side Comparison (`J_legacy` vs `B=1` Counterfactual vs `B=256` Unified Binary Ring)
+
+| Configuration | Threads | Batch | Elapsed (s) | Throughput (ops/s) | vs `J_legacy` HTTP/PGWire | vs `J_legacy` Logical | Errors | Notes |
+| :--- | ---: | ---: | ---: | ---: | :---: | :---: | ---: | :--- |
+| Unmodified `J_legacy` (Wave 7, HTTP/PGWire) | 19 | 1 | 30.044 | 5,327.47 | 1.00x | - | 0 | 6 modalities, 1,731.52 MiB peak RAM |
+| Unmodified `J_legacy` (Wave 7, logical events) | 19 | 1 | 30.044 | 12,691.52 | - | 1.00x | 0 | Counting 4-cmd RESP2 pipe cmds |
+| Unified Binary Ring `B=1` counterfactual | 24 | 1 | 5.0 | 557,758.11 | 104.69x | 43.95x | 0 | 2,788,825 ops; p50 29.0 / p99 300.0 us |
+| Unified Binary Ring `B=256` mixed storm | 24 | 256 | 30.0 | **1,688,214.20** | **316.89x** | **133.02x** | 0 | 50,646,528 ops; 3.03x vs `B=1` |
+
+- **Unified storm batch latency (`197,838` batches, `6,594.59 batches/s`, `all_modalities_nonzero = True`):**
+  `min = 1,971.0 us`, `p50 = 3,484.0 us`, `p95 = 3,899.0 us`, `p99 = 7,321.0 us`, `max = 134,034.0 us`.
+- **Cgroup v2 storm receipts (`349` samples, `MemoryMax = 4,294,967,296 B`, `MemorySwapMax = 0`):**
+  `peak_total_mib = 980.83 MiB` (`23.9%` of `4 GiB`), `peak_anon_mib = 847.52 MiB`, `peak_file_mib = 120.84 MiB`,
+  `oom_events = 0`, `oom_kill_events = 0`, `peak_swap_bytes = 0`, `cpu_sec = 750.17`,
+  `io_read_mib = 0.0 MiB`, `io_write_mib = 1.58 MiB`.
+
+### Per-Modality Breakdown (`B=256` Storm + `B=1` Isolated Probe, `64` Samples Each)
+
+| Modality | `op_kind` | `B=256` Ops | `B=256` ops/s | Nonzero Count | `B=1` Probe p50 / p99 / max (us) |
+| :--- | ---: | ---: | ---: | ---: | :---: |
+| `stream_bus` | 1 | 25,323,264 | 844,107.10 | 25,323,264 | 27.0 / 33.0 / 40.0 |
+| `oltp_pk` | 2 | 9,496,224 | 316,540.16 | 9,496,224 | 30.0 / 40.0 / 48.0 |
+| `olap_range` | 3 | 2,374,056 | 79,135.04 | 2,374,056 | 23.0 / 39.0 / 24,367.0 |
+| `jsonb_fast` | 4 | 6,330,816 | 211,026.78 | 6,330,816 | 23.0 / 32.0 / 33.0 |
+| `vec_search` | 5 | 1,582,704 | 52,756.69 | 1,582,704 | 192.0 / 202.0 / 238.0 |
+| `hitbox_4d` | 6 | 4,748,112 | 158,270.08 | 4,748,112 | 50.0 / 111.0 / 114.0 |
+| `ai_sre_probe` | 7 | 791,352 | 26,378.35 | 791,352 | 19.0 / 27.0 / 646.0 |
+
+### Live AI SRE Outage Detection (`exact_root_cause_match = True`, `pre_injection_fp = 0`)
+
+- **Timing:** `inject_ingest_ms = 34.11 ms` (down from `5,951.19 ms` in Wave 7),
+  `ttd_from_inject_done_ms = 23.31 ms`, `ttd_from_inject_start_ms = 57.41 ms`,
+  `detect_tick_total_ms = 23.258 ms` (`sql = 19.869 ms`, `vec = 0.755 ms`, `jsonb = 2.627 ms`).
+- **Root cause & runbook:** `svc = "checkout-api"`, `region = "us-east-1"`, `count_5xx = 2002`,
+  `avg_latency_us = 42958.8`, `max_latency_us = 43999.0`, `runbook_doc_id = 7`, `runbook_jsonb_id = "rb-007"`, `jsonb_found = True`.
+
+### Encryption & Tamper Audit (Fail-Closed AES-256-GCM)
+
+- **At-rest encryption:** `32` files (`139.57 MiB`), `12` `encrypted-columnar-slab-v3` slabs, `1` `encrypted-columnar-slab-v1` slab,
+  `6` `encrypted-wal-v1` files, `2` `encrypted-wal-segment` files, `2` `parity-stripe-v1` files, `1` `encrypted-vector-index-header`,
+  `canary_leak_count = 0`, ciphertext entropy `min = 7.9049 bpb`, `mean = 7.9859 bpb` (`19` samples).
+- **Tamper check (`slabs/0s/slab_12.bin`, offset `13010178` / `26020357 B`):** `rejected = True` (fail-closed startup abort:
+  `encrypted-columnar-slab-v3 AES-256-GCM authentication failed (column)`).
+- **Honest parity-heal note:** `raid6_self_heal.parity_present = True`, `parity_repairs = null`; on this run startup still aborted fail-closed on the tampered `encrypted-columnar-slab-v3` column during warm jsonb index load rather than auto-repairing online.
+
 ## Quick Start
 
 ```bash

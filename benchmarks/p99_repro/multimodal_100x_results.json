@@ -1,0 +1,321 @@
+{
+  "host": {
+    "api_bin": "blindcore-api",
+    "api_sha256": "4e7015bf7fa9406d47b5e8dba47f2816eabb6ed6eadd4d32813b9a1ae545e19e",
+    "bench_bin": "blindcore-6in1-unified-ring-bench",
+    "bench_build": "prebuilt"
+  },
+  "load": {
+    "olap": {
+      "rows": 1000000,
+      "slabs": 9,
+      "disk_bytes": 19613289,
+      "elapsed_ms": 692,
+      "wall_s": 0.76,
+      "cgroup": {
+        "memory_max_bytes": 4294967296,
+        "memory_swap_max_bytes": 0,
+        "swap_strict_zero": true,
+        "cgroup_ok": true,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "peak_total_mib": 324.48,
+        "peak_anon_mib": 317.59,
+        "peak_file_mib": 18.73,
+        "peak_swap_bytes": 0,
+        "cpu_sec": 2.208,
+        "io_read_mib": 0.0,
+        "io_write_mib": 18.72,
+        "samples": 8
+      }
+    },
+    "oltp": {
+      "rows": 25000,
+      "wall_s": 0.94
+    },
+    "jsonb": {
+      "docs": 100020,
+      "encrypted_bytes": 65919864,
+      "wall_s": 16.07
+    },
+    "vec": {
+      "docs": 32768,
+      "dim": 64,
+      "rec_bytes": 38,
+      "disk_bytes": 1295116,
+      "wall_s": 1.82
+    },
+    "sec_alerts_rows": 2400,
+    "init_plans": {
+      "ok": true,
+      "range_plan_id": 16,
+      "pk_plan_id": 17,
+      "hitbox_entities": 1048576
+    }
+  },
+  "storm_cgroup": {
+    "memory_max_bytes": 4294967296,
+    "memory_swap_max_bytes": 0,
+    "swap_strict_zero": true,
+    "cgroup_ok": true,
+    "oom_events": 0,
+    "oom_kill_events": 0,
+    "peak_total_mib": 980.83,
+    "peak_anon_mib": 847.52,
+    "peak_file_mib": 120.84,
+    "peak_swap_bytes": 0,
+    "cpu_sec": 750.17,
+    "io_read_mib": 0.0,
+    "io_write_mib": 1.58,
+    "samples": 349
+  },
+  "bench": {
+    "config": {
+      "abi_addr": "127.0.0.1:18196",
+      "http_addr": "127.0.0.1:18195",
+      "threads": 24,
+      "batch_size": 256,
+      "duration_secs": 30,
+      "inject_at": 15,
+      "cf_secs": 5,
+      "range_plan_id": 16,
+      "pk_plan_id": 17,
+      "jsonb_col": 0
+    },
+    "legacy_baseline": {
+      "source": "file",
+      "http_pg_ops_per_sec": 5327.47,
+      "logical_ops_per_sec": 12691.52
+    },
+    "mixed_storm": {
+      "elapsed_s": 30.0,
+      "total_batches": 197838,
+      "total_ops": 50646528,
+      "errors": 0,
+      "sample_error": "",
+      "batches_per_sec": 6594.59,
+      "ops_per_sec": 1688214.2,
+      "all_modalities_nonzero": true,
+      "speedup_vs_legacy_http_pg_x": 316.89,
+      "speedup_vs_legacy_logical_x": 133.02,
+      "batch_lat_us": {
+        "count": 197838,
+        "min_us": 1971.0,
+        "p50_us": 3484.0,
+        "p95_us": 3899.0,
+        "p99_us": 7321.0,
+        "max_us": 134034.0
+      },
+      "per_modality": {
+        "stream_bus": {
+          "op_kind": 1,
+          "ops": 25323264,
+          "ops_per_sec": 844107.1,
+          "nonzero_count": 25323264
+        },
+        "oltp_pk": {
+          "op_kind": 2,
+          "ops": 9496224,
+          "ops_per_sec": 316540.16,
+          "nonzero_count": 9496224
+        },
+        "olap_range": {
+          "op_kind": 3,
+          "ops": 2374056,
+          "ops_per_sec": 79135.04,
+          "nonzero_count": 2374056
+        },
+        "jsonb_fast": {
+          "op_kind": 4,
+          "ops": 6330816,
+          "ops_per_sec": 211026.78,
+          "nonzero_count": 6330816
+        },
+        "vec_search": {
+          "op_kind": 5,
+          "ops": 1582704,
+          "ops_per_sec": 52756.69,
+          "nonzero_count": 1582704
+        },
+        "hitbox_4d": {
+          "op_kind": 6,
+          "ops": 4748112,
+          "ops_per_sec": 158270.08,
+          "nonzero_count": 4748112
+        },
+        "ai_sre_probe": {
+          "op_kind": 7,
+          "ops": 791352,
+          "ops_per_sec": 26378.35,
+          "nonzero_count": 791352
+        }
+      }
+    },
+    "per_modality_probe_b1": {
+      "stream_bus": {
+        "op_kind": 1,
+        "nonzero": 64,
+        "latency": {
+          "count": 64,
+          "min_us": 27.0,
+          "p50_us": 27.0,
+          "p95_us": 31.0,
+          "p99_us": 33.0,
+          "max_us": 40.0
+        }
+      },
+      "oltp_pk": {
+        "op_kind": 2,
+        "nonzero": 64,
+        "latency": {
+          "count": 64,
+          "min_us": 29.0,
+          "p50_us": 30.0,
+          "p95_us": 32.0,
+          "p99_us": 40.0,
+          "max_us": 48.0
+        }
+      },
+      "olap_range": {
+        "op_kind": 3,
+        "nonzero": 64,
+        "latency": {
+          "count": 64,
+          "min_us": 23.0,
+          "p50_us": 23.0,
+          "p95_us": 27.0,
+          "p99_us": 39.0,
+          "max_us": 24367.0
+        }
+      },
+      "jsonb_fast": {
+        "op_kind": 4,
+        "nonzero": 64,
+        "latency": {
+          "count": 64,
+          "min_us": 22.0,
+          "p50_us": 23.0,
+          "p95_us": 24.0,
+          "p99_us": 32.0,
+          "max_us": 33.0
+        }
+      },
+      "vec_search": {
+        "op_kind": 5,
+        "nonzero": 64,
+        "latency": {
+          "count": 64,
+          "min_us": 187.0,
+          "p50_us": 192.0,
+          "p95_us": 200.0,
+          "p99_us": 202.0,
+          "max_us": 238.0
+        }
+      },
+      "hitbox_4d": {
+        "op_kind": 6,
+        "nonzero": 64,
+        "latency": {
+          "count": 64,
+          "min_us": 33.0,
+          "p50_us": 50.0,
+          "p95_us": 90.0,
+          "p99_us": 111.0,
+          "max_us": 114.0
+        }
+      },
+      "ai_sre_probe": {
+        "op_kind": 7,
+        "nonzero": 64,
+        "latency": {
+          "count": 64,
+          "min_us": 19.0,
+          "p50_us": 19.0,
+          "p95_us": 23.0,
+          "p99_us": 27.0,
+          "max_us": 646.0
+        }
+      }
+    },
+    "counterfactual_b1_vs_batch": {
+      "b1_threads": 24,
+      "b1_elapsed_s": 5.0,
+      "b1_ops": 2788825,
+      "b1_ops_per_sec": 557758.11,
+      "b1_errors": 0,
+      "b1_batch_lat_us": {
+        "count": 2788825,
+        "min_us": 20.0,
+        "p50_us": 29.0,
+        "p95_us": 85.0,
+        "p99_us": 300.0,
+        "max_us": 49170.0
+      },
+      "batch_speedup_x": 3.03
+    },
+    "ai_sre_outage": {
+      "detected": true,
+      "pre_injection_fp": 0,
+      "inject_ingest_ms": 34.11,
+      "ttd_from_inject_start_ms": 57.41,
+      "ttd_from_inject_done_ms": 23.31,
+      "detect_tick_sql_ms": 19.869,
+      "detect_tick_vec_ms": 0.755,
+      "detect_tick_jsonb_ms": 2.627,
+      "detect_tick_total_ms": 23.258,
+      "root_cause": {
+        "svc": "checkout-api",
+        "region": "us-east-1",
+        "count_5xx": 2002,
+        "avg_latency_us": 42958.8,
+        "max_latency_us": 43999.0
+      },
+      "runbook_doc_id": 7,
+      "runbook_jsonb_id": "rb-007",
+      "jsonb_found": true,
+      "exact_root_cause_match": true,
+      "error": ""
+    }
+  },
+  "encryption_audit": {
+    "total_files": 32,
+    "total_disk_mib": 139.57,
+    "encrypted_columnar_slab_v3_count": 12,
+    "magic_counts": {
+      "blind-jsonb-meta-v1": 1,
+      "blind-doc-store-v1": 1,
+      "object-map-v1": 1,
+      "encrypted-columnar-slab-v1": 1,
+      "parity-stripe-v1": 2,
+      "encrypted-columnar-slab-v3": 12,
+      "encrypted-vector-index-header": 1,
+      "manifest-v1": 2,
+      "empty-sentinel-file": 1,
+      "encrypted-wal-v1": 6,
+      "encrypted-wal-segment": 2
+    },
+    "canary_leak_count": 0,
+    "canary_leaks": [],
+    "entropy_samples": 19,
+    "entropy_min_bpb": 7.9049,
+    "entropy_mean_bpb": 7.9859
+  },
+  "tamper_check": {
+    "ran": true,
+    "file": "slabs/0s/slab_12.bin",
+    "offset": 13010178,
+    "size_bytes": 26020357,
+    "http_status": null,
+    "rejected": true,
+    "detail": "blindcore-api failed: Running scope as unit: bc100x-1797967028975.scope\nFATAL: warm jsonb index 'incidents': SQL execution error: encrypted-columnar-slab-v3 AES-256-GCM authentication failed (column)",
+    "raid6_self_heal": {
+      "ran": true,
+      "parity_present": true,
+      "http_status": null,
+      "parity_repairs": null,
+      "detail": "blindcore-api failed: Running scope as unit: bc100x-1797967026802.scope\nFATAL: warm jsonb index 'incidents': SQL execution error: encrypted-columnar-slab-v3 AES-256-GCM authenticati"
+    }
+  },
+  "overall_pass": true,
+  "terminology_note": "Sanitized public black-box receipt: internal binary paths, slab file extensions, and storage header magic identifiers are mapped to public names (blindcore-api, blindcore-6in1-unified-ring-bench, encrypted-columnar-slab, encrypted-vector-index, encrypted-wal, slabs/0s/slab_12.bin); all numeric measurements are preserved verbatim from the original run."
+}
