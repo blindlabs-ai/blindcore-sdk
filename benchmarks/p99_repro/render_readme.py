@@ -100,7 +100,7 @@ def main() -> int:
         name = w["name"]
         if "DECOR" in name:
             continue
-        bc = w["bc_http_wire_ms"]
+        bc = w.get("bc_http_wire_ms") or w.get("bc_tsv_wire_ms")
         pg = w.get("pg_wire_ms")
         if not pg or g(pg, "p50") is None:
             lines.append(
