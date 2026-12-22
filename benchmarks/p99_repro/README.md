@@ -195,6 +195,86 @@ Sources: `mode2_zero_key_results.json` and `mode2_narrow_waist_results.json` (AM
 - **Flags:** `oram = false`, `ope_used = false`, `plaintext_stored = false`, `external_crypto_audit = false`, `fips_cmvp = false`.
 - **Join partition disclosure:** Full row-level blinded HMAC 3-way equi-join executes for `COUNT(*)`; `SUM(amount)` uses packed Ring-LWE ciphertexts partitioned by blinded `(region_tok, tier_tok, cat_tok)` tokens.
 
+## 7. Wave 7: 6-in-1 Simultaneous Mixed-Load + Security Telemetry + Built-In AI SRE (`4G` cgroup v2)
+
+Sources: `multimodal_6in1_sre_results.json` and black-box client harness `bench_6in1_ai_sre.py`.
+All 6 modalities ran simultaneously against ONE single encrypted `blindcore-api` process
+(AES-256-GCM at rest + RFC 5802 `SCRAM-SHA-256` PGWire v3) on AMD Ryzen 9 3900X (24 logical CPUs,
+kernel `6.18.1-061801-generic`) inside a strict Linux cgroup v2 (`MemoryMax=4G`, `MemorySwapMax=0`,
+`IOAccounting=yes`, `CPUAccounting=yes`). `overall_pass = True`.
+
+- **Co-resident data loaded on one node (`90.24 MiB` total disk, `1,731.52 MiB` peak RAM):**
+  `1,000,000` typed `Int64` `encrypted-columnar-slab-v3` OLAP rows (`9` slabs, `19.61 B/row`, `0.79 s`),
+  `25,000` OLTP rows via TCP PGWire v3 (`1.02 s`), `100,020` encrypted Blind JSONB docs (`65,918,496 B`, `16.62 s`),
+  `32,768 x 64` `i16` Q12 `encrypted-vector-index` vectors (`38 B/rec`, `1,295,116 B` disk, `0.81 s`),
+  and `2,400` streaming `sec_alerts` baseline rows.
+- **Simultaneous storm totals (`30.044 s`, `0` errors across all 6 modalities):**
+  `5,327.47 HTTP/PGWire ops/sec` (`12,691.52 logical ops/sec` counting each command in the 4-cmd RESP2 pipe);
+  `160,060` HTTP/PGWire requests (`381,307` logical ops).
+- **Cgroup v2 receipts:** `peak_total_mib = 1,731.52 MiB` (`42.3%` of `4,096 MiB`), `peak_anon_mib = 1,542.77 MiB`,
+  `peak_file_mib = 155.63 MiB`, `oom_events = 0`, `oom_kill_events = 0`, `swap_strict_zero = True`,
+  `cpu_sec = 184.727 s`, `io_read_mib = 0.00 MiB`, `io_write_mib = 47.08 MiB`.
+- **Encryption & canary audit:** `31` persisted non-log files (`90.24 MiB`), `15/17` slabs `encrypted-columnar-slab-v3`
+  (`2` small slabs `encrypted-columnar-slab-v1`), `1` `encrypted-wal-v1`, `1` `encrypted-vector-index`,
+  `0` plaintext canary leaks across all `3` planted canaries, ciphertext entropy `min = 7.624 bpb`, `mean = 7.963 bpb`.
+
+| Modality | Iso RPS | Iso p50 / p99 (ms) | Iso Errs | Sim RPS | Sim p50 / p99 (ms) | Sim Errs | p99 Ratio | Kept |
+| :--- | ---: | :---: | ---: | ---: | :---: | ---: | ---: | ---: |
+| OLAP (1M `GROUP BY` + `3-Way JOIN`) | 421.5 | 4.682 / 6.778 | 0 | 263.54 | 7.324 / 12.752 | 0 | 1.88x | 62.5% |
+| OLTP (25k PGWire 3R+1W `INSERT`) | 9,467.0 | 0.166 / 8.843 | 0 | 641.06 | 5.686 / 14.041 | 0 | 1.59x | 6.8% |
+| Blind JSONB (100k encrypted docs) | 621.6 | 6.051 / 10.787 | 0 | 325.75 | 11.927 / 20.274 | 0 | 1.88x | 52.4% |
+| Vector ANN (32,768x64 `i16` Q12) | 2,618.8 | 1.464 / 2.161 | 0 | 1,639.18 | 2.277 / 5.494 | 0 | 2.54x | 62.6% |
+| Stream/Pub-Sub (RESP2 4-cmd pipe) | 6,034.0 | 0.565 / 1.193 | 4,397* | 2,454.68 | 1.431 / 4.415 | 0 | 3.70x | 40.7% |
+| AI SRE (4 Hz closed-loop agent) | 4.0 | 2.427 / 3.476 | 0 | 3.26 | 5.573 / 5,782.596** | 0 | 1,663.58x** | 81.5% |
+
+- `*` Phase A isolated RESP (`24,136.0` cmds/s) hit `4,397` intentional HTTP `429` responses from the built-in rate limiter; Phase B (`9,818.73` cmds/s) had `0` errors.
+- `**` Phase B AI SRE median tick was `5.573 ms` (`2.30x` iso p50); the single `5,782.596 ms` p99/max tick overlapped the `2,000`-row outage burst flush into `sec_alerts`.
+- Post-storm serialized 1-writer PGWire `UPDATE` check (`100` ops): `138.03 rps`, `p50 = 6.784 ms`, `p95 = 9.135 ms`, `p99 = 12.084 ms`, `max = 21.577 ms`, `verified = True`.
+
+### Built-In AI SRE Outage Detection (`t = 15.11 s`, Zero Pre-Injection False Positives)
+
+- **Injected fault:** `2,000` rows (`svc = "checkout-api"`, `region = "us-east-1"`, `status = 503`, `latency_us = 42000..49999`) + RESP2 `XADD`/`PUBLISH`.
+- **Detected root cause:** `svc = "checkout-api"`, `region = "us-east-1"`, `count_5xx = 2002`, `avg_latency_us = 42958.8`, `max_latency_us = 43999.0` (`exact_root_cause_match = True`).
+- **Matched runbook:** `runbook_doc_id = 7` (`2.558 ms` vector search) -> `runbook_jsonb_id = "rb-007"` (`jsonb_found = True`, `33.385 ms` encrypted Blind JSONB fetch).
+- **Timing breakdown:** `pre_injection_false_positives = 0`, `ttd_from_inject_done_ms = 45.85 ms` (`< 500 ms` target), `inject_ingest_ms = 5,951.19 ms`, `detect_tick_sql_ms = 5,746.343 ms`, `ttd_from_inject_start_ms = 5,997.04 ms`.
+
+### Transparent Disclosure: 5 Real Systems Findings Uncovered
+
+1. **HTTP JSON uncompacted `3-Way JOIN` OOM:** Ingesting `1M` rows as `50 x 20k` HTTP NDJSON batches coerced numeric columns without specific suffixes to `f64`, hitting `MemoryMax=4G` OOM under 2 concurrent `3-Way JOIN` workers (`2,722.4 ms`, `2,761.8 MiB` RSS solo). Typed `Int64` columnar bulk load cut solo RSS **23.3x** (`118.6 MiB`) and `3-Way JOIN` latency **164x** (`16.6 ms`).
+2. **`AVG(metric_a)` misses the columnar group-by fast path:** On the same `1M` typed table, `COUNT(*), SUM(amount) GROUP BY region` ran in `10.6 ms` (`+5.9 MiB` RSS), while adding `AVG(metric_a)` fell back to row materialization at `787.8 ms` (`+454.5 MiB` RSS).
+3. **Concurrent PGWire `SELECT` + `UPDATE` lock-order deadlock:** Isolated bisect confirmed `4R_0W` (`12,573.6 rps`), `3R_1W_INS_ONLY` (`12,622.4 rps`), and `0R_1W_UPD_INS` (`240.8 rps`) all run with `0` errors, while concurrent `3R_1W_UPD_INS` deadlocked the SQL gateway after `8` ops.
+4. **Concurrent `POST /api/v1/ingest` write-flush stall on `sec_alerts`:** In a 2-modality probe, `2,000`-row ingest finished in `29.21 ms` and SQL detection in `5.29 ms`. Under the full 6-modality storm, `inject_ingest_ms` stretched to `5,951.19 ms` and stalled the overlapping `sec_alerts` read for `5,746.343 ms` (`ttd_from_inject_start_ms = 5,997.04 ms` vs `ttd_from_inject_done_ms = 45.85 ms`).
+5. **Minor header mix (`2/17` small slabs on `encrypted-columnar-slab-v1`):** `15/17` slabs used `encrypted-columnar-slab-v3` AES-256-GCM; `2` small slabs carried `encrypted-columnar-slab-v1` headers (`0` canary leaks across all `31` files; `optimize/sites.tsv` and `optimize/experiments.tsv` are non-table engine config totaling `752 B`).
+
+### Illustrative Single-Node TCO Reference
+
+For a ballpark SaaS comparison, replacing 5 separate managed layers (RDS Postgres HA ~$1,500 + MongoDB Atlas ~$1,500 + Qdrant Cloud ~$800 + Redis Enterprise/Kafka ~$1,400 + Security OLAP/Observability/AI SRE ~$4,800 = ~$10,000/mo) with one 12c/24t 64 GiB NVMe node (~$140/mo) illustrates ~71x lower list-price infrastructure cost (~98.6% savings). Honest boundary: multi-node HA failover, multi-TB retention, and fixing findings 1-4 above are required before replacing a full production HA stack.
+
+## 8. Wave 7: Hierarchical Vacuum Index (`1,048,576` Rows, 10 Workloads)
+
+Source: `hierarchical_vacuum_index_results.json` (`240` iterations, `n_rows = 1,048,576`, exact integer parity `PASS` on `10/10` workloads).
+Compares `Linear` scan vs `Standard 1D Skip-Pyramid` (`64`-byte nodes) vs `Vacuum Tensor Skip-Pyramid`
+(`128`-byte nodes + `16`-byte curvature envelope + `64`-byte leaf residual sidecars; 4D variant uses `128`-byte Hadamard `H4` rotated nodes).
+
+| ID | Workload | Linear (ns) | Skip-1D (ns) | VT (ns) | VT p99 (ns) | vs Linear | vs Skip-1D | VT Nodes / Rows | Mem Skip-1D / VT (KiB) | Parity |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: |
+| W1 | Sorted Selective Range (1%) | 137,153.0 | 1,180.0 | 1,300.0 | 1,310.0 | 105.50x | 0.91x | 194 / 512 | 260.12 / 841.28 | PASS |
+| W2 | Sorted Wide Interior Range (80%) | 139,813.0 | 1,260.0 | 1,400.0 | 1,410.0 | 99.87x | 0.90x | 194 / 512 | 260.12 / 841.28 | PASS |
+| W3 | Disjoint Range (0%) | 141,103.0 | 30.0 | 30.0 | 40.0 | 4,703.43x | 1.00x | 1 / 0 | 260.12 / 841.28 | PASS |
+| W4 | 4-Key Multi-Search IN (k0..k3) | 94,812.0 | 1,510.0 | 1,640.0 | 1,680.0 | 57.81x | 0.92x | 194 / 512 | 260.12 / 841.28 | PASS |
+| W5 | Outlier-Poisoned Range (1% spikes) | 117,612.0 | 510,272.0 | 1,460.0 | 1,480.0 | 80.56x | 349.50x | 194 / 512 | 260.12 / 841.28 | PASS |
+| W6 | Unsorted Multi-Modal Gap (8 bands) | 112,922.0 | 1,060,433.0 | 30.0 | 40.0 | 3,764.07x | 35,347.77x | 1 / 0 | 260.12 / 841.28 | PASS |
+| W7 | Oblique Filter (x0 - x1 via H4) | 1,259,057.0 | 118,112.0 | 300.0 | 310.0 | 4,196.86x | 393.71x | 130 / 0 | 0.00 / 520.25 | PASS |
+| W8 | 2nd-Order VAR/COV (80% range) | 832,308.0 | 832,308.0 | 1,250.0 | 1,270.0 | 665.85x | 665.85x | 194 / 512 | 260.12 / 841.28 | PASS |
+| W9 | AI-SRE Curvature Anomaly Jump | 730,976.0 | 730,976.0 | 350.0 | 360.0 | 2,088.50x | 2,088.50x | 130 / 256 | 0.00 / 841.28 | PASS |
+| W10 | 4D Vector Exact L2 Ball (H4) | 3,628,839.0 | 3,628,839.0 | 1,740.0 | 1,760.0 | 2,085.54x | 2,085.54x | 130 / 256 | 0.00 / 520.25 | PASS |
+
+Notes:
+- **Honest sorted 1D tradeoff:** On clean sorted 1D queries (W1, W2, W4), the 128-byte node adds `120-140 ns` over the 64-byte Standard 1D Skip-Pyramid (`0.90x-0.92x` vs Skip-1D, `57.81x-105.50x` vs Linear).
+- **Multi-modal / higher-order wins:** On W5-W10, Vacuum Tensor Skip-Pyramid delivers `349.50x - 35,347.77x` speedups over Standard 1D Skip-Pyramid (`80.56x - 4,196.86x` over Linear) with `0` outlier rows scanned and exact integer parity.
+- **Memory overhead:** `841.28 KiB` over `8,192 KiB` raw `i64` column (`10.3%`); 4D variant is `520.25 KiB` over `32,768 KiB` raw 4D tuples (`1.6%`).
+- **Baseline semantics:** In W7, the Skip-1D column measures a pre-computed `x0 - x1` linear scan (1D axis-aligned envelopes cannot prune oblique predicates). In W8-W10, the 1D pyramid lacks 2nd-order moments and `H4` envelopes and falls back to full scan.
+
 ## Quick Start
 
 ```bash
@@ -204,6 +284,9 @@ rustc -O --edition 2021 gen_1tb.rs -o gen_1tb
 # Run 1B/1TB cgroup v2 ClickHouse baseline and BlindCore head-to-head
 BENCH_WORK_ROOT=/tmp/bench_1tb CLICKHOUSE_BIN=/path/to/clickhouse GEN_1TB_BIN=./gen_1tb python3 bench_ch_1tb.py --help
 BENCH_WORK_ROOT=/tmp/bench_1tb BLINDCORE_BULK_BIN=/path/to/blindcore-bulk-load BLINDCORE_API_BIN=/path/to/blindcore-api python3 bench_bc_1tb.py --help
+
+# Run Wave 7 black-box 6-in-1 simultaneous mixed-load + AI SRE client harness
+BLINDCORE_URL=http://127.0.0.1:18095 BLINDCORE_PG_PORT=15495 BLINDCORE_TOKEN=your-token python3 bench_6in1_ai_sre.py --help
 
 # Run PostgreSQL 16.15 pg_trgm + hard-shapes parity suite
 python3 run_pg16_parity.py --blindcore-bin /path/to/blindcore-api

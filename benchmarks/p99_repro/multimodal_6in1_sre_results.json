@@ -1,0 +1,513 @@
+{
+  "host": {
+    "cpu_model": "AMD Ryzen 9 3900X 12-Core Processor",
+    "logical_cpus": 24,
+    "kernel": "6.18.1-061801-generic",
+    "api_bin": "blindcore-api",
+    "api_sha256": "0adde4b34393a45b34b27ac1c89b301cfa1c301a73587c44cd7a9c7e6c3c72b7",
+    "aead_key_sha256_16": "8d836f220adfbdab",
+    "cgroup_spec": "systemd-run --scope -p MemoryMax=4G -p MemorySwapMax=0 -p IOAccounting=yes -p CPUAccounting=yes"
+  },
+  "config": {
+    "olap_rows": 1000000,
+    "oltp_rows": 25000,
+    "jsonb_docs": 100000,
+    "vec_docs": 32768,
+    "vec_dim": 64,
+    "iso_secs": 10.0,
+    "sim_secs": 30.0,
+    "inject_at": 15.0,
+    "keep_data": false
+  },
+  "load": {
+    "olap": {
+      "rows_ingested": 1000000,
+      "slabs": 9,
+      "loader_elapsed_ms": 699,
+      "wall_s": 0.79,
+      "bulk_cgroup": {
+        "memory_max_bytes": 4294967296,
+        "memory_swap_max_bytes": 0,
+        "swap_strict_zero": true,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "peak_total_mib": 325.88,
+        "peak_anon_mib": 322.32,
+        "peak_file_mib": 18.72,
+        "peak_swap_bytes": 0,
+        "cpu_sec": 2.242,
+        "io_read_mib": 0.0,
+        "io_write_mib": 18.72,
+        "samples": 8
+      },
+      "gb_group_count": 10,
+      "j3_group_count": 250,
+      "encrypted_slab_ingested_bytes": 19613289,
+      "bytes_per_row_encrypted_slab": 19.61
+    },
+    "oltp": {
+      "rows_loaded": 25000,
+      "wall_s": 1.02
+    },
+    "jsonb": {
+      "docs_ingested": 100020,
+      "encrypted_bytes_ingested": 65918496,
+      "wall_s": 16.62,
+      "verify_contains_matched": 50
+    },
+    "vec": {
+      "docs": 32768,
+      "dim": 64,
+      "payload_bytes": 12146539,
+      "rec_bytes": 38,
+      "disk_bytes": 1295116,
+      "router_bytes": 4224,
+      "codebook_bytes": 45056,
+      "wall_s": 0.81
+    },
+    "sec_alerts_baseline_rows": 2400,
+    "cgroup": {
+      "memory_max_bytes": 4294967296,
+      "memory_swap_max_bytes": 0,
+      "swap_strict_zero": true,
+      "oom_events": 0,
+      "oom_kill_events": 0,
+      "peak_total_mib": 929.18,
+      "peak_anon_mib": 795.7,
+      "peak_file_mib": 132.45,
+      "peak_swap_bytes": 0,
+      "cpu_sec": 57.393,
+      "io_read_mib": 0.0,
+      "io_write_mib": 219.61,
+      "samples": 74
+    }
+  },
+  "phase_a_isolated": {
+    "olap": {
+      "workers": 2,
+      "latency": {
+        "count": 4215,
+        "min_ms": 3.279,
+        "p50_ms": 4.682,
+        "p95_ms": 5.888,
+        "p99_ms": 6.778,
+        "max_ms": 9.687,
+        "mean_ms": 4.767
+      },
+      "rps": 421.5,
+      "errors": 0,
+      "sample_errors": [],
+      "elapsed_s": 10.054,
+      "cgroup": {
+        "memory_max_bytes": 4294967296,
+        "memory_swap_max_bytes": 0,
+        "swap_strict_zero": true,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "peak_total_mib": 991.38,
+        "peak_anon_mib": 858.99,
+        "peak_file_mib": 118.52,
+        "peak_swap_bytes": 0,
+        "cpu_sec": 55.77,
+        "io_read_mib": 0.0,
+        "io_write_mib": 4.91,
+        "samples": 100
+      }
+    },
+    "oltp": {
+      "workers": 4,
+      "latency": {
+        "count": 94670,
+        "min_ms": 0.047,
+        "p50_ms": 0.166,
+        "p95_ms": 0.438,
+        "p99_ms": 8.843,
+        "max_ms": 62.215,
+        "mean_ms": 0.421
+      },
+      "rps": 9467.0,
+      "errors": 0,
+      "sample_errors": [],
+      "elapsed_s": 10.033,
+      "cgroup": {
+        "memory_max_bytes": 4294967296,
+        "memory_swap_max_bytes": 0,
+        "swap_strict_zero": true,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "peak_total_mib": 1014.1,
+        "peak_anon_mib": 883.94,
+        "peak_file_mib": 118.7,
+        "peak_swap_bytes": 0,
+        "cpu_sec": 8.091,
+        "io_read_mib": 0.0,
+        "io_write_mib": 4.28,
+        "samples": 100
+      }
+    },
+    "jsonb": {
+      "workers": 4,
+      "latency": {
+        "count": 6216,
+        "min_ms": 2.972,
+        "p50_ms": 6.051,
+        "p95_ms": 8.498,
+        "p99_ms": 10.787,
+        "max_ms": 33.632,
+        "mean_ms": 6.45
+      },
+      "rps": 621.6,
+      "errors": 0,
+      "sample_errors": [],
+      "elapsed_s": 10.058,
+      "cgroup": {
+        "memory_max_bytes": 4294967296,
+        "memory_swap_max_bytes": 0,
+        "swap_strict_zero": true,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "peak_total_mib": 1014.39,
+        "peak_anon_mib": 883.94,
+        "peak_file_mib": 118.7,
+        "peak_swap_bytes": 0,
+        "cpu_sec": 10.697,
+        "io_read_mib": 0.0,
+        "io_write_mib": 0.0,
+        "samples": 101
+      }
+    },
+    "vec": {
+      "workers": 4,
+      "latency": {
+        "count": 26188,
+        "min_ms": 0.437,
+        "p50_ms": 1.464,
+        "p95_ms": 1.913,
+        "p99_ms": 2.161,
+        "max_ms": 14.255,
+        "mean_ms": 1.533
+      },
+      "rps": 2618.8,
+      "errors": 0,
+      "sample_errors": [],
+      "elapsed_s": 10.072,
+      "cgroup": {
+        "memory_max_bytes": 4294967296,
+        "memory_swap_max_bytes": 0,
+        "swap_strict_zero": true,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "peak_total_mib": 1014.39,
+        "peak_anon_mib": 884.34,
+        "peak_file_mib": 118.7,
+        "peak_swap_bytes": 0,
+        "cpu_sec": 11.047,
+        "io_read_mib": 0.0,
+        "io_write_mib": 0.0,
+        "samples": 100
+      }
+    },
+    "resp": {
+      "workers": 4,
+      "latency": {
+        "count": 60340,
+        "min_ms": 0.153,
+        "p50_ms": 0.565,
+        "p95_ms": 0.943,
+        "p99_ms": 1.193,
+        "max_ms": 3.568,
+        "mean_ms": 0.591
+      },
+      "rps": 6034.0,
+      "resp_cmds_per_sec": 24136.0,
+      "total_resp_cmds": 241360,
+      "errors": 4397,
+      "sample_errors": [
+        [
+          429,
+          "{\"error\":\"membrane rate limit exceeded\"}\n"
+        ],
+        [
+          429,
+          "{\"error\":\"membrane rate limit exceeded\"}\n"
+        ],
+        [
+          429,
+          "{\"error\":\"membrane rate limit exceeded\"}\n"
+        ]
+      ],
+      "elapsed_s": 10.062,
+      "cgroup": {
+        "memory_max_bytes": 4294967296,
+        "memory_swap_max_bytes": 0,
+        "swap_strict_zero": true,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "peak_total_mib": 1015.73,
+        "peak_anon_mib": 885.31,
+        "peak_file_mib": 118.7,
+        "peak_swap_bytes": 0,
+        "cpu_sec": 5.122,
+        "io_read_mib": 0.0,
+        "io_write_mib": 0.0,
+        "samples": 95
+      }
+    },
+    "ai_sre": {
+      "workers": 1,
+      "poll_interval_ms": 250,
+      "latency": {
+        "count": 40,
+        "min_ms": 2.347,
+        "p50_ms": 2.427,
+        "p95_ms": 2.585,
+        "p99_ms": 3.476,
+        "max_ms": 3.476,
+        "mean_ms": 2.485
+      },
+      "rps": 4.0,
+      "false_positives": 0,
+      "full_3step_est_ms": 5.216,
+      "vec_probe_ms": 0.721,
+      "jsonb_probe_ms": 2.068,
+      "errors": 0,
+      "sample_errors": [],
+      "elapsed_s": 10.003,
+      "cgroup": {
+        "memory_max_bytes": 4294967296,
+        "memory_swap_max_bytes": 0,
+        "swap_strict_zero": true,
+        "oom_events": 0,
+        "oom_kill_events": 0,
+        "peak_total_mib": 1015.73,
+        "peak_anon_mib": 885.56,
+        "peak_file_mib": 118.7,
+        "peak_swap_bytes": 0,
+        "cpu_sec": 0.095,
+        "io_read_mib": 0.0,
+        "io_write_mib": 0.0,
+        "samples": 100
+      }
+    },
+    "oltp_serialized_update_check": {
+      "ops": 100,
+      "rps": 138.03,
+      "latency": {
+        "count": 100,
+        "min_ms": 6.533,
+        "p50_ms": 6.784,
+        "p95_ms": 9.135,
+        "p99_ms": 12.084,
+        "max_ms": 21.577,
+        "mean_ms": 7.245
+      },
+      "verified": true
+    }
+  },
+  "phase_b_simultaneous": {
+    "duration_s": 30.044,
+    "cgroup": {
+      "memory_max_bytes": 4294967296,
+      "memory_swap_max_bytes": 0,
+      "swap_strict_zero": true,
+      "oom_events": 0,
+      "oom_kill_events": 0,
+      "peak_total_mib": 1731.52,
+      "peak_anon_mib": 1542.77,
+      "peak_file_mib": 155.63,
+      "peak_swap_bytes": 0,
+      "cpu_sec": 184.727,
+      "io_read_mib": 0.0,
+      "io_write_mib": 47.08,
+      "samples": 240
+    },
+    "olap": {
+      "workers": 2,
+      "latency": {
+        "count": 7918,
+        "min_ms": 3.906,
+        "p50_ms": 7.324,
+        "p95_ms": 10.744,
+        "p99_ms": 12.752,
+        "max_ms": 30.215,
+        "mean_ms": 7.587
+      },
+      "rps": 263.54,
+      "errors": 0,
+      "sample_errors": []
+    },
+    "oltp": {
+      "workers": 4,
+      "latency": {
+        "count": 19260,
+        "min_ms": 0.122,
+        "p50_ms": 5.686,
+        "p95_ms": 12.061,
+        "p99_ms": 14.041,
+        "max_ms": 307.153,
+        "mean_ms": 6.229
+      },
+      "rps": 641.06,
+      "errors": 0,
+      "sample_errors": []
+    },
+    "jsonb": {
+      "workers": 4,
+      "latency": {
+        "count": 9787,
+        "min_ms": 4.726,
+        "p50_ms": 11.927,
+        "p95_ms": 16.723,
+        "p99_ms": 20.274,
+        "max_ms": 54.148,
+        "mean_ms": 12.252
+      },
+      "rps": 325.75,
+      "errors": 0,
+      "sample_errors": []
+    },
+    "vec": {
+      "workers": 4,
+      "latency": {
+        "count": 49248,
+        "min_ms": 0.475,
+        "p50_ms": 2.277,
+        "p95_ms": 4.234,
+        "p99_ms": 5.494,
+        "max_ms": 12.813,
+        "mean_ms": 2.434
+      },
+      "rps": 1639.18,
+      "errors": 0,
+      "sample_errors": []
+    },
+    "resp": {
+      "workers": 4,
+      "latency": {
+        "count": 73749,
+        "min_ms": 0.169,
+        "p50_ms": 1.431,
+        "p95_ms": 3.212,
+        "p99_ms": 4.415,
+        "max_ms": 9.179,
+        "mean_ms": 1.605
+      },
+      "rps": 2454.68,
+      "errors": 0,
+      "sample_errors": [],
+      "resp_cmds_per_sec": 9818.73,
+      "total_resp_cmds": 294996
+    },
+    "ai_sre": {
+      "workers": 1,
+      "poll_interval_ms": 250,
+      "latency": {
+        "count": 98,
+        "min_ms": 3.021,
+        "p50_ms": 5.573,
+        "p95_ms": 32.387,
+        "p99_ms": 5782.596,
+        "max_ms": 5782.596,
+        "mean_ms": 71.501
+      },
+      "rps": 3.26,
+      "errors": 0,
+      "sample_errors": []
+    },
+    "aggregate_http_pg_ops_per_sec": 5327.47,
+    "aggregate_logical_events_per_sec": 12691.52
+  },
+  "isolation_ratios": {
+    "olap": {
+      "p50_ratio": 1.56,
+      "p99_ratio": 1.88,
+      "throughput_retention_pct": 62.5
+    },
+    "oltp": {
+      "p50_ratio": 34.25,
+      "p99_ratio": 1.59,
+      "throughput_retention_pct": 6.8
+    },
+    "jsonb": {
+      "p50_ratio": 1.97,
+      "p99_ratio": 1.88,
+      "throughput_retention_pct": 52.4
+    },
+    "vec": {
+      "p50_ratio": 1.56,
+      "p99_ratio": 2.54,
+      "throughput_retention_pct": 62.6
+    },
+    "resp": {
+      "p50_ratio": 2.53,
+      "p99_ratio": 3.7,
+      "throughput_retention_pct": 40.7
+    },
+    "ai_sre": {
+      "p50_ratio": 2.3,
+      "p99_ratio": 1663.58,
+      "throughput_retention_pct": 81.5
+    }
+  },
+  "ai_sre_outage_test": {
+    "detected": true,
+    "pre_injection_false_positives": 0,
+    "inject_ingest_ms": 5951.19,
+    "ttd_from_inject_start_ms": 5997.04,
+    "ttd_from_inject_done_ms": 45.85,
+    "detect_tick_total_ms": 5782.596,
+    "detect_tick_sql_ms": 5746.343,
+    "detect_tick_vec_ms": 2.558,
+    "detect_tick_jsonb_ms": 33.385,
+    "root_cause": {
+      "svc": "checkout-api",
+      "region": "us-east-1",
+      "count_5xx": 2002,
+      "avg_latency_us": 42958.8,
+      "max_latency_us": 43999.0
+    },
+    "runbook_doc_id": 7,
+    "runbook_jsonb_id": "rb-007",
+    "jsonb_found": true,
+    "exact_root_cause_match": true
+  },
+  "encryption_audit": {
+    "total_data_files": 31,
+    "total_disk_bytes": 94621541,
+    "total_disk_mib": 90.24,
+    "magic_counts": {
+      "blind-jsonb-meta-v1": 1,
+      "blind-doc-store-v1": 1,
+      "object-map-v1": 1,
+      "encrypted-columnar-slab-v1": 2,
+      "parity-stripe-v1": 2,
+      "encrypted-columnar-slab-v3": 15,
+      "encrypted-vector-index-header": 1,
+      "manifest-v1": 2,
+      "empty-sentinel-file": 1,
+      "encrypted-wal-v1": 1,
+      "encrypted-wal-segment": 2
+    },
+    "non_table_config_files": [
+      {
+        "file": "optimize/experiments.tsv",
+        "bytes": 360
+      },
+      {
+        "file": "optimize/sites.tsv",
+        "bytes": 392
+      }
+    ],
+    "canary_leak_count": 0,
+    "canary_leaks": [],
+    "entropy_samples": 18,
+    "entropy_min_bpb": 7.624,
+    "entropy_mean_bpb": 7.963,
+    "encrypted_slab_count": 17,
+    "encrypted_columnar_slab_v3_count": 15,
+    "encrypted_wal_count": 1,
+    "encrypted_vector_index_count": 1
+  },
+  "overall_pass": true,
+  "terminology_note": "Sanitized public black-box receipt: internal binary path and storage header magic identifiers are mapped to public names (blindcore-api, encrypted-columnar-slab, encrypted-vector-index, encrypted-wal); all numeric measurements are preserved verbatim from the original run."
+}
