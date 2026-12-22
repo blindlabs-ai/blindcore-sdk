@@ -92,6 +92,13 @@ export interface AkashaRuntime {
   decompressZrans(wire: BytesInput, maxBytes?: number): Promise<Uint8Array>;
   compressWithZrans(payload: BytesInput, flags?: number): Promise<SealedWireResult>;
   decompressWithZrans(wire: BytesInput): Promise<AgqlFrame>;
+  sealSecretAndUntrusted(secret: BytesInput, untrusted: BytesInput, opts?: { profile?: number | string; nonceSeed?: number | bigint | [number, number] }): Promise<Uint8Array>;
+  openZpe2Pair(wire: BytesInput, maxBytes?: number): Promise<{ secret: Uint8Array; untrusted: Uint8Array }>;
+  setTunnelDomain(domainLo: number, domainHi?: number): Promise<void>;
+  domainTunnelEncode(domainLo: number, domainHi: number, payload: BytesInput): Promise<Uint8Array>;
+  domainTunnelDecode(wire: BytesInput, maxBytes?: number): Promise<Uint8Array>;
+  sealEnvelopeZpe2(secret: BytesInput, untrusted: BytesInput, aesKey: CryptoKey, aad?: BytesInput, opts?: { profile?: number | string; nonceSeed?: number | bigint | [number, number]; flags?: number }): Promise<SealedWireResult>;
+  unsealEnvelopeZpe2(wire: BytesInput, aesKey: CryptoKey, aad?: BytesInput, maxBytes?: number): Promise<{ secret: Uint8Array; untrusted: Uint8Array }>;
   sealEnvelope(payload: BytesInput, aesKey: CryptoKey, aad?: BytesInput, flags?: number): Promise<SealedWireResult>;
   unsealEnvelope(wire: BytesInput, aesKey: CryptoKey, aad?: BytesInput): Promise<AgqlFrame>;
   readonly CodecTag: CodecTagMap;
@@ -361,6 +368,13 @@ export function compressZrans(payload: BytesInput, opts?: ZransProfile | { profi
 export function decompressZrans(wire: BytesInput, maxBytes?: number): Promise<Uint8Array>;
 export function compressWithZrans(payload: BytesInput, flags?: number): Promise<SealedWireResult>;
 export function decompressWithZrans(wire: BytesInput): Promise<AgqlFrame>;
+export function sealSecretAndUntrusted(secret: BytesInput, untrusted: BytesInput, opts?: { profile?: number | string; nonceSeed?: number | bigint | [number, number] }): Promise<Uint8Array>;
+export function openZpe2Pair(wire: BytesInput, maxBytes?: number): Promise<{ secret: Uint8Array; untrusted: Uint8Array }>;
+export function setTunnelDomain(domainLo: number, domainHi?: number): Promise<void>;
+export function domainTunnelEncode(domainLo: number, domainHi: number, payload: BytesInput): Promise<Uint8Array>;
+export function domainTunnelDecode(wire: BytesInput, maxBytes?: number): Promise<Uint8Array>;
+export function sealEnvelopeZpe2(secret: BytesInput, untrusted: BytesInput, aesKey: CryptoKey, aad?: BytesInput, opts?: { profile?: number | string; nonceSeed?: number | bigint | [number, number]; flags?: number }): Promise<SealedWireResult>;
+export function unsealEnvelopeZpe2(wire: BytesInput, aesKey: CryptoKey, aad?: BytesInput, maxBytes?: number): Promise<{ secret: Uint8Array; untrusted: Uint8Array }>;
 export function sealEnvelope(payload: BytesInput, aesKey: CryptoKey, aad?: BytesInput, flags?: number): Promise<SealedWireResult>;
 export function unsealEnvelope(wire: BytesInput, aesKey: CryptoKey, aad?: BytesInput): Promise<AgqlFrame>;
 export function createBlindClient(opts: BlindClientOptions, ak?: AkashaRuntime): BlindClient;

@@ -38,6 +38,7 @@ const _akasha = (() => {
   var AKASHA_BUS_NAME = "maat-akasha";
   var ZRANS_WASM_URL = "/cdn/zero_rans_bytes.wasm";
   var ZRANS_FALLBACK_URL = "/shared/mesh/v1/zero_rans_bytes.wasm?v=1";
+  var PINNED_ZRANS_WASM_SHA256 = "4b9b2867913169c7040402ceab01288ae2322f21a0c7517cb1cda42eacce5e2c";
   var zransConfig = {
     enabled: true,
     url: _bundledZransUrl || ZRANS_WASM_URL,
@@ -45,7 +46,8 @@ const _akasha = (() => {
     secondaryFallbackUrl: ZRANS_FALLBACK_URL,
     bytes: null,
     profile: "max_ratio",
-    customUrl: false
+    customUrl: false,
+    expectedSha256: PINNED_ZRANS_WASM_SHA256
   };
   var zransLoaded = false;
   var zransSource = "none";
@@ -198,6 +200,9 @@ const _akasha = (() => {
     if (typeof cfg.fallbackUrl === "string") zransConfig.fallbackUrl = cfg.fallbackUrl.trim();
     if (cfg.bytes !== undefined) zransConfig.bytes = cfg.bytes ? toU8(cfg.bytes) : null;
     if (cfg.profile !== undefined) zransConfig.profile = normalizeZransProfile(cfg.profile);
+    if (typeof cfg.expectedSha256 === "string" && cfg.expectedSha256.trim()) {
+      zransConfig.expectedSha256 = cfg.expectedSha256.trim().toLowerCase();
+    }
     zransPromise = null;
     zransLoaded = false;
     zransSource = "none";
@@ -210,14 +215,33 @@ const _akasha = (() => {
       loaded: Boolean(zransLoaded),
       url: zransConfig.url,
       source: zransSource,
-      profile: zransConfig.profile
+      profile: zransConfig.profile,
+      expectedSha256: zransConfig.expectedSha256
     });
+  }
+
+  async function verifyZransSha256(rawBytes) {
+    var expected = zransConfig.expectedSha256;
+    if (!expected) return false;
+    var subtle = typeof crypto !== "undefined" && crypto.subtle ? crypto.subtle : null;
+    if (!subtle) return false;
+    var u8 = toU8(rawBytes);
+    var dig = new Uint8Array(await subtle.digest("SHA-256", u8));
+    var hex = "";
+    for (var i = 0; i < dig.length; i++) hex += dig[i].toString(16).padStart(2, "0");
+    if (hex.length !== expected.length) return false;
+    var diff = 0;
+    for (var j = 0; j < hex.length; j++) diff |= hex.charCodeAt(j) ^ expected.charCodeAt(j);
+    return diff === 0;
   }
 
   async function instantiateZransBytes(rawBytes, label) {
     try {
-      var inst = (await WebAssembly.instantiate(toU8(rawBytes), {})).instance;
-      var ex = inst && inst.exports && inst.exports.zrb_version() === 1 ? inst.exports : null;
+      var u8 = toU8(rawBytes);
+      if (!(await verifyZransSha256(u8))) return null;
+      var inst = (await WebAssembly.instantiate(u8, {})).instance;
+      var ver = inst && inst.exports && typeof inst.exports.zrb_version === "function" ? inst.exports.zrb_version() : 0;
+      var ex = ver >= 1 && ver <= 4 ? inst.exports : null;
       if (ex) {
         zransLoaded = true;
         zransSource = label;
@@ -249,22 +273,8 @@ const _akasha = (() => {
     try {
       var resp = await fetch(url, { credentials: "same-origin" });
       if (!resp.ok) return null;
-      var inst = null;
-      if (WebAssembly.instantiateStreaming) {
-        try {
-          inst = (await WebAssembly.instantiateStreaming(resp.clone(), {})).instance;
-        } catch (_e1) {
-          inst = (await WebAssembly.instantiate(await resp.arrayBuffer(), {})).instance;
-        }
-      } else {
-        inst = (await WebAssembly.instantiate(await resp.arrayBuffer(), {})).instance;
-      }
-      var ex = inst && inst.exports && inst.exports.zrb_version() === 1 ? inst.exports : null;
-      if (ex) {
-        zransLoaded = true;
-        zransSource = label || "url";
-      }
-      return ex;
+      var buf = new Uint8Array(await resp.arrayBuffer());
+      return await instantiateZransBytes(buf, label || "url");
     } catch (_e2) {
       return null;
     }
@@ -419,6 +429,192 @@ const _akasha = (() => {
       ex.zrb_free(inPtr, outer.payload.length);
       ex.zrb_free(outPtr, outer.origLen);
     }
+  }
+
+  function zransNoncePair(nonceSeed) {
+    if (Array.isArray(nonceSeed) || ArrayBuffer.isView(nonceSeed)) {
+      return [(nonceSeed[0] || 0) >>> 0, (nonceSeed[1] || 0) >>> 0];
+    }
+    if (typeof nonceSeed === "bigint") {
+      return [Number(nonceSeed & 0xffffffffn) >>> 0, Number((nonceSeed >> 32n) & 0xffffffffn) >>> 0];
+    }
+    if (typeof nonceSeed === "number") {
+      return [nonceSeed >>> 0, Math.floor(nonceSeed / 4294967296) >>> 0];
+    }
+    var rnd = new Uint32Array(2);
+    if (globalThis.crypto && typeof globalThis.crypto.getRandomValues === "function") {
+      globalThis.crypto.getRandomValues(rnd);
+    }
+    return [rnd[0] >>> 0, rnd[1] >>> 0];
+  }
+
+  async function sealSecretAndUntrusted(secret, untrusted, opts) {
+    var sec = toU8(secret);
+    var untr = toU8(untrusted);
+    var ex = await loadZransExports();
+    if (!ex || typeof ex.zrb_seal_secret_and_untrusted !== "function") {
+      throw new Error("zero_rans_abi_v4_unavailable");
+    }
+    var o = opts && typeof opts === "object" ? opts : {};
+    var pcode = o.profile !== undefined ? zransProfileCode(o.profile) : 2;
+    var pair = zransNoncePair(o.nonceSeed);
+    var totalLen = sec.length + untr.length;
+    var outCap = typeof ex.zrb_max_compressed_len === "function"
+      ? ex.zrb_max_compressed_len(totalLen) + 128
+      : (totalLen + ZRANS_HEADROOM);
+    var secPtr = ex.zrb_alloc(sec.length);
+    var untrPtr = ex.zrb_alloc(untr.length);
+    var outPtr = ex.zrb_alloc(outCap);
+    if (!secPtr || !untrPtr || !outPtr) {
+      if (secPtr) ex.zrb_free(secPtr, sec.length);
+      if (untrPtr) ex.zrb_free(untrPtr, untr.length);
+      if (outPtr) ex.zrb_free(outPtr, outCap);
+      throw new Error("zero_rans_oom");
+    }
+    try {
+      if (sec.length > 0) new Uint8Array(ex.memory.buffer, secPtr, sec.length).set(sec);
+      if (untr.length > 0) new Uint8Array(ex.memory.buffer, untrPtr, untr.length).set(untr);
+      var n = ex.zrb_seal_secret_and_untrusted(
+        secPtr, sec.length, untrPtr, untr.length, outPtr, outCap, pcode, pair[0], pair[1]
+      );
+      if (n <= 0) throw new Error("zero_rans_zpe2_seal_failed:" + n);
+      return new Uint8Array(ex.memory.buffer, outPtr, n).slice();
+    } finally {
+      ex.zrb_free(secPtr, sec.length);
+      ex.zrb_free(untrPtr, untr.length);
+      ex.zrb_free(outPtr, outCap);
+    }
+  }
+
+  async function openZpe2Pair(wire, maxBytes) {
+    var raw = toU8(wire);
+    if (raw.length === 0) throw new Error("zero_rans_empty_wire");
+    var ex = await loadZransExports();
+    if (!ex || typeof ex.zrb_open_zpe2_pair !== "function") {
+      throw new Error("zero_rans_abi_v4_unavailable");
+    }
+    var limit = typeof maxBytes === "number" && maxBytes > 0 ? maxBytes : MAX_DECODED_BYTES;
+    var inPtr = ex.zrb_alloc(raw.length);
+    if (!inPtr) throw new Error("zero_rans_oom");
+    var secOutPtr = 0;
+    var untrOutPtr = 0;
+    var secLenPtr = 0;
+    var totalLen = 0;
+    try {
+      new Uint8Array(ex.memory.buffer, inPtr, raw.length).set(raw);
+      totalLen = ex.zrb_decompressed_len(inPtr, raw.length);
+      if (totalLen < 0) throw new Error("zero_rans_invalid_zpe2_header");
+      if (totalLen > limit) throw new Error("zero_rans_decoded_len_exceeds_max");
+      secOutPtr = ex.zrb_alloc(totalLen);
+      untrOutPtr = ex.zrb_alloc(totalLen);
+      secLenPtr = ex.zrb_alloc(4);
+      if (!secOutPtr || !untrOutPtr || !secLenPtr) throw new Error("zero_rans_oom");
+      var untrLen = ex.zrb_open_zpe2_pair(
+        inPtr, raw.length, secOutPtr, totalLen, untrOutPtr, totalLen, secLenPtr
+      );
+      if (untrLen < 0) throw new Error("zero_rans_zpe2_open_failed:" + untrLen);
+      var secLen = new DataView(ex.memory.buffer, secLenPtr, 4).getUint32(0, true);
+      if (secLen + untrLen !== totalLen) throw new Error("zero_rans_zpe2_len_mismatch");
+      return {
+        secret: new Uint8Array(ex.memory.buffer, secOutPtr, secLen).slice(),
+        untrusted: new Uint8Array(ex.memory.buffer, untrOutPtr, untrLen).slice()
+      };
+    } finally {
+      ex.zrb_free(inPtr, raw.length);
+      if (secOutPtr) ex.zrb_free(secOutPtr, totalLen);
+      if (untrOutPtr) ex.zrb_free(untrOutPtr, totalLen);
+      if (secLenPtr) ex.zrb_free(secLenPtr, 4);
+    }
+  }
+
+  async function setTunnelDomain(domainLo, domainHi) {
+    var ex = await loadZransExports();
+    if (!ex || typeof ex.zrb_tunnel_set_domain !== "function") {
+      throw new Error("zero_rans_abi_v4_unavailable");
+    }
+    ex.zrb_tunnel_set_domain(domainLo >>> 0, (domainHi || 0) >>> 0);
+  }
+
+  async function domainTunnelEncode(domainLo, domainHi, payload) {
+    var raw = toU8(payload);
+    var ex = await loadZransExports();
+    if (!ex || typeof ex.zrb_domain_tunnel_encode !== "function") {
+      throw new Error("zero_rans_abi_v4_unavailable");
+    }
+    var outCap = raw.length + ZRANS_HEADROOM;
+    var inPtr = ex.zrb_alloc(raw.length);
+    var outPtr = ex.zrb_alloc(outCap);
+    if (!inPtr || !outPtr) {
+      if (inPtr) ex.zrb_free(inPtr, raw.length);
+      if (outPtr) ex.zrb_free(outPtr, outCap);
+      throw new Error("zero_rans_oom");
+    }
+    try {
+      if (raw.length > 0) new Uint8Array(ex.memory.buffer, inPtr, raw.length).set(raw);
+      var n = ex.zrb_domain_tunnel_encode(domainLo >>> 0, (domainHi || 0) >>> 0, inPtr, raw.length, outPtr, outCap);
+      if (n <= 0) throw new Error("zero_rans_domain_tunnel_encode_failed:" + n);
+      return new Uint8Array(ex.memory.buffer, outPtr, n).slice();
+    } finally {
+      ex.zrb_free(inPtr, raw.length);
+      ex.zrb_free(outPtr, outCap);
+    }
+  }
+
+  async function domainTunnelDecode(wire, maxBytes) {
+    var raw = toU8(wire);
+    if (raw.length === 0) throw new Error("zero_rans_empty_wire");
+    var ex = await loadZransExports();
+    if (!ex || typeof ex.zrb_domain_tunnel_decode !== "function") {
+      throw new Error("zero_rans_abi_v4_unavailable");
+    }
+    var cap = typeof maxBytes === "number" && maxBytes > 0 ? maxBytes : MAX_DECODED_BYTES;
+    var inPtr = ex.zrb_alloc(raw.length);
+    var outPtr = ex.zrb_alloc(cap);
+    if (!inPtr || !outPtr) {
+      if (inPtr) ex.zrb_free(inPtr, raw.length);
+      if (outPtr) ex.zrb_free(outPtr, cap);
+      throw new Error("zero_rans_oom");
+    }
+    try {
+      new Uint8Array(ex.memory.buffer, inPtr, raw.length).set(raw);
+      var n = ex.zrb_domain_tunnel_decode(inPtr, raw.length, outPtr, cap);
+      if (n < 0) throw new Error("zero_rans_domain_tunnel_decode_failed:" + n);
+      return new Uint8Array(ex.memory.buffer, outPtr, n).slice();
+    } finally {
+      ex.zrb_free(inPtr, raw.length);
+      ex.zrb_free(outPtr, cap);
+    }
+  }
+
+  async function sealEnvelopeZpe2(secret, untrusted, aesKey, aad, opts) {
+    var subtle = globalThis.crypto && globalThis.crypto.subtle;
+    if (!subtle) throw new Error("webcrypto_unavailable");
+    var zpe2 = await sealSecretAndUntrusted(secret, untrusted, opts);
+    var iv = new Uint8Array(GCM_IV_BYTES);
+    globalThis.crypto.getRandomValues(iv);
+    var alg = aad ? { name: "AES-GCM", iv: iv, additionalData: toU8(aad) } : { name: "AES-GCM", iv: iv };
+    var ct = new Uint8Array(await subtle.encrypt(alg, aesKey, zpe2));
+    var body = new Uint8Array(GCM_IV_BYTES + ct.length);
+    body.set(iv, 0);
+    body.set(ct, GCM_IV_BYTES);
+    return {
+      wire: packAgqlFrame(CODEC_E2EE_SEALED, (opts && opts.flags) || 0, zpe2.length, body),
+      stage: "zpe2-crime-shield+aes-256-gcm"
+    };
+  }
+
+  async function unsealEnvelopeZpe2(wire, aesKey, aad, maxBytes) {
+    var subtle = globalThis.crypto && globalThis.crypto.subtle;
+    if (!subtle) throw new Error("webcrypto_unavailable");
+    var env = decodeAgqlFrame(wire);
+    if (env.codec !== CODEC_E2EE_SEALED || env.payload.length < GCM_MIN_ENV_BYTES) {
+      throw new Error("agql_not_e2ee_envelope");
+    }
+    var iv = env.payload.subarray(0, GCM_IV_BYTES);
+    var ct = env.payload.subarray(GCM_IV_BYTES);
+    var alg = aad ? { name: "AES-GCM", iv: iv, additionalData: toU8(aad) } : { name: "AES-GCM", iv: iv };
+    var zpe2 = new Uint8Array(await subtle.decrypt(alg, aesKey, ct));
+    return openZpe2Pair(zpe2, maxBytes);
   }
 
   // --- 3. Compress-Then-Encrypt E2EE Envelope (AES-256-GCM, 0 Server Plaintext) ---
@@ -738,6 +934,13 @@ const _akasha = (() => {
       decompressZrans: decompressZrans,
       compressWithZrans: compressWithZrans,
       decompressWithZrans: decompressWithZrans,
+      sealSecretAndUntrusted: sealSecretAndUntrusted,
+      openZpe2Pair: openZpe2Pair,
+      setTunnelDomain: setTunnelDomain,
+      domainTunnelEncode: domainTunnelEncode,
+      domainTunnelDecode: domainTunnelDecode,
+      sealEnvelopeZpe2: sealEnvelopeZpe2,
+      unsealEnvelopeZpe2: unsealEnvelopeZpe2,
       sealEnvelope: sealEnvelope,
       unsealEnvelope: unsealEnvelope,
       CodecTag: CodecTag
@@ -2531,6 +2734,13 @@ export const compressZrans = _akasha.compressZrans;
 export const decompressZrans = _akasha.decompressZrans;
 export const compressWithZrans = _akasha.compressWithZrans;
 export const decompressWithZrans = _akasha.decompressWithZrans;
+export const sealSecretAndUntrusted = _akasha.sealSecretAndUntrusted;
+export const openZpe2Pair = _akasha.openZpe2Pair;
+export const setTunnelDomain = _akasha.setTunnelDomain;
+export const domainTunnelEncode = _akasha.domainTunnelEncode;
+export const domainTunnelDecode = _akasha.domainTunnelDecode;
+export const sealEnvelopeZpe2 = _akasha.sealEnvelopeZpe2;
+export const unsealEnvelopeZpe2 = _akasha.unsealEnvelopeZpe2;
 export const sealEnvelope = _akasha.sealEnvelope;
 export const unsealEnvelope = _akasha.unsealEnvelope;
 export const akasha = _akasha;

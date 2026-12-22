@@ -53,54 +53,66 @@ def _on_curve(x: int, y: int) -> bool:
     return 0 <= x < _P and 0 <= y < _P and (y * y - (x * x * x + _A * x + _B)) % _P == 0
 
 
-def _jdouble(pt: Tuple[int, int, int]) -> Tuple[int, int, int]:
-    x1, y1, z1 = pt
-    if z1 == 0 or y1 == 0:
-        return (0, 1, 0)
-    z2 = (z1 * z1) % _P
-    y2 = (y1 * y1) % _P
-    s = (4 * x1 * y2) % _P
-    m = (3 * (x1 - z2) * (x1 + z2)) % _P
-    x3 = (m * m - 2 * s) % _P
-    return (x3, (m * (s - x3) - 8 * y2 * y2) % _P, (2 * y1 * z1) % _P)
+_B3 = (3 * _B) % _P
+_A2 = (_A * _A) % _P
 
 
-def _jadd(p1: Tuple[int, int, int], p2: Tuple[int, int, int]) -> Tuple[int, int, int]:
+def _cselect_int(cond: int, a: int, b: int) -> int:
+    mask = -cond
+    return b ^ ((a ^ b) & mask)
+
+
+def _cselect_pt(
+    cond: int, p1: Tuple[int, int, int], p2: Tuple[int, int, int]
+) -> Tuple[int, int, int]:
+    return (
+        _cselect_int(cond, p1[0], p2[0]),
+        _cselect_int(cond, p1[1], p2[1]),
+        _cselect_int(cond, p1[2], p2[2]),
+    )
+
+
+def _padd_complete(
+    p1: Tuple[int, int, int], p2: Tuple[int, int, int]
+) -> Tuple[int, int, int]:
+    # Renes-Costello-Batina (ePrint 2015/1060, Theorem 1) complete homogeneous
+    # projective addition for prime-order short Weierstrass curve y^2 = x^3 + ax + b.
     x1, y1, z1 = p1
     x2, y2, z2 = p2
-    if z1 == 0:
-        return p2
-    if z2 == 0:
-        return p1
-    z1_2, z2_2 = (z1 * z1) % _P, (z2 * z2) % _P
-    u1, u2 = (x1 * z2_2) % _P, (x2 * z1_2) % _P
-    s1, s2 = (y1 * z2_2 * z2) % _P, (y2 * z1_2 * z1) % _P
-    if u1 == u2:
-        return _jdouble(p1) if s1 == s2 else (0, 1, 0)
-    h, r = (u2 - u1) % _P, (s2 - s1) % _P
-    h2 = (h * h) % _P
-    h3 = (h * h2) % _P
-    u1h2 = (u1 * h2) % _P
-    x3 = (r * r - h3 - 2 * u1h2) % _P
-    return (x3, (r * (u1h2 - x3) - s1 * h3) % _P, (h * z1 * z2) % _P)
+    t0 = (x1 * x2) % _P
+    t1 = (y1 * y2) % _P
+    t2 = (z1 * z2) % _P
+    xy = ((x1 + y1) * (x2 + y2) - t0 - t1) % _P
+    yz = ((y1 + z1) * (y2 + z2) - t1 - t2) % _P
+    xz = ((x1 + z1) * (x2 + z2) - t0 - t2) % _P
+    w = (t1 + _A * xz + _B3 * t2) % _P
+    u = (t1 - _A * xz - _B3 * t2) % _P
+    v = (3 * t0 + _A * t2) % _P
+    r = (_A * t0 + _B3 * xz - _A2 * t2) % _P
+    rx = (xy * u - yz * r) % _P
+    ry = (w * u + v * r) % _P
+    rz = (yz * w + xy * v) % _P
+    return (rx, ry, rz)
 
 
 def _smul(k: int, pt: Tuple[int, int]) -> Tuple[int, int] | None:
+    # Fixed 256-iteration branchless Montgomery ladder over complete addition.
     k = k % _N
-    if k == 0:
-        return None
-    res, add = (0, 1, 0), (pt[0], pt[1], 1)
-    while k:
-        if k & 1:
-            res = _jadd(res, add)
-        add = _jdouble(add)
-        k >>= 1
-    x, y, z = res
+    r0 = (0, 1, 0)
+    r1 = (pt[0], pt[1], 1)
+    for i in range(255, -1, -1):
+        bit = (k >> i) & 1
+        a = _cselect_pt(bit, r1, r0)
+        b = _cselect_pt(bit, r0, r1)
+        s = _padd_complete(a, b)
+        d = _padd_complete(a, a)
+        r0 = _cselect_pt(bit, s, d)
+        r1 = _cselect_pt(bit, d, s)
+    x, y, z = r0
     if z == 0:
         return None
     zi = pow(z, _P - 2, _P)
-    zi2 = (zi * zi) % _P
-    return ((x * zi2) % _P, (y * zi2 * zi) % _P)
+    return ((x * zi) % _P, (y * zi) % _P)
 
 
 _U256_MAX = (1 << 256) - 1
@@ -208,13 +220,219 @@ def _pad64(data: bytes) -> bytes:
     return struct.pack("<I", n_len) + data + (b"\x00" * pad)
 
 
+def _all_zero_ct(buf: bytes) -> bool:
+    acc = 0
+    for b in buf:
+        acc |= b
+    return acc == 0
+
+
 def _unpad64(buf: bytes) -> bytes:
     if len(buf) < 4:
         raise ValueError("padded_buf_too_short")
     n = struct.unpack("<I", buf[:4])[0]
-    if n > len(buf) - 4 or any(b != 0 for b in buf[4 + n :]):
+    if n > len(buf) - 4 or not _all_zero_ct(buf[4 + n :]):
         raise ValueError("invalid_pad64_trailer")
     return buf[4 : 4 + n]
+
+
+_SECRET_KEY_TOKENS = (
+    "authorization",
+    "cookie",
+    "token",
+    "secret",
+    "password",
+    "passwd",
+    "api_key",
+    "apikey",
+    "session",
+    "private_key",
+    "csrf",
+    "bearer",
+    "credential",
+)
+
+
+def _contains_secret_key(obj: Any, _depth: int = 0) -> bool:
+    if _depth > 16:
+        return True
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            kl = str(k).lower()
+            if any(tok in kl for tok in _SECRET_KEY_TOKENS):
+                return True
+            if _contains_secret_key(v, _depth + 1):
+                return True
+    elif isinstance(obj, (list, tuple)):
+        for item in obj:
+            if _contains_secret_key(item, _depth + 1):
+                return True
+    return False
+
+
+def _padme_len(n: int) -> int:
+    """Purbs/PADME log-log padding length (O(log log n) overhead, zero exact-length leak)."""
+    if n <= 0:
+        return 0
+    if n <= 8:
+        return 8
+    e = n.bit_length() - 1
+    s = e.bit_length() - 1
+    last_bits = e - s
+    bit_mask = (1 << last_bits) - 1
+    return (n + bit_mask) & ~bit_mask
+
+
+def _pad_compartment(raw: bytes, target_len: int) -> bytes:
+    if len(raw) > _U32_MAX:
+        raise ValueError("compartment_too_large")
+    if target_len < len(raw):
+        target_len = len(raw)
+    pad_len = target_len - len(raw)
+    return struct.pack("<I", len(raw)) + raw + (b"\x00" * pad_len)
+
+
+def _unpad_compartment(buf: bytes, offset: int) -> Tuple[bytes, int]:
+    if offset + 4 > len(buf):
+        raise ValueError("compartment_truncated")
+    n = struct.unpack("<I", buf[offset : offset + 4])[0]
+    end = offset + 4 + n
+    if end > len(buf):
+        raise ValueError("compartment_len_out_of_bounds")
+    return buf[offset + 4 : end], end
+
+
+def seal_secret_and_untrusted(
+    secret_obj: Dict[str, Any],
+    untrusted_obj: Dict[str, Any],
+    key_id: str,
+    server_ecdh_jwk: Dict[str, Any],
+    *,
+    compress_untrusted: bool = False,
+    pad64: bool = True,
+    jitter_max: int = 0,
+    compress_fn: Optional[Callable[[bytes], bytes]] = None,
+) -> Tuple[Dict[str, Any], Tuple[str, bytes, bytes, str]]:
+    """Compartmentalized ZPE2-safe request sealer preventing CRIME/BREACH length oracles.
+
+    The secret compartment is NEVER compressed and is padded via PADME.
+    The untrusted compartment is encoded separately with zero shared deflate context.
+    """
+    sx, sy, _ = parse_public_jwk(server_ecdh_jwk)
+    eph_d, client_jwk = generate_ecdh_keypair()
+    _, _, client_thumb = parse_public_jwk(client_jwk)
+    shared = _smul(eph_d, (sx, sy))
+    if shared is None:
+        raise ValueError("ecdh_point_at_infinity")
+    sx_shared = shared[0]
+    if not (0 <= sx_shared <= _U256_MAX):
+        raise ValueError("ecdh_shared_x_out_of_range")
+    shared_x = sx_shared.to_bytes(32, "big")
+    nonce_req = secrets.token_bytes(16)
+
+    s_raw = json.dumps(secret_obj, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    u_raw = json.dumps(untrusted_obj, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    if len(s_raw) > _U32_MAX or len(u_raw) > _U32_MAX:
+        raise ValueError("request_plaintext_too_large")
+
+    # Secret compartment: strictly uncompressed, PADME-bucketed.
+    s_target = max(64, _padme_len(len(s_raw)))
+    s_comp = _pad_compartment(s_raw, s_target)
+
+    # Untrusted compartment: isolated deflate context (only if explicitly opted in).
+    u_flags = 0
+    u_body = u_raw
+    if compress_untrusted and compress_fn is not None and len(u_raw) >= 16:
+        cand = compress_fn(u_raw)
+        if len(cand) < len(u_raw):
+            u_body = cand
+            u_flags |= FLAG_COMPRESSED
+    u_target = max(64, _padme_len(len(u_body)))
+    u_comp = _pad_compartment(u_body, u_target)
+
+    jitter = secrets.randbelow(jitter_max) if jitter_max > 0 else 0
+    # ZPE2 compartment envelope: magic(4) + u_flags(1) + s_len_padded(4) + u_len_padded(4) + s_comp + u_comp + jitter
+    pt = (
+        b"ZPE2"
+        + bytes([u_flags])
+        + struct.pack("<II", len(s_comp), len(u_comp))
+        + s_comp
+        + u_comp
+        + (b"\x00" * jitter)
+    )
+    pt_len = len(pt)
+    if pt_len > _U32_MAX:
+        raise ValueError("request_plaintext_too_large")
+    flags = 0
+    body_pt = pt
+    if pad64:
+        body_pt = _pad64(body_pt)
+        flags |= FLAG_PAD64
+    okm = hkdf_sha256(shared_x, nonce_req, _REQ_INFO + key_id.encode("ascii"), 64)
+    ct = _ctr_xor(okm[:32], nonce_req, body_pt)
+    aad = f"{MAAT_BLIND_PROTOCOL}|REQ|{key_id}|{client_thumb}".encode("ascii")
+    tag = hmac.new(okm[32:], nonce_req + aad + ct, hashlib.sha256).digest()
+    frame = b"AGQL" + bytes([1, 3, flags]) + struct.pack("<I", pt_len) + nonce_req + ct + tag
+    wire = {
+        "protocol": MAAT_BLIND_PROTOCOL,
+        "alg": MAAT_BLIND_ALG,
+        "key_id": key_id,
+        "client_pub_jwk": client_jwk,
+        "nonce_req_b64": base64.b64encode(nonce_req).decode("ascii"),
+        "envelope_b64": base64.b64encode(frame).decode("ascii"),
+    }
+    return wire, (key_id, shared_x, nonce_req, client_thumb)
+
+
+def unseal_secret_and_untrusted(
+    wire_req: Dict[str, Any],
+    key_id: str,
+    server_priv_d: int,
+    decompress_fn: Optional[Callable[[bytes], bytes]] = None,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Decrypt and verify a ZPE2 compartmentalized request envelope."""
+    if wire_req.get("protocol") != MAAT_BLIND_PROTOCOL or wire_req.get("key_id") != key_id:
+        raise ValueError("blind_request_protocol_mismatch")
+    cx, cy, client_thumb = parse_public_jwk(wire_req.get("client_pub_jwk"))
+    shared = _smul(server_priv_d, (cx, cy))
+    if shared is None:
+        raise ValueError("ecdh_point_at_infinity")
+    shared_x = shared[0].to_bytes(32, "big")
+    nonce_req = base64.b64decode(str(wire_req.get("nonce_req_b64") or "").encode("ascii"), validate=True)
+    frame = base64.b64decode(str(wire_req.get("envelope_b64") or "").encode("ascii"), validate=True)
+    if len(nonce_req) != 16 or len(frame) < 59 or frame[:4] != b"AGQL" or frame[4] != 1 or frame[5] != 3:
+        raise ValueError("blind_request_malformed")
+    flags = frame[6]
+    orig_len = struct.unpack("<I", frame[7:11])[0]
+    body = frame[11:]
+    if not hmac.compare_digest(body[:16], nonce_req):
+        raise ValueError("blind_nonce_mismatch")
+    ct, tag = body[16:-32], body[-32:]
+    okm = hkdf_sha256(shared_x, nonce_req, _REQ_INFO + key_id.encode("ascii"), 64)
+    aad = f"{MAAT_BLIND_PROTOCOL}|REQ|{key_id}|{client_thumb}".encode("ascii")
+    exp_tag = hmac.new(okm[32:], nonce_req + aad + ct, hashlib.sha256).digest()
+    if not hmac.compare_digest(exp_tag, tag):
+        raise ValueError("mac_verification_failed")
+    plain = _ctr_xor(okm[:32], nonce_req, ct)
+    if flags & FLAG_PAD64:
+        plain = _unpad64(plain)
+    if len(plain) != orig_len or len(plain) < 13 or plain[:4] != b"ZPE2":
+        raise ValueError("zpe2_envelope_malformed")
+    u_flags = plain[4]
+    s_comp_len, u_comp_len = struct.unpack("<II", plain[5:13])
+    if 13 + s_comp_len + u_comp_len > len(plain):
+        raise ValueError("zpe2_compartment_bounds")
+    s_comp = plain[13 : 13 + s_comp_len]
+    u_comp = plain[13 + s_comp_len : 13 + s_comp_len + u_comp_len]
+    s_raw, s_end = _unpad_compartment(s_comp, 0)
+    if not _all_zero_ct(s_comp[s_end:]):
+        raise ValueError("zpe2_secret_pad_invalid")
+    u_raw, u_end = _unpad_compartment(u_comp, 0)
+    if not _all_zero_ct(u_comp[u_end:]):
+        raise ValueError("zpe2_untrusted_pad_invalid")
+    if u_flags & FLAG_COMPRESSED:
+        u_raw = decompress_fn(u_raw) if decompress_fn is not None else zlib.decompress(u_raw)
+    return json.loads(s_raw.decode("utf-8")), json.loads(u_raw.decode("utf-8"))
 
 
 def seal_blind_request(
@@ -242,8 +460,13 @@ def seal_blind_request(
         raise ValueError("request_plaintext_too_large")
     flags = 0
     body_pt = pt
-    if compress and pt_len >= 16:
-        comp = compress_fn(pt) if compress_fn is not None else zlib.compress(pt, 6)
+    # CRIME/BREACH defense: built-in whole-payload deflate compression is disabled
+    # so secrets in arbitrary JSON keys can never share a deflate window with
+    # attacker-controlled input. Use seal_secret_and_untrusted() for ZPE2
+    # compartmentalized compression. FLAG_COMPRESSED decode remains intact in
+    # unseal_blind_response() for wire compatibility.
+    if compress and compress_fn is not None and pt_len >= 16 and not _contains_secret_key(query_obj):
+        comp = compress_fn(pt)
         if len(comp) < pt_len:
             body_pt = comp
             flags |= FLAG_COMPRESSED
