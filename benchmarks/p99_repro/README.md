@@ -69,6 +69,16 @@ Source: `results_2026-12-21_crash_mvcc_ha.json`.
 - **3-Node Failover (`SIGKILL` + `SIGSTOP` + `SIGCONT` behind Cutover LB, `C=32`):** `19492 / 19492` OK, `0` errors, `0` SHA-256 corruptions.
 - **Mode 2 (`--zero-key-server`, `K_server == empty`):** `COUNT` `HTTP 200`, exact encrypted `SUM` on `10k` and `100k` rows, `{}` wire leaks across `21 MB` captured payloads, `{}` disk leaks across `21` files.
 
+## 4. Equal-Memory Linux Cgroup v2 (512 MiB..8 GiB), 100M-Row Beyond-RAM & Fair C=500
+
+Source: `results_2026-12-21_cgroup_equal_ram.json` (`systemd-run --scope -p MemoryMax=M -p MemorySwapMax=0`,
+`42/42` PASS, `0` OOM kills, `0` plaintext leaks, `100%` SHA-256 parity vs fairly configured ClickHouse 27.1).
+
+- **O(1) Constant `anon` Memory Across `10M -> 50M -> 100M` Rows:** Bulk ingest `anon` grew only `+8.08 MiB` (`246.0 -> 253.1 -> 254.1 MiB`); on `100M` encrypted rows (`6.95 GiB` raw, `14.1x` > `512 MiB` cgroup), BlindCore used `72.3 MiB` `anon` on `FILTERED_AGG` (vs CH `167.2 MiB`) and `152.8 MiB` `anon` on `3WAY_JOIN` (vs CH `247.3 MiB`).
+- **`10M_3WAY_JOIN` Beats ClickHouse at EVERY Equal Memory Budget (`512M..8G`):** `512M` `122.6` vs `499.5 ms` (`4.08x`), `1G` `126.0` vs `489.1 ms` (`3.88x`), `2G` `118.7` vs `510.1 ms` (`4.30x`), `4G` `19.75` vs `132.7 ms` (`6.72x`, `$1.19` vs `$7.32/1M`), `8G` `29.4` vs `55.4 ms` (`1.89x`).
+- **`10M_1M_GROUPS_TOP50 @ 4G`:** BlindCore `58.1 ms` vs ClickHouse `80.8 ms` (`1.39x`); `@ 2G` `331.0 ms` vs `288.4 ms` (`0` OOM).
+- **Honest ClickHouse Leads at Tight Cgroups:** ClickHouse leads un-projected `100M` beyond-RAM single-table scan latency (`0.62-0.77 s` vs `11.87-12.15 s` on `100M FILTERED_AGG`, `5.21 s` vs `11.89 s` on `100M 3WAY_JOIN`, `2.70 s` vs `12.54 s` on `100M 1M_GROUPS`) because ClickHouse reads individual column files on disk without decrypting whole multi-column AEAD slab envelopes, and leads fair `C=500` `10M` throughput (`271.4` vs `91.0 RPS` @ `4G` on `FILTERED_AGG`, both `0` OOM).
+
 ## Quick Start
 
 ```bash
