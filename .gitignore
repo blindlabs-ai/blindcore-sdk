@@ -22,3 +22,6 @@ dist/
 build/
 *.egg-info/
 *.tgz
+rust/target/
+*.pyc
+AGENTS.md

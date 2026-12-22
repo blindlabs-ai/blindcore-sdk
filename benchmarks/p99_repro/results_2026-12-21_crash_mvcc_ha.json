@@ -1,0 +1,1259 @@
+{
+  "timestamp_utc": "2026-12-22T01:41:21Z",
+  "blindcore_fix_bin": "blindcore-api",
+  "cutover_repo_bin": "blindcore-cutover",
+  "BLINDCORE_WAL_AEAD_V1_wal_failclosed": {
+    "pg_insert_ok": true,
+    "wal_size_bytes": 194,
+    "wal_header_magic_hex": "<sealed-wal-header>",
+    "contains_BLINDCORE_WAL_AEAD_V1_magic": true,
+    "plaintext_hits_in_wal": 0,
+    "wrong_key_test": {
+      "startup_refused": true,
+      "error": "blindcore-api exited early rc=1: FATAL: WAL segment /tmp/codex_lane2_pf_hzyplqo6/awae_wal_fc/wal/seg_00000001.wal failed closed: encrypted WAL frame AES-256-GCM authentication failed\n",
+      "fail_closed": true
+    },
+    "missing_key_test": {
+      "startup_refused": true,
+      "error": "blindcore-api exited early rc=1: FATAL: WAL segment /tmp/codex_lane2_pf_hzyplqo6/awae_wal_fc/wal/seg_00000001.wal failed closed: encrypted WAL requires BLINDCORE_AEAD_KEY\n",
+      "fail_closed": true
+    },
+    "bit_flip_test": {
+      "startup_refused": true,
+      "error": "blindcore-api exited early rc=1: FATAL: WAL segment /tmp/codex_lane2_pf_hzyplqo6/awae_wal_flip/wal/seg_00000001.wal failed closed: encrypted WAL frame AES-256-GCM authentication failed\n",
+      "fail_closed": true,
+      "flipped_offset": 97
+    },
+    "good_key_recovery_test": {
+      "startup_refused": false,
+      "http_status": 200,
+      "response": [
+        [
+          1
+        ]
+      ],
+      "fail_closed": false
+    }
+  },
+  "audit1_crash_and_crypto": {
+    "durability_env_flags": {
+      "BLINDCORE_AEAD_KEY": "set (64 hex chars / 256-bit AES-256-GCM)",
+      "BLINDCORE_COMPACT_MS": 200,
+      "BLINDCORE_SYNC_ON_INGEST": "NOT_PRESENT_IN_BINARY_SOURCE",
+      "wal_sync_note": "WalJournal::append_batch(batch, sync_now) uses explicit do_sync flag; lane_wal uses sync_data/O_DSYNC"
+    },
+    "precompact_wal_kill_probe": {
+      "compact_ms": 60000,
+      "kill_delay_ms": 80,
+      "pg_insert_ok": true,
+      "http_ingest_status": 200,
+      "forensics": {
+        "files_with_data": 14,
+        "leaks_by_ext": {},
+        "total_canary_plaintext_hits": 0,
+        "slab_count": 0,
+        "slab_entropy_mean": null,
+        "aslb_v2_headers_parsed": 0,
+        "nonce_tuple_duplicates": 0,
+        "nonce_tuples_unique": true,
+        "files_summary": [
+          {
+            "rel_path": "blind_jsonb_meta.abjn",
+            "bytes": 80,
+            "ext": ".abjn",
+            "magic": "424a4e4d30303031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "blind_olap_meta.abld",
+            "bytes": 80,
+            "ext": ".abld",
+            "magic": "41424c4430303031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "blind_opaque_meta.abom",
+            "bytes": 80,
+            "ext": ".abom",
+            "magic": "414f424d30303031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "optimize/experiments.tsv",
+            "bytes": 360,
+            "ext": ".tsv",
+            "magic": "457c626c696e6476",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "optimize/sites.tsv",
+            "bytes": 392,
+            "ext": ".tsv",
+            "magic": "626c696e646c6162",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "wal/seg_00000001.wal",
+            "bytes": 1428,
+            "ext": ".wal",
+            "magic": "<sealed-wal-header>",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "lane_wal/lane_00.rwal",
+            "bytes": 22368256,
+            "ext": ".rwal",
+            "magic": "414c4e57414c3031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "lane_wal/lane_01.rwal",
+            "bytes": 22368256,
+            "ext": ".rwal",
+            "magic": "414c4e57414c3031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "lane_wal/lane_02.rwal",
+            "bytes": 22368256,
+            "ext": ".rwal",
+            "magic": "414c4e57414c3031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "lane_wal/lane_03.rwal",
+            "bytes": 22368256,
+            "ext": ".rwal",
+            "magic": "414c4e57414c3031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "lane_wal/lane_04.rwal",
+            "bytes": 22368256,
+            "ext": ".rwal",
+            "magic": "414c4e57414c3031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "lane_wal/lane_05.rwal",
+            "bytes": 22368256,
+            "ext": ".rwal",
+            "magic": "414c4e57414c3031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "lane_wal/lane_06.rwal",
+            "bytes": 22368256,
+            "ext": ".rwal",
+            "magic": "414c4e57414c3031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          },
+          {
+            "rel_path": "lane_wal/lane_07.rwal",
+            "bytes": 22368256,
+            "ext": ".rwal",
+            "magic": "414c4e57414c3031",
+            "canary_plaintext_hits": 0,
+            "canary_hits_by_label": {},
+            "entropy_bits_per_byte": null,
+            "aslb_hdr": null
+          }
+        ]
+      }
+    },
+    "schema_init_ok": true,
+    "canary_slab_ingest_http": 200,
+    "cycles": [
+      {
+        "cycle": 1,
+        "killed_pid": 2857555,
+        "restarted_pid": 2857640,
+        "tx_committed_before_kill": 20,
+        "tx_conflicts_or_aborts": 2,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 20,
+        "recovered_canary_docs_count": 23,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 2,
+        "killed_pid": 2857640,
+        "restarted_pid": 2857719,
+        "tx_committed_before_kill": 23,
+        "tx_conflicts_or_aborts": 2,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 42,
+        "recovered_canary_docs_count": 47,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 3,
+        "killed_pid": 2857719,
+        "restarted_pid": 2857790,
+        "tx_committed_before_kill": 21,
+        "tx_conflicts_or_aborts": 1,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 61,
+        "recovered_canary_docs_count": 68,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 4,
+        "killed_pid": 2857790,
+        "restarted_pid": 2857863,
+        "tx_committed_before_kill": 21,
+        "tx_conflicts_or_aborts": 1,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 80,
+        "recovered_canary_docs_count": 89,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 5,
+        "killed_pid": 2857863,
+        "restarted_pid": 2857942,
+        "tx_committed_before_kill": 23,
+        "tx_conflicts_or_aborts": 2,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 102,
+        "recovered_canary_docs_count": 114,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 6,
+        "killed_pid": 2857942,
+        "restarted_pid": 2858013,
+        "tx_committed_before_kill": 22,
+        "tx_conflicts_or_aborts": 1,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 122,
+        "recovered_canary_docs_count": 137,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 7,
+        "killed_pid": 2858013,
+        "restarted_pid": 2858084,
+        "tx_committed_before_kill": 19,
+        "tx_conflicts_or_aborts": 2,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 140,
+        "recovered_canary_docs_count": 158,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 8,
+        "killed_pid": 2858084,
+        "restarted_pid": 2858165,
+        "tx_committed_before_kill": 21,
+        "tx_conflicts_or_aborts": 2,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 160,
+        "recovered_canary_docs_count": 180,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 9,
+        "killed_pid": 2858165,
+        "restarted_pid": 2858239,
+        "tx_committed_before_kill": 23,
+        "tx_conflicts_or_aborts": 2,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 182,
+        "recovered_canary_docs_count": 204,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      },
+      {
+        "cycle": 10,
+        "killed_pid": 2858239,
+        "restarted_pid": 2858310,
+        "tx_committed_before_kill": 22,
+        "tx_conflicts_or_aborts": 1,
+        "uncommitted_poison_opened": true,
+        "sum_query_ok": true,
+        "sum_balance": 200000,
+        "min_balance": 10000,
+        "accounts_row_count": 20,
+        "acked_canary_docs_total": 202,
+        "recovered_canary_docs_count": 226,
+        "lost_canary_docs": 0,
+        "recovered_canary_slabs_count": 200,
+        "sum_error": null,
+        "canary_error": null
+      }
+    ],
+    "disk_forensics": {
+      "files_with_data": 14,
+      "leaks_by_ext": {},
+      "total_canary_plaintext_hits": 0,
+      "slab_count": 0,
+      "slab_entropy_mean": null,
+      "aslb_v2_headers_parsed": 0,
+      "nonce_tuple_duplicates": 0,
+      "nonce_tuples_unique": true,
+      "files_summary": [
+        {
+          "rel_path": "blind_jsonb_meta.abjn",
+          "bytes": 80,
+          "ext": ".abjn",
+          "magic": "424a4e4d30303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "blind_olap_meta.abld",
+          "bytes": 80,
+          "ext": ".abld",
+          "magic": "41424c4430303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "blind_opaque_meta.abom",
+          "bytes": 80,
+          "ext": ".abom",
+          "magic": "414f424d30303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "optimize/experiments.tsv",
+          "bytes": 360,
+          "ext": ".tsv",
+          "magic": "457c626c696e6476",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "optimize/sites.tsv",
+          "bytes": 392,
+          "ext": ".tsv",
+          "magic": "626c696e646c6162",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "wal/seg_00000001.wal",
+          "bytes": 59432,
+          "ext": ".wal",
+          "magic": "<sealed-wal-header>",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_00.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_01.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_02.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_03.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_04.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_05.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_06.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_07.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        }
+      ]
+    },
+    "wrong_key_test": {
+      "startup_refused": true,
+      "error": "blindcore-api exited early rc=1: FATAL: WAL segment /tmp/codex_lane2_pf_hzyplqo6/audit1_data/wal/seg_00000001.wal failed closed: encrypted WAL frame AES-256-GCM authentication failed\n",
+      "fail_closed": true
+    },
+    "bit_flip_tamper_test": {
+      "tested": false
+    }
+  },
+  "audit1b_compacted_aslb_crypto": {
+    "blindcore_memtable_rows": 100,
+    "rows_ingested": 1250,
+    "good_key_count_status": 200,
+    "good_key_count_rows": [
+      [
+        1250
+      ]
+    ],
+    "forensics": {
+      "files_with_data": 27,
+      "leaks_by_ext": {},
+      "total_canary_plaintext_hits": 0,
+      "slab_count": 9,
+      "slab_entropy_mean": 7.8916,
+      "aslb_v2_headers_parsed": 9,
+      "nonce_tuple_duplicates": 1,
+      "nonce_tuples_unique": false,
+      "files_summary": [
+        {
+          "rel_path": "blind_jsonb_meta.abjn",
+          "bytes": 80,
+          "ext": ".abjn",
+          "magic": "424a4e4d30303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "blind_olap_meta.abld",
+          "bytes": 80,
+          "ext": ".abld",
+          "magic": "41424c4430303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "blind_opaque_meta.abom",
+          "bytes": 80,
+          "ext": ".abom",
+          "magic": "414f424d30303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "sys/_sys_lineage/slab_00000001.slab",
+          "bytes": 1648,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.8829,
+          "aslb_hdr": {
+            "slab_id": 1,
+            "tier": 0,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "6a0565fb1d12eed4e363c40167e2ca49",
+            "seq48": 1
+          }
+        },
+        {
+          "rel_path": "sys/_sys_lineage/slab_00000002.slab",
+          "bytes": 1648,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.86,
+          "aslb_hdr": {
+            "slab_id": 2,
+            "tier": 0,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "0d2d67ca9ec136caea38192470dd2890",
+            "seq48": 2
+          }
+        },
+        {
+          "rel_path": "sys/_sys_lineage/slab_00000003.slab",
+          "bytes": 1648,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.8823,
+          "aslb_hdr": {
+            "slab_id": 3,
+            "tier": 0,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "63c3ebe3cb059fc3212f1177f5170ef5",
+            "seq48": 3
+          }
+        },
+        {
+          "rel_path": "sys/_sys_lineage/slab_00000004.slab",
+          "bytes": 1648,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.8662,
+          "aslb_hdr": {
+            "slab_id": 4,
+            "tier": 0,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "167eb9f306ad2cb0fcc5679e2639dd3e",
+            "seq48": 4
+          }
+        },
+        {
+          "rel_path": "sys/_sys_lineage/slab_00000006.slab",
+          "bytes": 1648,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.8746,
+          "aslb_hdr": {
+            "slab_id": 6,
+            "tier": 0,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "0ac3ae8ff00c003e64e4b21b896de64c",
+            "seq48": 6
+          }
+        },
+        {
+          "rel_path": "sys/_sys_lineage/slab_00000007.slab",
+          "bytes": 1648,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.8491,
+          "aslb_hdr": {
+            "slab_id": 7,
+            "tier": 0,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "a5e13c0cb946f88128cd8288c38593f9",
+            "seq48": 7
+          }
+        },
+        {
+          "rel_path": "sys/_sys_metabolism/slab_00000005.slab",
+          "bytes": 1792,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.8831,
+          "aslb_hdr": {
+            "slab_id": 5,
+            "tier": 0,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "7eaee62b823128917e635dcd10263e87",
+            "seq48": 5
+          }
+        },
+        {
+          "rel_path": "slabs/0s/parity.parity",
+          "bytes": 6460,
+          "ext": ".parity",
+          "magic": "4150515030303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "slabs/0s/slab_6.slab",
+          "bytes": 3160,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.9414,
+          "aslb_hdr": {
+            "slab_id": 6,
+            "tier": 0,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "d2731e5e8b521e2b933874c7f4d52cd4",
+            "seq48": 6
+          }
+        },
+        {
+          "rel_path": "slabs/1h/parity.parity",
+          "bytes": 23228,
+          "ext": ".parity",
+          "magic": "4150515030303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "slabs/1h/slab_5.slab",
+          "bytes": 11544,
+          "ext": ".slab",
+          "magic": "41534c4230303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": 7.9852,
+          "aslb_hdr": {
+            "slab_id": 5,
+            "tier": 1,
+            "ver": 2,
+            "epoch": 1,
+            "salt_hex": "8ae7b3c2de3ad4d2b3a43f3ab8e6366f",
+            "seq48": 5
+          }
+        },
+        {
+          "rel_path": "manifest/MANIFEST.A",
+          "bytes": 177,
+          "ext": ".A",
+          "magic": "414d4e4630303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "manifest/MANIFEST.B",
+          "bytes": 294,
+          "ext": ".B",
+          "magic": "414d4e4630303031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "optimize/experiments.tsv",
+          "bytes": 360,
+          "ext": ".tsv",
+          "magic": "457c626c696e6476",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "optimize/sites.tsv",
+          "bytes": 392,
+          "ext": ".tsv",
+          "magic": "626c696e646c6162",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "wal/seg_00000001.wal",
+          "bytes": 16,
+          "ext": ".wal",
+          "magic": "<sealed-wal-header>",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_00.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_01.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_02.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_03.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_04.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_05.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_06.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        },
+        {
+          "rel_path": "lane_wal/lane_07.rwal",
+          "bytes": 22368256,
+          "ext": ".rwal",
+          "magic": "414c4e57414c3031",
+          "canary_plaintext_hits": 0,
+          "canary_hits_by_label": {},
+          "entropy_bits_per_byte": null,
+          "aslb_hdr": null
+        }
+      ]
+    },
+    "wrong_key_test": {
+      "startup_refused": true,
+      "error": "blindcore-api exited early rc=1: FATAL: all existing manifest shadow roots failed seal verification\n",
+      "fail_closed": true
+    },
+    "bit_flip_tamper_test": {
+      "tested": true,
+      "flipped_file": "sys/_sys_lineage/slab_00000001.slab",
+      "flipped_offset": 824,
+      "startup_refused": true,
+      "error": "blindcore-api exited early rc=1: FATAL: BLINDCORE_SLAB_AEAD_V1 AES-256-GCM authentication failed\n",
+      "fail_closed": true
+    }
+  },
+  "audit2_hermitage_mvcc": {
+    "auth_method": "scram-sha-256",
+    "tests": {
+      "G0_dirty_write": {
+        "outcome": "PREVENTED",
+        "s1_update_ok": true,
+        "s2_update_ok": true,
+        "s2_commit": {
+          "ok": true,
+          "columns": [],
+          "rows": [],
+          "command_tag": "COMMIT",
+          "error": null,
+          "tx_status": "I"
+        },
+        "s1_commit": {
+          "ok": false,
+          "columns": [],
+          "rows": [],
+          "command_tag": "",
+          "error": {
+            "S": "ERROR",
+            "C": "40001",
+            "M": "SQL execution error: could not serialize access due to concurrent update on table 'herm' (SQLSTATE 40001)"
+          },
+          "tx_status": "I"
+        },
+        "final_id1": 2,
+        "observed_sqlstate_on_s1_commit": "40001"
+      },
+      "G1a_aborted_read": {
+        "outcome": "PREVENTED",
+        "s2_seen_during_s1_uncommitted": 100,
+        "s2_seen_after_s1_rollback": 100,
+        "expected": 100
+      },
+      "G1b_intermediate_read": {
+        "outcome": "PREVENTED",
+        "s2_mid_read": 100,
+        "s2_post_commit_read": 100,
+        "s1_commit_ok": true
+      },
+      "G1c_circular_info_flow": {
+        "outcome": "PREVENTED",
+        "s1_read_y": 100,
+        "s2_read_x": 100,
+        "s1_commit_ok": true,
+        "s2_commit_ok": false,
+        "final_x": 11,
+        "final_y": 100,
+        "s2_commit_error": {
+          "S": "ERROR",
+          "C": "40001",
+          "M": "SQL execution error: could not serialize access due to concurrent update on table 'herm' (SQLSTATE 40001)"
+        }
+      },
+      "P4_lost_update": {
+        "outcome": "PREVENTED",
+        "s1_read": 100,
+        "s2_read": 100,
+        "s1_commit_ok": true,
+        "s2_commit_ok": false,
+        "observed_sqlstate_on_s2_commit": "40001",
+        "s2_commit_error": {
+          "S": "ERROR",
+          "C": "40001",
+          "M": "SQL execution error: could not serialize access due to concurrent update on table 'herm' (SQLSTATE 40001)"
+        },
+        "final_val": 101
+      },
+      "G2_item_write_skew_same_table": {
+        "outcome": "PREVENTED",
+        "s1_read_sum": 200,
+        "s2_read_sum": 200,
+        "s1_commit_ok": true,
+        "s2_commit_ok": false,
+        "s2_commit_error": {
+          "S": "ERROR",
+          "C": "40001",
+          "M": "SQL execution error: could not serialize access due to concurrent update on table 'herm' (SQLSTATE 40001)"
+        },
+        "final_x": 0,
+        "final_y": 100
+      },
+      "G2_item_write_skew_disjoint_tables": {
+        "outcome": "ALLOWED_UNDER_SI",
+        "s1_commit_ok": true,
+        "s2_commit_ok": true,
+        "s2_commit_error": null,
+        "final_hx": [
+          [
+            "0"
+          ]
+        ],
+        "final_hy": [
+          [
+            "0"
+          ]
+        ]
+      }
+    }
+  },
+  "audit3_ha_failover": {
+    "expected_digest": "d12141d3bdb968e7d05339358a08209f0404285bc32657c45f5a9bfa5bac0d9b",
+    "concurrency": 32,
+    "phase_stats": {
+      "warmup": {
+        "ok": 1499,
+        "err": 0,
+        "corrupt": 0
+      },
+      "primary_killed": {
+        "ok": 6145,
+        "err": 0,
+        "corrupt": 0
+      },
+      "secondary_stopped": {
+        "ok": 5840,
+        "err": 0,
+        "corrupt": 0
+      },
+      "recovered": {
+        "ok": 6008,
+        "err": 0,
+        "corrupt": 0
+      }
+    },
+    "status_after_primary_kill": [
+      {
+        "id": "primary",
+        "region": "us-east",
+        "endpoint": "127.0.0.1:33263",
+        "weight": 100,
+        "ewma_us": 1291,
+        "inflight": 0,
+        "circuit_open": true,
+        "circuit_open_until_tick": 1460,
+        "manual_drain": false,
+        "ok_count": 757,
+        "err_count": 2
+      },
+      {
+        "id": "secondary",
+        "region": "us-west",
+        "endpoint": "127.0.0.1:35785",
+        "weight": 100,
+        "ewma_us": 1719,
+        "inflight": 11,
+        "circuit_open": false,
+        "circuit_open_until_tick": 0,
+        "manual_drain": false,
+        "ok_count": 3680,
+        "err_count": 0
+      }
+    ],
+    "status_after_secondary_stop": [
+      {
+        "id": "primary",
+        "region": "us-east",
+        "endpoint": "127.0.0.1:33263",
+        "weight": 100,
+        "ewma_us": 1579,
+        "inflight": 2,
+        "circuit_open": false,
+        "circuit_open_until_tick": 0,
+        "manual_drain": false,
+        "ok_count": 7857,
+        "err_count": 2
+      },
+      {
+        "id": "secondary",
+        "region": "us-west",
+        "endpoint": "127.0.0.1:35785",
+        "weight": 100,
+        "ewma_us": 1288,
+        "inflight": 16,
+        "circuit_open": false,
+        "circuit_open_until_tick": 0,
+        "manual_drain": false,
+        "ok_count": 5594,
+        "err_count": 0
+      }
+    ],
+    "status_after_recovery": [
+      {
+        "id": "primary",
+        "region": "us-east",
+        "endpoint": "127.0.0.1:33263",
+        "weight": 100,
+        "ewma_us": 1171,
+        "inflight": 0,
+        "circuit_open": false,
+        "circuit_open_until_tick": 0,
+        "manual_drain": false,
+        "ok_count": 13882,
+        "err_count": 2
+      },
+      {
+        "id": "secondary",
+        "region": "us-west",
+        "endpoint": "127.0.0.1:35785",
+        "weight": 100,
+        "ewma_us": 1322810,
+        "inflight": 0,
+        "circuit_open": false,
+        "circuit_open_until_tick": 0,
+        "manual_drain": false,
+        "ok_count": 5610,
+        "err_count": 0
+      }
+    ],
+    "secondary_post_sigcont_direct_parity_ok": true,
+    "secondary_post_sigcont_circuit_closed": true,
+    "proxy_counters": null
+  },
+  "audit4_mode2_wire_and_scale": {
+    "seal_values_http_status": 403,
+    "seal_values_body": "{\"error\":\"zero-key server forbids seal_values and plaintext entity_id/doc_id\"}\n",
+    "count_op_http_status": 200,
+    "count_op_body": "{\"status\":\"ok\",\"table\":\"m2_check_tbl\",\"op\":\"COUNT\",\"column\":\"amt\",\"count\":0,\"rows_scanned\":0,\"ct_result_hex\":\"\",\"elapsed_us\":139,\"plaintext_stored\":false,\"receipt_magic\":\"BLINDCORE_RECEIPT_V1\",\"receipt_hex\":\"3063",
+    "wire_leaks_total": {},
+    "disk_files_scanned": 21,
+    "disk_leaks_total": {},
+    "scales": {
+      "10000": {
+        "rows": 10000,
+        "encrypt_s": 1.906,
+        "ingest_s": 0.827,
+        "wire_bytes_total": 1910700,
+        "wire_leaks": {},
+        "single_eval_ms": 880.233,
+        "client_decrypt_ms": 10.924,
+        "result_ct_bytes": 102480,
+        "rows_scanned": 10000,
+        "expected_sum": 25421258120099,
+        "decrypted_sum": 25421258120099,
+        "exact_sum_ok": true,
+        "server_returned_decrypted_aggregate": false,
+        "server_rss_mib": 65.0,
+        "concurrency_sweep": [
+          {
+            "concurrency": 1,
+            "queries": 20,
+            "ok": 20,
+            "errors": 0,
+            "duration_s": 17.754,
+            "rps": 1.13,
+            "p50_ms": 881.794,
+            "p95_ms": 912.758,
+            "p99_ms": 913.536,
+            "max_ms": 913.536
+          },
+          {
+            "concurrency": 16,
+            "queries": 48,
+            "ok": 48,
+            "errors": 0,
+            "duration_s": 4.081,
+            "rps": 11.76,
+            "p50_ms": 1131.771,
+            "p95_ms": 1585.094,
+            "p99_ms": 1648.307,
+            "max_ms": 1648.307
+          },
+          {
+            "concurrency": 64,
+            "queries": 128,
+            "ok": 128,
+            "errors": 0,
+            "duration_s": 8.622,
+            "rps": 14.85,
+            "p50_ms": 4042.096,
+            "p95_ms": 4788.29,
+            "p99_ms": 4995.096,
+            "max_ms": 5034.825
+          }
+        ]
+      },
+      "100000": {
+        "rows": 100000,
+        "encrypt_s": 18.898,
+        "ingest_s": 8.85,
+        "wire_bytes_total": 19107200,
+        "wire_leaks": {},
+        "single_eval_ms": 9059.192,
+        "client_decrypt_ms": 10.709,
+        "result_ct_bytes": 102480,
+        "rows_scanned": 100000,
+        "expected_sum": 25421708075099,
+        "decrypted_sum": 25421708075099,
+        "exact_sum_ok": true,
+        "server_returned_decrypted_aggregate": false,
+        "server_rss_mib": 1667.23,
+        "concurrency_sweep": [
+          {
+            "concurrency": 1,
+            "queries": 10,
+            "ok": 10,
+            "errors": 0,
+            "duration_s": 89.476,
+            "rps": 0.11,
+            "p50_ms": 8928.723,
+            "p95_ms": 9088.287,
+            "p99_ms": 9088.287,
+            "max_ms": 9088.287
+          },
+          {
+            "concurrency": 16,
+            "queries": 32,
+            "ok": 32,
+            "errors": 0,
+            "duration_s": 26.934,
+            "rps": 1.19,
+            "p50_ms": 11498.971,
+            "p95_ms": 15348.766,
+            "p99_ms": 15478.187,
+            "max_ms": 15478.187
+          },
+          {
+            "concurrency": 64,
+            "queries": 64,
+            "ok": 64,
+            "errors": 0,
+            "duration_s": 48.672,
+            "rps": 1.31,
+            "p50_ms": 41876.064,
+            "p95_ms": 42949.448,
+            "p99_ms": 48670.053,
+            "max_ms": 48670.053
+          }
+        ]
+      }
+    }
+  },
+  "audit4b_mode2_count_and_knockout": {
+    "count_op_nonempty_http_status": 200,
+    "count_op_nonempty_body": "{\"status\":\"ok\",\"table\":\"m2_full\",\"op\":\"COUNT\",\"column\":\"amt\",\"count\":5,\"rows_scanned\":5,\"ct_result_hex\":\"\",\"elapsed_us\":144,\"plaintext_stored\":false,\"receipt_magic\":\"BLINDCORE_RECEIPT_V1\",\"receipt_hex\":\"0239a852c",
+    "full_expected": 2077,
+    "full_decrypted": 2077,
+    "cf_expected": 1300,
+    "cf_decrypted": 1300,
+    "counterfactual_knockout_ok": true
+  }
+}
